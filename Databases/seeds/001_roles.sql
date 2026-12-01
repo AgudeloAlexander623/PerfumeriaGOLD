@@ -1,4 +1,6 @@
-\connect security_db
-
-INSERT INTO roles (nombre) VALUES ('cliente'), ('manager'), ('admin')
-ON CONFLICT (nombre) DO NOTHING;
+-- NOTA (P1): la tabla roles fue retirada; el rol vive en users.role con
+-- CHECK (customer, admin) según ADR-0009 y security.openapi.yaml.
+-- manager queda fuera del alcance de la beta. Se comenta en lugar de borrar
+-- para documentar el conflicto cliente/manager/admin que causaba 403 erróneos.
+-- INSERT INTO roles (nombre) VALUES ('cliente'), ('manager'), ('admin')
+-- ON CONFLICT (nombre) DO NOTHING;
