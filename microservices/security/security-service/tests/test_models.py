@@ -16,6 +16,8 @@ def test_users_table_contract() -> None:
         "created_at",
         "updated_at",
         "last_login_at",
+        "failed_login_attempts",
+        "locked_until",
     }
 
     constraint_names = {constraint.name for constraint in table.constraints}

@@ -4,10 +4,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.errors import register_error_handlers
-from app.api.routes import health, jwks
+from app.api.routes import auth, health, jwks, users
 from app.core.config import Settings, get_settings
 from app.core.security import JwtIssuer
 from app.db import create_database
+from app.domain.passwords import PasswordService
 
 
 @asynccontextmanager
@@ -38,9 +39,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.state.settings = resolved_settings
     app.state.jwt_issuer = issuer
+    app.state.passwords = PasswordService()
 
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(jwks.router)
+    app.include_router(auth.router)
+    app.include_router(users.router)
 
     return app

@@ -72,6 +72,9 @@ class Settings(DatabaseSettings):
     jwt_previous_key_rotated_at: datetime | None = None
     jwt_key_overlap_seconds: int = Field(default=86400, ge=60, le=604800)
 
+    # Orígenes permitidos para validar Origin/Referer en refresh y logout.
+    cors_origins: str = "http://localhost:5173"
+
     @field_validator("jwt_private_key")
     @classmethod
     def private_key_not_blank(cls, value: str) -> str:
@@ -82,6 +85,35 @@ class Settings(DatabaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def allowed_origins(self) -> frozenset[str]:
+        """Normaliza los orígenes separados por comas para compararlos sin barra final."""
+        return frozenset(
+            origin.strip().rstrip("/")
+            for origin in self.cors_origins.split(",")
+            if origin.strip()
+        )
+
+    @property
+    def refresh_cookie_name(self) -> str:
+        """Usa el prefijo __Host- solo cuando la cookie viaja por HTTPS."""
+        return "__Host-ppd_refresh" if self.is_production else "ppd_refresh"
+
+    @property
+    def refresh_cookie_path(self) -> str:
+        """Restringe la cookie de desarrollo solo a las rutas de autenticación."""
+        return "/" if self.is_production else "/api/v1/auth"
+
+    @property
+    def refresh_cookie_secure(self) -> bool:
+        """Exige Secure en producción, tal como requiere ADR-0009."""
+        return self.is_production
+
+    @property
+    def refresh_cookie_max_age(self) -> int:
+        """Convierte la inactividad del refresh a segundos para Set-Cookie."""
+        return self.refresh_ttl_days * 86400
 
 
 @lru_cache

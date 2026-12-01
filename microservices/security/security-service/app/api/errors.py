@@ -7,6 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.domain.errors import AuthError
+
 logger = logging.getLogger(__name__)
 
 ERROR_CODES = {
@@ -50,6 +52,23 @@ def register_error_handlers(app: FastAPI) -> None:
         response = await call_next(request)
         response.headers["x-request-id"] = request.state.request_id
         return response
+
+    @app.exception_handler(AuthError)
+    async def auth_error_handler(
+        request: Request,
+        exc: AuthError,
+    ) -> JSONResponse:
+        """Traduce errores de dominio sin perder códigos ni cabeceras del contrato."""
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=_error_body(
+                request,
+                exc.code,
+                exc.message,
+                exc.details,
+            ),
+            headers=exc.headers,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(

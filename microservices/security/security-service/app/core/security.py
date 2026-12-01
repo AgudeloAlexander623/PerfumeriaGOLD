@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from typing import Literal, cast
 from uuid import UUID, uuid4
 
 import jwt
@@ -19,6 +19,19 @@ ALLOWED_ROLES: frozenset[str] = frozenset({"customer", "admin"})
 
 class JwtConfigurationError(ValueError):
     """La configuración de claves o claims no es utilizable."""
+
+
+class AccessTokenError(ValueError):
+    """El access token no cumple el contrato de seguridad esperado."""
+
+
+@dataclass(frozen=True, slots=True)
+class AccessClaims:
+    """Claims mínimos y tipados que consume el backend tras validar el token."""
+
+    subject: UUID
+    roles: tuple[Role, ...]
+    token_id: str
 
 
 def normalize_pem(value: str) -> str:
@@ -194,9 +207,9 @@ class JwtIssuer:
         return self._active.key_id
 
     @property
-    def public_jwks(self) -> list[dict[str, str]]:
-        """JWK activo y, mientras dure el solape, el anterior."""
-        keys = [dict(self._active.jwk)]
+    def verification_keys(self) -> list[SigningKey]:
+        """Claves que aceptan firmas: la activa y la anterior durante el solape."""
+        keys = [self._active]
         retained_until = self._previous_retained_until
 
         if (
@@ -204,9 +217,15 @@ class JwtIssuer:
             and retained_until
             and datetime.now(timezone.utc) < retained_until
         ):
-            keys.append(dict(self._previous.jwk))
+            keys.append(self._previous)
 
         return keys
+
+    @property
+    def public_jwks(self) -> list[dict[str, str]]:
+        """JWK activo y, mientras dure el solape, el anterior."""
+        # Reutiliza verification_keys para que JWKS y validación no se desincronicen.
+        return [dict(key.jwk) for key in self.verification_keys]
 
     @property
     def public_key_pem(self) -> str:
@@ -260,4 +279,79 @@ class JwtIssuer:
             self._active.private_key,
             algorithm="RS256",
             headers={"kid": self.key_id, "typ": "JWT"},
+        )
+
+    def verify_access_token(self, token: str) -> AccessClaims:
+        """Valida firma, issuer, audience, expiración y claims de un access token."""
+        try:
+            header = jwt.get_unverified_header(token)
+        except jwt.PyJWTError as exc:
+            raise AccessTokenError("El token no tiene una cabecera válida.") from exc
+
+        kid = header.get("kid")
+        keys = self.verification_keys
+        if kid:
+            keys = [key for key in keys if key.key_id == kid]
+
+        if not keys:
+            raise AccessTokenError("La clave del token no está publicada.")
+
+        last_error: Exception | None = None
+        for key in keys:
+            try:
+                payload = jwt.decode(
+                    token,
+                    key.public_key,
+                    algorithms=["RS256"],
+                    audience=self.audience,
+                    issuer=self.issuer,
+                    options={
+                        "require": [
+                            "sub",
+                            "iss",
+                            "aud",
+                            "iat",
+                            "exp",
+                            "jti",
+                            "roles",
+                            "typ",
+                        ]
+                    },
+                )
+            except jwt.PyJWTError as exc:
+                last_error = exc
+                continue
+
+            return self._claims_from_payload(payload)
+
+        raise AccessTokenError("El token no es válido.") from last_error
+
+    def _claims_from_payload(self, payload: dict[str, object]) -> AccessClaims:
+        """Convierte el payload ya verificado en claims tipados y acotados."""
+        if payload.get("typ") != "access":
+            raise AccessTokenError("El token no es de tipo access.")
+
+        try:
+            subject = UUID(str(payload.get("sub")))
+        except (TypeError, ValueError) as exc:
+            raise AccessTokenError("El claim sub no es un UUID.") from exc
+
+        roles_value = payload.get("roles")
+        if not isinstance(roles_value, list) or not roles_value:
+            raise AccessTokenError("El token no contiene roles.")
+
+        roles: list[Role] = []
+        for value in roles_value:
+            if not isinstance(value, str) or value not in ALLOWED_ROLES:
+                raise AccessTokenError("El token contiene roles no permitidos.")
+            roles.append(cast(Role, value))
+
+        token_id = payload.get("jti")
+        if not isinstance(token_id, str) or not token_id:
+            raise AccessTokenError("El token no contiene jti.")
+
+        return AccessClaims(
+            subject=subject,
+            roles=tuple(dict.fromkeys(roles)),
+            token_id=token_id,
         )
