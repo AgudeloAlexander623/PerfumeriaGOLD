@@ -7,6 +7,17 @@ export const baseEnvSchema = z.object({
         .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
         .default('info'),
 });
+/**
+ * Variables para validar access tokens RS256 emitidos por `security-service`.
+ * La clave es opcional para permitir desarrollo y pruebas sin `security-service`;
+ * `configureJwtAuth` la exige en producción.
+ */
+export const jwtEnvSchema = z.object({
+    JWT_PUBLIC_KEY: z.string().min(1).optional(),
+    JWT_JWKS_URL: z.string().min(1).optional(),
+    JWT_ISSUER: z.string().min(1).default('perfumesgold-security'),
+    JWT_AUDIENCE: z.string().min(1).default('perfumesgold-api'),
+});
 /** Puerto validado con un valor por defecto propio de cada servicio. */
 export function portSchema(fallback) {
     return z.coerce.number().int().min(1).max(65535).default(fallback);

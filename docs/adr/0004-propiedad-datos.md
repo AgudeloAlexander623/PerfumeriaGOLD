@@ -2,8 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesto / bloqueante |
+| Estado | Aceptado (Opción C) |
 | Fecha | 2026-11-10 |
+| Actualizado | 2026-12-02 |
 | Decisores | Equipo, responsable de base de datos |
 | Relacionados | [`architecture.md`](../architecture.md) §4, CU-07 a CU-25, [`docs/PLAN.md`](../PLAN.md) §7 |
 
@@ -22,7 +23,9 @@ Esta decisión bloquea:
 
 ## Decisión
 
-**Pendiente de aprobación.** Se proponen cuatro opciones; la elección debe acordarse con el responsable de la base de datos.
+**Aceptada la Opción C.** La persona responsable de la base de datos mantiene el esquema y las migraciones de `catalog_db` y `orders_db`. El backend consume ese contrato mediante consultas SQL parametrizadas y una capa de repositorios construida sobre `pg`; no crea tablas, no ejecuta migraciones y no introduce un `schema.prisma` propio.
+
+El contrato detallado —tablas, columnas, reglas, índices y deltas pendientes— vive en [`docs/data-contracts.md`](../data-contracts.md). Las opciones A, B y D se conservan abajo como registro de la evaluación.
 
 ### Opción A — Esquema propiedad de la BD, cliente Prisma consumido por el backend
 
@@ -66,28 +69,21 @@ La persona de BD publica endpoints y el backend consume esa API.
 
 **Veredicto:** rechazada para la beta.
 
-## Recomendación
-
-- **Opción A** si se conserva Prisma y la persona de BD acepta mantener el esquema y generar el cliente.
-- **Opción C** si la persona de BD prefiere SQL explícito o no quiere depender de Prisma.
-- En ambos casos, el backend **no** crea tablas ni migraciones por su cuenta.
-- Si no se elige A, se deben evaluar y probablemente retirar `prisma`, `@prisma/client` y `@prisma/adapter-pg`.
-
 ## Consecuencias
 
-- `data-contracts.md` debe describir entidades, dueño, operaciones permitidas, claves, índices y reglas de integridad.
-- Los contratos OpenAPI de catálogo y pedidos se escriben después de esta decisión.
-- Las pruebas de integración necesitan una base de datos o un repositorio mockeado.
+- El contrato de datos queda descrito en [`docs/data-contracts.md`](../data-contracts.md), incluidos los deltas que la BD debe aplicar antes de operar contra PostgreSQL real.
+- Los contratos OpenAPI de catálogo y pedidos ya se escribieron en [`catalog.openapi.yaml`](../api/catalog.openapi.yaml) y [`orders.openapi.yaml`](../api/orders.openapi.yaml).
+- Las pruebas unitarias usan repositorios y clientes falsos; las de integración necesitarán una base de datos con el contrato aplicado.
 - Los snapshots de pedidos y la auditoría siguen siendo responsabilidad del backend, aunque las tablas las cree la BD.
-- La decisión afecta el `package.json` del backend y el orden de programación.
+- `prisma`, `@prisma/client` y `@prisma/adapter-pg` quedan sin uso en esta entrega; se pueden retirar cuando el equipo lo autorice.
+- Cada servicio recibe su propia cadena `DATABASE_URL`; no hay acceso cruzado entre `catalog_db` y `orders_db`.
 
-## Pendientes
+## Pendientes del dueño de la BD
 
-- Reunión con el responsable de la base de datos.
-- Elegir A o C.
+- Aplicar los deltas listados en `docs/data-contracts.md` §5 (stock, slug/activa de familias, columnas de pedidos, historial de estados, idempotencia y auditoría).
 - Definir el mecanismo de migraciones y versionado.
-- Definir credenciales por servicio.
-- Confirmar si se conservan las dependencias de Prisma.
+- Definir credenciales por servicio y permisos mínimos.
+- Confirmar la retención de claves de idempotencia (propuesta: 24 horas).
 
 ## Referencias
 

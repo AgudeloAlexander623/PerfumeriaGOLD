@@ -1,2 +1,7 @@
-import { type ServiceEnvSchema } from '@perfumespayday/shared';
-export declare const envSchema: ServiceEnvSchema;
+import { z } from 'zod';
+import { type JwtEnv, type ServiceEnv } from '@perfumesgold/shared';
+export type CatalogEnv = ServiceEnv & JwtEnv & {
+    DATABASE_URL: string;
+    INTERNAL_SERVICE_TOKEN: string;
+};
+export declare const envSchema: z.ZodType<CatalogEnv>;

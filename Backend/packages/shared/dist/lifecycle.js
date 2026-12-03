@@ -31,6 +31,7 @@ export async function startService(options) {
     try {
         const env = loadEnv(options.envSchema);
         const app = await createApp({ name: options.name, logLevel: env.LOG_LEVEL });
+        await options.setup?.(app, env);
         await startServer(app, { host: env.HOST, port: env.PORT });
     }
     catch (error) {

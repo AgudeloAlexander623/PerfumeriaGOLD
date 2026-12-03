@@ -12,8 +12,8 @@ info:
     Este archivo documenta la **superficie** y el **enrutamiento**. Los cuerpos
     detallados de cada operación viven en el contrato OpenAPI del servicio
     correspondiente ([`security.openapi.yaml`](security.openapi.yaml),
-    `catalog.openapi.yaml` u `orders.openapi.yaml`); los de catálogo y pedidos
-    siguen pendientes.
+    [`catalog.openapi.yaml`](catalog.openapi.yaml) u
+    [`orders.openapi.yaml`](orders.openapi.yaml)).
 
     Convenciones transversales: ver `docs/api/README.md` y el ADR-0006.
   contact:

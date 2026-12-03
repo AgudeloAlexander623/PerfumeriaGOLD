@@ -1,5 +1,34 @@
 # Bitácora del backend
 
+## 2026-12-02 — Catálogo y pedidos (P0, Opción C)
+
+**Fecha:** 2026-12-02
+
+## Resumen del día
+
+Se implementó el P0 de catálogo y pedidos sobre la Opción C de ADR-0004: la base de datos conserva el esquema y el backend solo lo consume con SQL parametrizado. Se agregó el pool compartido `pg` con transacciones, traducción de errores de PostgreSQL y paginación de ADR-0006. `catalog-service` quedó con catálogo público, administración de productos, marcas, categorías, auditoría, consulta interna de presentaciones y reserva/liberación de stock. `order-service` quedó con carrito, fusión idempotente del carrito de invitado, direcciones, checkout con snapshot de precios, historial, detalle y administración de estados.
+
+La seguridad se mantiene en el servicio: el gateway ya no es el único que valida el token. Las rutas de pedidos ejecutan `authenticate` y las administrativas añaden `requireRole('admin')`; el catálogo repite esa validación y protege las rutas internas con `x-internal-token` comparado en tiempo constante. El `user_id` sale siempre del claim `sub`.
+
+Se documentó el contrato de datos en `docs/data-contracts.md` y los contratos OpenAPI de catálogo y pedidos. También se listaron los deltas que debe aplicar el dueño de la base de datos: `stock` en presentaciones, `slug`/`activa` en familias olfativas, `numero_pedido` y `cliente_email` en pedidos, historial de estados, idempotencia y auditoría. Mientras esos deltas no existan, las pruebas unitarias usan repositorios y clientes falsos; un checkout real contra PostgreSQL fallará en las columnas faltantes.
+
+Se corrigieron errores de tipado del build (`exactOptionalPropertyTypes`), un bug de dos marcadores en la búsqueda `q`, el mapeo de `presentacion_id` en el carrito y la validación de parámetros con Zod. La suite quedó en 77 pruebas aprobadas en 7 archivos, y `npm run build` y `npm run typecheck` pasan. No se hizo commit.
+
+## Archivos principales
+
+- `packages/shared/src/db.ts` y `pagination.ts`.
+- `services/catalog/src/{domain,repositories,routes,schemas.ts}`.
+- `services/orders/src/{domain,clients,repositories,services,routes,schemas.ts}`.
+- `docs/data-contracts.md`, `docs/api/catalog.openapi.yaml` y `docs/api/orders.openapi.yaml`.
+- `services/orders/tests/orders.test.ts`, `services/orders/tests/orders-routes.test.ts` y `services/catalog/tests/catalog.test.ts`.
+
+## Pendientes
+
+- Aplicar los deltas SQL en `catalog_db` y `orders_db`.
+- Habilitar `/api/v1/admin/audit` en el gateway cuando exista la consulta paralela de CU-23.
+- Retirar las dependencias de Prisma cuando el equipo lo autorice.
+- Hacer commit de esta entrega.
+
 **Fecha:** 2026-11-20
 
 ## Resumen del día

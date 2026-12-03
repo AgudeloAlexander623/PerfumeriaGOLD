@@ -18,6 +18,18 @@ export declare const baseEnvSchema: z.ZodObject<{
     }>>;
 }, z.core.$strip>;
 export type BaseEnv = z.infer<typeof baseEnvSchema>;
+/**
+ * Variables para validar access tokens RS256 emitidos por `security-service`.
+ * La clave es opcional para permitir desarrollo y pruebas sin `security-service`;
+ * `configureJwtAuth` la exige en producción.
+ */
+export declare const jwtEnvSchema: z.ZodObject<{
+    JWT_PUBLIC_KEY: z.ZodOptional<z.ZodString>;
+    JWT_JWKS_URL: z.ZodOptional<z.ZodString>;
+    JWT_ISSUER: z.ZodDefault<z.ZodString>;
+    JWT_AUDIENCE: z.ZodDefault<z.ZodString>;
+}, z.core.$strip>;
+export type JwtEnv = z.infer<typeof jwtEnvSchema>;
 /** Configuración mínima que necesita `startService` para escuchar. */
 export interface ServiceEnv extends BaseEnv {
     PORT: number;
