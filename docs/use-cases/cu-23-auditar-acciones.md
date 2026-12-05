@@ -5,7 +5,7 @@
 | Módulo | Administración |
 | Actores | Sistema (registro), Administrador (consulta) |
 | Prioridad | Should |
-| Diagrama | [`08-administracion`](../diagrams/08-administracion.svg) |
+| Diagrama | [`08-administracion`](../diagrams/diagramas-de-flujo/08-administracion.svg) |
 
 ## Objetivo
 

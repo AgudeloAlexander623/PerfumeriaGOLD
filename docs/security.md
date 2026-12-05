@@ -1,6 +1,6 @@
 # Seguridad del sistema
 
-Documento de amenazas, controles y pruebas de seguridad de **Perfumes GOLD**. Aplica a la beta académica y a todos los componentes: frontend, gateway, `security-service`, `catalog-service`, `order-service` y bases de datos.
+Documento de amenazas, controles y pruebas de seguridad de **Perfumes GOLD**. Aplica a la beta académica y a todos los componentes: frontend, gateway, `security-service`, `catalog-service`, `order-service`, bases de datos y automatización planeada (n8n, validador FastAPI y utilidades C++).
 
 > **Alcance:** simulador académico. No se manejan pagos reales, datos de tarjetas, facturación electrónica ni envíos reales. Los controles descritos son obligatorios para la beta y se verifican en las pruebas de hacking ético del profesor.
 
@@ -32,6 +32,8 @@ Documento de amenazas, controles y pruebas de seguridad de **Perfumes GOLD**. Ap
 | Catálogo, precios y stock | `catalog_db` | Integridad del negocio. |
 | Auditoría | `catalog_db`, `orders_db` | No repudio de acciones administrativas. |
 | Secretos de configuración | Entorno / archivos montados | Acceso a servicios y bases de datos. |
+| Credenciales de automatización | n8n / variables de entorno | Acceso a APIs y reportes operativos. |
+| Workflows y reportes | n8n / archivos locales | Pueden revelar rutas internas o datos operativos. |
 
 ### Actores y roles
 
@@ -41,6 +43,7 @@ Documento de amenazas, controles y pruebas de seguridad de **Perfumes GOLD**. Ap
 | Cliente | `customer` | Sí |
 | Administrador | `admin` | Sí |
 | Sistema | Servicios internos | No aplica |
+| Automatización | n8n, sin interacción humana | No |
 
 > El rol **nunca** lo elige el usuario. El registro siempre crea `customer`; `admin` se asigna por fuera de la aplicación.
 
@@ -58,6 +61,7 @@ Documento de amenazas, controles y pruebas de seguridad de **Perfumes GOLD**. Ap
 | **Elevación de privilegios** | Cliente accede a rutas de administración | Validar rol `admin` en gateway y en el servicio | CU-20 a CU-25 |
 | **Inyección** | SQL o XSS en búsqueda | Consultas parametrizadas/ORM; escapar al renderizar; validar tipos y rangos | CU-08 |
 | **Exposición de secretos** | `.env` versionado o logs con tokens | `.gitignore`, `.env.example`, logs sin secretos, escaneo de dependencias | Transversal |
+| **Automatización comprometida** | Workflow con permisos de escritura o credenciales expuestas | Rol de solo lectura, n8n interno, credenciales propias y revisión de workflows | Transversal |
 | **CSRF** | Petición maliciosa con cookie de refresh | `SameSite`, validación de `Origin` en el gateway | CU-02, CU-03 |
 | **Dependencias comprometidas** | Paquete malicioso | Versiones bloqueadas, lockfile, revisión de dependencias | Transversal |
 
@@ -212,6 +216,7 @@ Casos críticos: CU-16 (direcciones), CU-19 (detalle de pedido), CU-21 y CU-22 (
 - La clave privada JWT solo la conoce `security-service`; el backend solo recibe la pública.
 - La clave pública se entrega por JWKS en Docker/producción y por `JWT_PUBLIC_KEY` en local/pruebas, según [ADR-0003](adr/0003-jwt-rs256.md).
 - La rotación publica la clave nueva y la anterior durante una ventana de solape; la privada anterior se destruye al cerrar la ventana.
+- La clave de cifrado de n8n y sus credenciales viven fuera del repositorio; no se comparten con los servicios ni con las utilidades C++.
 
 ---
 
@@ -224,6 +229,7 @@ Casos críticos: CU-16 (direcciones), CU-19 (detalle de pedido), CU-21 y CU-22 (
 - No incluir contraseñas, tokens, cookies, `password_hash` ni datos personales completos.
 - No registrar el cuerpo completo de las peticiones.
 - Nivel de log configurable por entorno.
+- Los flujos de automatización registran ejecución, resultado y error, sin datos personales ni secretos.
 
 ### Auditoría
 
@@ -250,6 +256,20 @@ Casos críticos: CU-16 (direcciones), CU-19 (detalle de pedido), CU-21 y CU-22 (
 - No instalar dependencias de base de datos o frontend en el backend sin autorización.
 - Revisar que los plugins de Fastify sean oficiales o estén bien mantenidos.
 - No ejecutar contenedores como `root`.
+
+### 12.1 Automatización y utilidades (planeadas)
+
+- **n8n es interno:** no se publica a internet ni se expone como API pública.
+- **Solo lectura inicial:** los flujos no escriben en `security_db`, `catalog_db` ni `orders_db`, no crean pedidos y no cambian stock ni roles.
+- **Rol de base de datos de solo lectura:** separado de los usuarios de los servicios y limitado a las vistas o tablas necesarias.
+- **Credenciales propias:** se guardan en el gestor de n8n o en variables de entorno; no se reutilizan las de los servicios.
+- **Validador FastAPI:** aplica límites, formatos y listas blancas; no reemplaza la autorización de los servicios.
+- **Datos mínimos:** reportes agregados o enmascarados; sin correos completos, direcciones, tokens ni contraseñas.
+- **Workflows revisados:** se exportan como JSON, se revisan antes de activarse y no contienen secretos.
+- **Utilidades C++ fuera de línea:** no se ejecutan en la API ni en n8n; reciben archivos y se revisan antes de aplicar un parche.
+- **Fallo aislado:** si la automatización falla, la tienda sigue funcionando.
+
+Diseño y criterios: [`automation.md`](automation.md), [ADR-0012](adr/0012-automatizacion-n8n.md) y [ADR-0013](adr/0013-cpp-utilidades-aisladas.md).
 
 ---
 
@@ -283,6 +303,8 @@ El profesor realizará pruebas básicas sobre la versión desplegada. El equipo 
 - [ ] Auditoría de acciones administrativas.
 - [ ] `.env.example` sin secretos reales.
 - [ ] Contenedores sin privilegios.
+- [ ] n8n sin exposición pública y sin permisos de escritura.
+- [ ] Utilidades C++ revisadas y ejecutadas fuera de línea.
 - [ ] Resultados de OWASP ZAP documentados.
 
 ---
@@ -307,6 +329,8 @@ El profesor realizará pruebas básicas sobre la versión desplegada. El equipo 
 | Revocación de access tokens | Aceptada: 15 minutos sin denylist en la beta | [ADR-0010](adr/0010-revocacion-access-tokens.md) |
 | Hashing y política de contraseñas | Aceptada: Argon2id y mínimo de 12 caracteres | [ADR-0011](adr/0011-politica-contrasenas.md) |
 | Formato de errores | Aceptado: envelope uniforme | [ADR-0006](adr/0006-errores-paginacion-idempotencia.md) |
+| Automatización con n8n | Aceptada: solo lectura y fuera del camino crítico; implementación pendiente | [ADR-0012](adr/0012-automatizacion-n8n.md) |
+| Utilidades C++ aisladas | Aceptadas: fuera de línea y sin acceso directo a producción; implementación pendiente | [ADR-0013](adr/0013-cpp-utilidades-aisladas.md) |
 
 ### Decisiones abiertas de otras áreas
 
@@ -328,5 +352,5 @@ El profesor realizará pruebas básicas sobre la versión desplegada. El equipo 
 
 ---
 
-**Última actualización:** 2026-11-14
-**Estado:** decisiones de autenticación cerradas; implementación de sesiones pendiente.
+**Última actualización:** 2026-12-05
+**Estado:** decisiones de autenticación cerradas; endpoints de sesión implementados y pendientes el contrato OpenAPI y las pruebas E2E. Automatización documentada, no implementada y sujeta a controles de solo lectura.

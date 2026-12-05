@@ -1,7 +1,7 @@
 # Criterios de aceptación de la beta — Perfumes GOLD
 
 > **Estado:** redactado — pendiente de validación con el equipo y el profesor.
-> **Última actualización:** 2026-11-11
+> **Última actualización:** 2026-12-05
 > **Fuente de verdad:** el comportamiento funcional vive en [`use-cases/`](use-cases/README.md) y las historias en [`scrum/user-stories.md`](scrum/user-stories.md). Este documento no los repite: los convierte en **criterios verificables** y en el **guion de demo**.
 > **Propósito:** ser el contrato de aceptación de la beta. Cuando todos los criterios de la sección 4 estén en verde, la beta se considera terminada.
 
@@ -44,7 +44,7 @@ Si alguna falla, la beta **no** se declara lista, aunque haya funcionalidades ex
 
 ### 3.2 Fuera de la beta
 
-Pasarelas de pago reales, facturación electrónica DIAN, envíos reales o cálculo con transportadoras, aplicación móvil nativa, flujo B2B completo, inventario multibodega, reseñas, wishlist, fidelización, analítica avanzada, recuperación de contraseña por correo, verificación de correo, cancelación de pedidos, cupones y gestión de usuarios/roles desde el panel.
+Pasarelas de pago reales, facturación electrónica DIAN, envíos reales o cálculo con transportadoras, aplicación móvil nativa, flujo B2B completo, inventario multibodega, reseñas, wishlist, fidelización, analítica avanzada, recuperación de contraseña por correo, verificación de correo, cancelación de pedidos, cupones, gestión de usuarios/roles desde el panel y automatización operativa con n8n o utilidades C++ (fase posterior).
 
 > Ningún criterio de esta lista se evalúa en la beta. Si aparece una funcionalidad fuera de alcance, se rechaza y se registra para una fase posterior.
 
@@ -212,7 +212,26 @@ Recorrido sugerido (10 a 15 minutos) para la revisión final. Se ejecuta sobre l
 
 ---
 
-## 11. Aprobación
+## 11. Automatización futura (no bloquea la beta)
+
+La automatización con n8n, el validador FastAPI y las utilidades C++ se implementará **después del GO**. No forma parte de los criterios de aceptación de la beta y su ausencia no impide la demo. El diseño está en [`automation.md`](automation.md).
+
+Cuando se implemente, se verificará con estos criterios:
+
+| ID | Criterio | Evidencia |
+|---|---|---|
+| A-01 | Los flujos iniciales son de solo lectura: no escriben en las bases ni en las APIs. | Prueba o revisión de workflow |
+| A-02 | n8n no está expuesto a internet y usa credenciales propias. | Revisión de red y configuración |
+| A-03 | Los reportes no incluyen correos completos, direcciones, tokens ni contraseñas. | Revisión de una ejecución |
+| A-04 | Un fallo de n8n no afecta búsqueda, carrito, checkout ni login. | Prueba de apagado |
+| A-05 | Repetir un flujo no duplica avisos ni reportes. | Dos ejecuciones comparadas |
+| A-06 | Las utilidades C++ se ejecutan fuera de línea, con `--dry-run` y revisión previa. | Salida de ejemplo y revisión |
+
+> Estos criterios se registran en [`automation.md`](automation.md) y en [`security.md`](security.md) cuando la implementación sea autorizada. No se marcan en la tabla de evidencia de la beta.
+
+---
+
+## 12. Aprobación
 
 | Rol | Responsable | Fecha | Firma |
 |---|---|---|---|
@@ -222,5 +241,5 @@ Recorrido sugerido (10 a 15 minutos) para la revisión final. Se ejecuta sobre l
 
 ---
 
-**Versión:** 0.1
+**Versión:** 0.2
 **Responsable:** Product Owner

@@ -2,7 +2,7 @@
 
 Documento de convenciones y contratos de la API pública de **Perfumes GOLD**. El gateway es el único punto de entrada; los servicios internos implementan los contratos que aquí se describen.
 
-> **Estado:** borrador. Los contratos del gateway y de seguridad existen a nivel de borrador; los contratos de `catalog` y `orders` dependen de [ADR-0004](../adr/0004-propiedad-datos.md). El envelope de errores ya está aceptado en [ADR-0006](../adr/0006-errores-paginacion-idempotencia.md).
+> **Estado:** borrador. Los contratos del gateway, de seguridad, de catálogo y de pedidos existen a nivel de borrador. [ADR-0004](../adr/0004-propiedad-datos.md) quedó aceptado con la Opción C (SQL propiedad de la BD) y el envelope de errores está aceptado en [ADR-0006](../adr/0006-errores-paginacion-idempotencia.md).
 
 ---
 
@@ -12,8 +12,8 @@ Documento de convenciones y contratos de la API pública de **Perfumes GOLD**. E
 |---|---|---|
 | [`gateway.openapi.yaml`](gateway.openapi.yaml) | Gateway | Borrador |
 | [`security.openapi.yaml`](security.openapi.yaml) | `security-service` | Borrador (Fase 1) |
-| `catalog.openapi.yaml` | `catalog-service` | Pendiente |
-| `orders.openapi.yaml` | `order-service` | Pendiente |
+| [`catalog.openapi.yaml`](catalog.openapi.yaml) | `catalog-service` | Borrador |
+| [`orders.openapi.yaml`](orders.openapi.yaml) | `order-service` | Borrador |
 
 La fuente de verdad de cada contrato es el archivo OpenAPI del servicio. El gateway solo documenta la superficie pública y el enrutamiento.
 
@@ -221,5 +221,5 @@ No se instala ninguna dependencia en esta fase; el comando es una referencia par
 
 ---
 
-**Última actualización:** 2026-11-16
-**Estado:** `security.openapi.yaml` redactado en borrador (Fase 1); faltan contratos de catálogo y pedidos.
+**Última actualización:** 2026-12-02
+**Estado:** `security.openapi.yaml`, `catalog.openapi.yaml` y `orders.openapi.yaml` redactados en borrador; el contrato de datos vive en [`docs/data-contracts.md`](../data-contracts.md).

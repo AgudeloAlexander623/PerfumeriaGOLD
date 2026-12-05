@@ -71,7 +71,7 @@ Decidir cómo se construirá el backend antes de escribir código: framework, co
 
 La autorización para código aplica desde F2. F0 y F1 son documentación y decisiones.
 
-Estado actual: F0 y F2 están completas. En F1 están aceptados ADR-0003, ADR-0006, ADR-0008, ADR-0009, ADR-0010 y ADR-0011; faltan ADR-0004 (propiedad de datos de catálogo/pedidos) y ADR-0005 (comunicación interna). F5 está avanzada: la validación JWT RS256, los claims, los guards de rol, el proxy del gateway con CORS y rate limit y el emisor `security-service` ya funcionan. `security_db` ya está en Docker Compose con modelo y migración de `users`/`sessions`. Falta el ciclo de sesiones (registro, login, refresh y logout), los repositorios, el contrato `security.openapi.yaml` y la agregación de auditoría.
+Estado actual: F0 y F2 están completas. En F1 están aceptados ADR-0003, ADR-0004, ADR-0006, ADR-0008, ADR-0009, ADR-0010 y ADR-0011; solo falta ADR-0005 (comunicación interna). F3 y F4 tienen las rutas de catálogo, carrito, direcciones y pedidos implementadas con pruebas, pero siguen pendientes los contratos OpenAPI y los deltas de base de datos. F5 está avanzada: la validación JWT RS256, los claims, los guards de rol, el proxy del gateway con CORS y rate limit y el emisor `security-service` ya funcionan. `security_db` está en Docker Compose con modelo y migración de `users`/`sessions`, y los endpoints de registro, login, refresh, logout y perfil ya existen. Faltan el contrato `security.openapi.yaml`, las pruebas E2E y la agregación de auditoría.
 
 La secuencia detallada, el orden de dependencias y las puertas de salida de cada fase están en [`ROADMAP.md`](ROADMAP.md).
 
@@ -102,8 +102,8 @@ Cuando se elija el framework se instalarán sus plugins en cada servicio, no en 
 - **Workspaces:** npm puede hoistar dependencias y ocultar una que falte en un servicio. Verificar con `npm ls` al agregar paquetes.
 - **Contratos:** el envelope, la paginación y la idempotencia ya están aceptados (ADR-0006); falta escribir `security.openapi.yaml` y los contratos de catálogo/pedidos.
 - **JWT:** resuelto en ADR-0003: JWKS como mecanismo principal y PEM por entorno como respaldo. Falta implementar la rotación con múltiples claves.
-- **Sesiones:** resuelto en ADR-0009 y ADR-0010: refresh opaco con rotación, cookie `httpOnly`, access token de 15 minutos y revocación diferida. `security_db` ya tiene migración; faltan repositorios y endpoints.
-- **Contraseñas:** resuelto en ADR-0011: Argon2id, mínimo de 12 caracteres y bloqueo de contraseñas comunes. Falta agregar la dependencia y el validador.
+- **Sesiones:** resuelto en ADR-0009 y ADR-0010: refresh opaco con rotación, cookie `httpOnly`, access token de 15 minutos y revocación diferida. `security_db` ya tiene migración y los endpoints de sesión están implementados; faltan las pruebas E2E y el contrato OpenAPI.
+- **Contraseñas:** resuelto en ADR-0011: Argon2id, mínimo de 12 caracteres y bloqueo de contraseñas comunes. El hashing y el validador ya están implementados; falta cubrirlos con pruebas E2E.
 - **Comunicación interna:** falta confirmar si `order-service` llama a `catalog-service` por red interna directa o a través del gateway. La arquitectura sugiere red interna directa, sin exponer el servicio.
 - **Auditoría e idempotencia:** falta definir retención, limpieza y responsables.
 - **Entornos:** Docker y `.env.example` ya existen; falta CI.
@@ -112,11 +112,11 @@ Cuando se elija el framework se instalarán sus plugins en cada servicio, no en 
 ## 8. Próximos pasos
 
 1. Escribir `docs/api/security.openapi.yaml` con registro, login, refresh, logout, perfil y cambio de contraseña.
-2. Implementar los repositorios sobre la `security_db` ya migrada.
-3. Implementar los endpoints de autenticación y el validador Argon2id de contraseñas.
+2. Documentar el contrato de los endpoints de catálogo y pedidos ya implementados.
+3. Agregar pruebas E2E de autenticación contra PostgreSQL real y completar la agregación de auditoría.
 4. Endurecer el gateway: `typ`, CSRF, cookies, `WWW-Authenticate`, redacción de logs y rotación JWKS.
-5. Agregar pruebas E2E y CI antes de la demo.
-6. Cerrar ADR-0004 y ADR-0005 para catálogo y pedidos.
+5. Agregar CI antes de la demo.
+6. Cerrar ADR-0005 y aplicar los deltas de `data-contracts.md` para catálogo y pedidos.
 
 ## 9. Registro de decisiones
 

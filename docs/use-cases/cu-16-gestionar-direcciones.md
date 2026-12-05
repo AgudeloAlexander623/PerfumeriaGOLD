@@ -5,7 +5,7 @@
 | Módulo | Checkout y direcciones |
 | Actores | Cliente (principal), order-service (sistema) |
 | Prioridad | Must |
-| Diagrama | [`06-direcciones-checkout`](../diagrams/06-direcciones-checkout.svg) |
+| Diagrama | [`06-direcciones-checkout`](../diagrams/diagramas-de-flujo/06-direcciones-checkout.svg) |
 
 ## Objetivo
 

@@ -2,7 +2,7 @@
 
 Documento de diseño de **Perfumes GOLD**. Explica cómo se compone el sistema, qué responsabilidad tiene cada servicio, quién es dueño de cada dato y cómo se comunican las piezas.
 
-> **Alcance:** beta académica de 3 semanas y 4 personas. Ya existe código de aplicación en el backend y `security_db` tiene modelo y migración versionada; aún no hay endpoints de negocio. Este documento describe el diseño acordado y las decisiones aún abiertas; no reemplaza los [casos de uso](use-cases/README.md) ni los [contratos OpenAPI](api/README.md).
+> **Alcance:** beta académica de 3 semanas y 4 personas. Ya existe código de aplicación en el backend y `security_db` tiene modelo y migración versionada; los endpoints de autenticación, catálogo, carrito y pedidos están implementados, mientras los contratos OpenAPI siguen en borrador. La **automatización está diseñada pero no implementada** ([`automation.md`](automation.md)). Este documento describe el diseño acordado y las decisiones aún abiertas; no reemplaza los [casos de uso](use-cases/README.md) ni los [contratos OpenAPI](api/README.md).
 
 ---
 
@@ -34,9 +34,13 @@ flowchart LR
     C --> DB2[(catalog_db)]
     O --> DB3[(orders_db)]
     O -->|HTTP interno| C
+    A[n8n — automatización planeada<br/>solo lectura] -.->|consulta| G
+    A -.->|avisos| T[Equipo]
 ```
 
-**Diagrama:** [`diagrams/01-contexto-sistema.svg`](diagrams/01-contexto-sistema.svg)
+**Diagrama:** [`diagrams/01-contexto-sistema.svg`](diagrams/diagramas-de-flujo/01-contexto-sistema.svg)
+
+> n8n se muestra punteado porque es una fase posterior y no forma parte del camino crítico. Su diseño está en [`automation.md`](automation.md).
 
 ### Actores
 
@@ -51,7 +55,7 @@ flowchart LR
 
 ## 3. Contenedores
 
-**Diagrama:** [`diagrams/02-arquitectura-contenedores.svg`](diagrams/02-arquitectura-contenedores.svg)
+**Diagrama:** [`diagrams/02-arquitectura-contenedores.svg`](diagrams/diagramas-de-flujo/02-arquitectura-contenedores.svg)
 
 | Contenedor | Tecnología | Responsabilidad | Expuesto |
 |---|---|---|---|
@@ -63,6 +67,8 @@ flowchart LR
 | **order-service** | Node.js 22 + Fastify 5 + TypeScript | Carrito, direcciones, checkout, pedidos, historial y auditoría de pedidos | Interno |
 | **PostgreSQL** | PostgreSQL | Una base de datos por servicio | Interno |
 | **Docker** | Docker + Docker Compose | Empaquetado y ejecución local | N/A |
+| **n8n (planeado)** | n8n + validador FastAPI | Automatización de solo lectura, reportes y avisos al equipo | No |
+| **Utilidades C++ (planeadas)** | g++ + CMake + Ninja + Conan | Parches y procesamiento fuera de línea | No |
 
 ### Responsabilidades detalladas
 
@@ -104,6 +110,17 @@ flowchart LR
 - Registrar auditoría de sus acciones administrativas.
 - Consultar a `catalog-service` para precio y stock; nunca lee `catalog_db`.
 
+#### Automatización (planeada)
+
+- **n8n** programa y ejecuta flujos internos de solo lectura, y envía avisos al equipo.
+- Un **validador FastAPI** normaliza las consultas antes de llamar a las APIs; no es dueño de datos.
+- Los flujos consultan el gateway o las APIs y, si necesitan agregados, usan un rol de PostgreSQL de **solo lectura**.
+- No crean pedidos, no modifican stock, no cambian roles y no atienden tráfico de usuarios.
+- Si n8n falla, la tienda sigue funcionando: no es camino crítico.
+- Las **utilidades C++** se ejecutan fuera de línea para parches o procesamiento de archivos; no están dentro de la API ni de n8n.
+
+Detalle: [`automation.md`](automation.md), [ADR-0012](adr/0012-automatizacion-n8n.md) y [ADR-0013](adr/0013-cpp-utilidades-aisladas.md).
+
 ---
 
 ## 4. Propiedad de datos
@@ -120,7 +137,8 @@ Reglas:
 - **No hay joins entre bases de datos.** Si un servicio necesita datos de otro, los pide por API.
 - **Los pedidos guardan snapshots** de nombre, presentación, precio y dirección usados en la compra.
 - **La auditoría es append-only** y cada servicio es dueño de la suya (CU-23).
-- **La base de datos es responsabilidad de otra persona del equipo.** El backend no diseña los esquemas por su cuenta; el contrato se registra en [ADR-0004](adr/0004-propiedad-datos.md) y en `data-contracts.md` (pendiente).
+- **La automatización no posee datos.** Consulta mediante APIs o un rol de solo lectura y no crea tablas ni escribe en las bases del proyecto.
+- **La base de datos es responsabilidad de otra persona del equipo.** El backend no diseña los esquemas por su cuenta; el contrato se registra en [ADR-0004](adr/0004-propiedad-datos.md) y en [`data-contracts.md`](data-contracts.md) (aceptado con deltas pendientes).
 
 ---
 
@@ -135,6 +153,9 @@ Reglas:
 | Gateway | `catalog` + `orders` | HTTP interno | Red privada | Consulta paralela de auditoría (CU-23). |
 | `order-service` | `catalog-service` | HTTP interno | Por definir (ADR-0005) | Revalidar precio/stock y descontar stock. |
 | Servicio | Su base de datos | TCP 5432 | Credenciales por servicio | Sin acceso cruzado. |
+| n8n (planeado) | Validador FastAPI | HTTP interno | Red privada | Solo consultas de automatización. |
+| n8n (planeado) | Gateway / APIs | HTTP interno | Token de servicio | Solo lectura. |
+| n8n (planeado) | PostgreSQL | TCP 5432 | Rol de solo lectura | Reportes agregados; sin escrituras. |
 
 ### Reglas de comunicación
 
@@ -151,6 +172,15 @@ Reglas:
 - Los contratos OpenAPI viven en [`api/`](api/README.md).
 - Los errores, la paginación y la idempotencia se definen en [ADR-0006](adr/0006-errores-paginacion-idempotencia.md).
 - El formato de error debe ser uniforme en todos los servicios.
+
+### Automatización planeada
+
+- n8n **no** reemplaza el gateway ni los servicios: solo consume información.
+- Los flujos iniciales son de **solo lectura**; cualquier escritura requiere un ADR nuevo.
+- El validador FastAPI aplica límites y formatos antes de consultar; no implementa reglas de negocio.
+- Las utilidades C++ se ejecutan fuera de línea y no forman parte del runtime.
+- Si n8n se detiene, la tienda no se degrada.
+- Flujos, seguridad y criterios de aceptación: [`automation.md`](automation.md).
 
 ---
 
@@ -173,12 +203,12 @@ Reglas:
 
 | Flujo | Casos de uso | Diagrama |
 |---|---|---|
-| Registro, login, refresh y logout | CU-01 a CU-04 | [`03-autenticacion.svg`](diagrams/03-autenticacion.svg) |
-| Catálogo, búsqueda y detalle | CU-07 a CU-10 | [`04-catalogo.svg`](diagrams/04-catalogo.svg) |
-| Carrito de invitado y autenticado | CU-11 a CU-15 | [`05-carrito-usuario.svg`](diagrams/05-carrito-usuario.svg) |
-| Direcciones y checkout | CU-16 y CU-17 | [`06-direcciones-checkout.svg`](diagrams/06-direcciones-checkout.svg) |
-| Historial y detalle de pedidos | CU-18 y CU-19 | [`07-historial-pedidos.svg`](diagrams/07-historial-pedidos.svg) |
-| Administración y auditoría | CU-20 a CU-25 | [`08-administracion.svg`](diagrams/08-administracion.svg) |
+| Registro, login, refresh y logout | CU-01 a CU-04 | [`03-autenticacion.svg`](diagrams/diagramas-de-flujo/03-autenticacion.svg) |
+| Catálogo, búsqueda y detalle | CU-07 a CU-10 | [`04-catalogo.svg`](diagrams/diagramas-de-flujo/04-catalogo.svg) |
+| Carrito de invitado y autenticado | CU-11 a CU-15 | [`05-carrito-usuario.svg`](diagrams/diagramas-de-flujo/05-carrito-usuario.svg) |
+| Direcciones y checkout | CU-16 y CU-17 | [`06-direcciones-checkout.svg`](diagrams/diagramas-de-flujo/06-direcciones-checkout.svg) |
+| Historial y detalle de pedidos | CU-18 y CU-19 | [`07-historial-pedidos.svg`](diagrams/diagramas-de-flujo/07-historial-pedidos.svg) |
+| Administración y auditoría | CU-20 a CU-25 | [`08-administracion.svg`](diagrams/diagramas-de-flujo/08-administracion.svg) |
 
 ---
 
@@ -187,6 +217,7 @@ Reglas:
 | Entorno | Uso | Estado |
 |---|---|---|
 | Local | Docker Compose con frontend, gateway, servicios y PostgreSQL | Pendiente de implementación |
+| Automatización | n8n en red interna; Docker para el entorno final | Planeado |
 | Producción / demo | Proveedor por definir, HTTPS y variables de entorno | Pendiente |
 
 Reglas:
@@ -197,7 +228,9 @@ Reglas:
 - Los secretos viven en variables de entorno o archivos montados; nunca en el repositorio.
 - Solo se versiona `.env.example`.
 - Cada servicio expone un healthcheck interno; el gateway expone `/health`.
-- El despliegue y la integración continua se detallan en `deployment.md` (pendiente).
+- n8n, si se despliega, queda en la red interna, sin puerto público y con credenciales propias.
+- Las utilidades C++ no se despliegan: se ejecutan a demanda y su salida se revisa.
+- El despliegue y la integración continua se detallan en [`deployment.md`](deployment.md) y [`testing.md`](testing.md).
 
 ---
 
@@ -212,6 +245,7 @@ Reglas:
 | **Escalabilidad** | Servicios sin estado; rate limit en memoria para una instancia | Almacén externo (Redis) solo si se escala. |
 | **Mantenibilidad** | TypeScript estricto, Zod/Pydantic, pruebas y contratos | Una responsabilidad por servicio. |
 | **Observabilidad** | Logs JSON con `requestId`, sin datos personales | Trazabilidad entre gateway y servicios. |
+| **Automatización** | Flujos internos de solo lectura, con evidencia y sin datos personales | No bloquea la tienda ni reemplaza los servicios. |
 | **Accesibilidad** | Interfaz responsive, HTML semántico, teclado y contraste | Responsabilidad del frontend. |
 | **Portabilidad** | Docker y Docker Compose | Mismo entorno para todo el equipo. |
 | **Datos** | UUID, ISO 8601 UTC, COP | Convenciones del README raíz. |
@@ -222,12 +256,13 @@ Reglas:
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Contrato backend–BD sin definir | Bloquea catálogo y pedidos | [ADR-0004](adr/0004-propiedad-datos.md) y `data-contracts.md`. |
-| Comunicación interna `orders` → `catalog` | Afecta latencia, red y seguridad | [ADR-0005](adr/0005-comunicacion-interna.md). |
-| Autenticación sin ciclo de sesiones | Bloquea el flujo real de login | `security_db` ya existe; implementar repositorios y endpoints de [ADR-0009](adr/0009-sesiones-refresh-cookies.md). |
+| Deltas backend–BD sin aplicar | Catálogo y pedidos pueden fallar contra PostgreSQL real | [ADR-0004](adr/0004-propiedad-datos.md) aceptado y deltas en [`data-contracts.md`](data-contracts.md) §5. |
+| Comunicación interna `orders` → `catalog` | Afecta latencia, red y seguridad | [ADR-0005](adr/0005-comunicacion-interna.md) sigue propuesto. |
+| Autenticación sin contrato ni pruebas E2E | Retrasa la integración con frontend y demo | Endpoints implementados; falta `security.openapi.yaml` y suite E2E de [ADR-0009](adr/0009-sesiones-refresh-cookies.md). |
 | Rotación de claves JWT | Puede invalidar sesiones activas | Ventana de solape de [ADR-0003](adr/0003-jwt-rs256.md). |
 | Tiempo de la beta | Recorta alcance | Priorizar los 18 casos `Must`. |
-| Dependencias de base de datos | Pueden quedar sin uso | Confirmar ADR-0004 antes de programar. |
+| Automatización con permisos excesivos | Escritura accidental o fuga de datos | Rol de solo lectura, sin exposición y revisión de workflows ([ADR-0012](adr/0012-automatizacion-n8n.md)). |
+| Dependencias de base de datos | Pueden quedar sin uso | Revisar los deltas antes de agregar nuevas dependencias. |
 
 ---
 
@@ -243,5 +278,5 @@ Reglas:
 
 ---
 
-**Última actualización:** 2026-11-14
-**Estado:** decisiones de autenticación cerradas; catálogo y pedidos siguen sujetos a ADR-0004 y ADR-0005.
+**Última actualización:** 2026-12-05
+**Estado:** decisiones de autenticación cerradas; catálogo y pedidos siguen sujetos a ADR-0005 y a los deltas de `data-contracts.md`. Automatización documentada y no implementada.

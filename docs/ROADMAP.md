@@ -28,7 +28,7 @@ Hecho:
 
 Pendiente:
 
-- Cuatro ADR bloqueantes: 0003, 0004, 0005 y 0006.
+- ADR-0005 (comunicación interna) sigue propuesto; ADR-0004 quedó aceptado con la Opción C.
 - Contratos por servicio, esquemas Prisma y CI.
 
 ## 3. Ruta por etapas
@@ -39,8 +39,8 @@ Pendiente:
 | 1 | Decisiones | Cerrar los ADR que bloquean el código | 0 | En progreso |
 | 2 | Esqueleto | *Walking skeleton*: servicios que arrancan y responden `/health` | 1 | Hecho |
 | 3 | Contratos | OpenAPI de los casos `Must` de catálogo y pedidos | 1 | Pendiente |
-| 4 | Catálogo | `catalog_db`, endpoints públicos y de administración | 2 y 3 | Pendiente |
-| 5 | Pedidos | `orders_db`, carrito, direcciones, checkout y pedidos | 4 | Pendiente |
+| 4 | Catálogo | `catalog_db`, endpoints públicos y de administración | 2 y 3 | En progreso |
+| 5 | Pedidos | `orders_db`, carrito, direcciones, checkout y pedidos | 4 | En progreso |
 | 6 | Gateway y seguridad | Proxy, validación JWT, roles y controles de entrada | 2 y `security-service` | En progreso |
 | 7 | Cierre | Endurecimiento, pruebas de flujo, documentación y demo | 4, 5 y 6 | Pendiente |
 
@@ -61,10 +61,10 @@ Cerrar lo que hoy impide escribir código:
 | [ADR-0009](adr/0009-sesiones-refresh-cookies.md) | Sesiones, refresh tokens y cookies | Ciclo de autenticación y `security_db` | Aceptado |
 | [ADR-0010](adr/0010-revocacion-access-tokens.md) | Revocación de access tokens y privilegios | Vigencia de tokens y autorización | Aceptado |
 | [ADR-0011](adr/0011-politica-contrasenas.md) | Hashing y política de contraseñas | Registro y cambio de contraseña | Aceptado |
-| [ADR-0004](adr/0004-propiedad-datos.md) | Propiedad de datos y contrato backend–BD | Esquemas Prisma y `data-contracts.md` | Pendiente |
-| [ADR-0005](adr/0005-comunicacion-interna.md) | `orders` → `catalog` por red interna | Revalidación de precio y stock | Pendiente |
+| [ADR-0004](adr/0004-propiedad-datos.md) | Propiedad de datos y contrato backend–BD | Esquemas Prisma y `data-contracts.md` | Aceptado (Opción C) |
+| [ADR-0005](adr/0005-comunicacion-interna.md) | `orders` → `catalog` por red interna | Revalidación de precio y stock | Propuesto |
 
-**Puerta de salida:** ADR aceptados y `docs/data-contracts.md` redactado. La autenticación ya tiene sus decisiones cerradas; catálogo y pedidos siguen bloqueados por ADR-0004 y ADR-0005.
+**Puerta de salida:** ADR aceptados y `docs/data-contracts.md` redactado. ADR-0004 ya está aceptado; catálogo y pedidos siguen a la espera de ADR-0005 y de aplicar los deltas de `data-contracts.md`.
 
 ### Etapa 2 — Esqueleto técnico
 
@@ -176,7 +176,7 @@ flowchart LR
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| ADR-0004 sin aprobar | No se pueden diseñar los esquemas Prisma | Cerrarlo en la etapa 1 |
+| ADR-0005 sin aprobar | No se puede cerrar la comunicación `orders` → `catalog` | Cerrarlo en la etapa 1 |
 | `security-service` atrasado | Bloquea la etapa 6 | Acordar una clave/JWKS de prueba |
 | CI sin empezar | Retrasa la integración | Configurarla antes de la etapa 4 |
 | Alcance de 3 semanas | Se sacrifican casos `Should` | Priorizar solo los `Must` de la beta |
@@ -186,7 +186,7 @@ flowchart LR
 
 La Fase 0 de autenticación quedó cerrada: ADR-0003, ADR-0006, ADR-0009, ADR-0010 y ADR-0011 aceptados. El *walking skeleton* y el emisor JWT ya funcionan.
 
-El siguiente paso es escribir `docs/api/security.openapi.yaml` (Fase 1) e implementar registro, login, refresh y logout (Fase 3) sobre la `security_db` ya creada. En paralelo, catálogo y pedidos siguen bloqueados por ADR-0004 y ADR-0005.
+El siguiente paso es escribir `docs/api/security.openapi.yaml` y documentar los contratos de catálogo y pedidos (etapa 3). Los endpoints de autenticación ya existen: faltan las pruebas E2E contra PostgreSQL real y la agregación de auditoría. En paralelo, catálogo y pedidos siguen pendientes de ADR-0005 y de aplicar los deltas de `data-contracts.md`.
 
 ## 9. Registro de avance
 
@@ -199,7 +199,10 @@ El siguiente paso es escribir `docs/api/security.openapi.yaml` (Fase 1) e implem
 | 2026-11-14 | 1. Decisiones | En progreso | ADR-0003, 0006, 0009, 0010 y 0011 aceptados; faltan 0004 y 0005 |
 | 2026-11-14 | 6. Gateway y seguridad | En progreso | Decisiones de sesiones, refresh, cookies, revocación y contraseñas cerradas |
 | 2026-11-20 | 6. Gateway y seguridad | En progreso | `security_db` en Compose, modelos `users`/`sessions`, migración Alembic y JWKS en Node; 24 pruebas Python en verde |
+| 2026-12-02 | 1. Decisiones | En progreso | ADR-0004 aceptado (Opción C); `data-contracts.md` aceptado con deltas pendientes |
+| 2026-12-05 | 3, 4 y 5. Contratos, catálogo y pedidos | En progreso | Rutas de negocio implementadas y 77 pruebas en verde; contratos OpenAPI y deltas de BD pendientes |
+| 2026-12-05 | 1. Decisiones | En progreso | Documentación global integrada; solo queda ADR-0005 |
 
 ---
 
-**Última actualización:** 2026-11-20
+**Última actualización:** 2026-12-05

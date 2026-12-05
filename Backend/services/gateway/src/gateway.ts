@@ -181,10 +181,13 @@ function parseCorsOrigins(value: string): string[] {
     .filter(Boolean);
 }
 
-function keysGatewayRoutes(): UpstreamName[] {
-  if (gatewayRoutes.length === 0) {
-    throw new Error('No se han definido rutas en el gateway');
-  }
-
-  return [...new Set(gatewayRoutes.map((route) => route.upstream))];
-}
+// Duplicaba `upstreams` y validaba lo que `registerGateway` ya recorre.
+// Se comenta porque combinar ambas listas podría ocultar un servicio sin ruta
+// o crear dos fuentes de verdad distintas.
+// function keysGatewayRoutes(): UpstreamName[] {
+//   if (gatewayRoutes.length === 0) {
+//     throw new Error('No se han definido rutas en el gateway');
+//   }
+//
+//   return [...new Set(gatewayRoutes.map((route) => route.upstream))];
+// }

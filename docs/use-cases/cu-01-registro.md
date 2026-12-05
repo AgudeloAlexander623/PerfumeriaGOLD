@@ -5,7 +5,7 @@
 | Módulo | Autenticación |
 | Actores | Visitante (principal), security-service (sistema) |
 | Prioridad | Must |
-| Diagrama | [`03-autenticacion`](../diagrams/03-autenticacion.svg) |
+| Diagrama | [`03-autenticacion`](../diagrams/diagramas-de-flujo/03-autenticacion.svg) |
 
 ## Objetivo
 

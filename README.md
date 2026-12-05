@@ -4,7 +4,7 @@ Tienda online de perfumes creada como proyecto académico. La experiencia está 
 
 > **Importante:** es un simulador académico. No cobra dinero real, no emite facturas electrónicas y no envía productos reales.
 
-**Estado actual:** el proyecto ya dejó la fase de solo planeación. Hoy existen la **landing page funcional** (Frontend), los **esquemas SQL completos de las tres bases de datos** con sus diagramas ER, **25 casos de uso** redactados, **8 diagramas** de arquitectura y flujos, el **esqueleto del backend** (`gateway`, `catalog` y `orders` compilan, arrancan y responden `/health`) y el **emisor JWT/JWKS con persistencia base de `security-service`**. Véase [Estado actual del proyecto](#3-estado-actual-del-proyecto).
+**Estado actual:** el proyecto ya dejó la fase de solo planeación. Hoy existen la **landing page funcional** (Frontend), los **esquemas SQL completos de las tres bases de datos** con sus diagramas ER, **25 casos de uso** redactados, **8 diagramas** de arquitectura y flujos, el **backend funcional** (`gateway`, `catalog` y `orders` con rutas de negocio, 77 pruebas en verde) y el **servicio de seguridad** con emisor JWT/JWKS, migraciones y endpoints de autenticación. Los contratos OpenAPI siguen en borrador y faltan aplicar los deltas de base de datos. La **automatización está documentada pero no implementada**. Véase [Estado actual del proyecto](#3-estado-actual-del-proyecto).
 
 ---
 
@@ -89,11 +89,12 @@ Resumen de qué existe **hoy** en el repositorio (el backend se desarrolla en la
 | Frontend web | ✅ Landing page funcional | React 19 + Vite + TypeScript + Tailwind; barra de navegación, hero, "cómo funciona", catálogo destacado y pie de página ([`Frontend/`](Frontend/)) |
 | Bases de datos | ✅ Esquemas completos | Scripts SQL de creación de `security_db`, `catalog_db` y `orders_db`, seed de roles y diagramas ER en Draw.io ([`Databases/`](Databases/)) |
 | Casos de uso | ✅ Redactados | 25 casos (CU-01 a CU-25) priorizados con MoSCoW: 18 Must, 6 Should, 1 Could ([`docs/use-cases/`](docs/use-cases/)) |
-| Diagramas | ✅ Publicados | 8 diagramas Mermaid con su SVG: contexto, contenedores, autenticación, catálogo, carrito, checkout, pedidos y administración ([`docs/diagrams/`](docs/diagrams/)) |
-| Backend | ✅ Esqueleto funcional | Rama `Alex_Backend_development`: workspace npm con `gateway`, `catalog` y `orders`; Fastify 5 + TypeScript 7 + Zod; paquete compartido, Docker Compose y pruebas. Los servicios compilan, arrancan y responden `/health`; aún sin endpoints de negocio |
-| Servicio de seguridad | 🔨 En implementación | Python + FastAPI con emisor RS256, JWKS y modelo de `users`/`sessions` con migración Alembic; aún sin endpoints de registro, login, refresh ni logout |
+| Diagramas | ✅ SVG publicados | 8 diagramas en SVG: contexto, contenedores, autenticación, catálogo, carrito, checkout, pedidos y administración; las fuentes Mermaid no están versionadas ([`docs/diagrams/`](docs/diagrams/)) |
+| Backend | ✅ Funcional | Rama `Alex_Backend_development`: workspace npm con `gateway`, `catalog` y `orders`; Fastify 5 + TypeScript 7 + Zod; rutas de catálogo, carrito, direcciones y pedidos implementadas; 77 pruebas en verde (2026-12-05); contratos OpenAPI en borrador |
+| Servicio de seguridad | 🔨 En implementación | Python + FastAPI con emisor RS256, JWKS, modelo `users`/`sessions`, migraciones y endpoints de registro, login, refresh, logout y perfil; faltan contratos OpenAPI y pruebas E2E |
+| Automatización | 📋 Documentada | n8n + validador FastAPI + utilidades C++ aisladas; **solo lectura** y fuera del camino crítico; sin workflows ni código ([`docs/automation.md`](docs/automation.md)) |
 | App móvil | 📋 Planeada | Consumirá la misma API a través del gateway; fuera de la beta |
-| Infraestructura | 🔨 Parcial | Docker Compose del backend con PostgreSQL para `security_db` y JWKS configurado; `infra/` aún sin archivos |
+| Infraestructura | 🔨 Parcial | Docker Compose del backend con PostgreSQL para `security_db` y JWKS configurado; `infra/n8n` tiene instalación local de evaluación, sin workflows |
 | CI/CD | ⏳ Pendiente | `.github/workflows/` creado pero vacío |
 
 > El pago siempre es **simulado** (`pagos.metodo = 'simulado'`, `estado = 'aprobado_simulado'`): no se integra ninguna pasarela real.
@@ -154,7 +155,7 @@ PerfumesGOLD/
 │   ├── README.md                     # Índice general de la documentación
 │   ├── architecture.md               # Arquitectura y requisitos no funcionales
 │   ├── security.md                   # Amenazas, controles y pruebas
-│   ├── diagrams/                     # 8 diagramas Mermaid + SVG renderizados
+│   ├── diagrams/                     # 8 diagramas SVG (fuentes Mermaid no versionadas)
 │   ├── use-cases/                    # 25 casos de uso + README + RESUMEN
 │   ├── adr/                          # Decisiones de arquitectura
 │   └── api/                          # Contratos OpenAPI
@@ -196,8 +197,8 @@ Ese archivo **no es código**: solo indica "esta carpeta debe conservarse". Cuan
 | TanStack Query | — | Frontend | Manejar datos que vienen de la API | 📋 Propuesto |
 | Zustand | — | Frontend | Manejar estado global, por ejemplo el carrito | 📋 Propuesto |
 | Node.js | ≥ 22 | Backend | Ejecutar JavaScript en el servidor | ✅ Confirmado |
-| Fastify | 5 | Backend | Framework para construir la API (elegido sobre NestJS) | ✅ En uso (esqueleto backend) |
-| TypeScript (backend) | 7 | Backend | Tipos estrictos compartidos entre servicios | ✅ En uso (esqueleto backend) |
+| Fastify | 5 | Backend | Framework para construir la API (elegido sobre NestJS) | ✅ En uso (backend) |
+| TypeScript (backend) | 7 | Backend | Tipos estrictos compartidos entre servicios | ✅ En uso (backend) |
 | Prisma | 7 | Bases de datos | Gestionar modelos y migraciones (elegido sobre Drizzle) | 🔨 Instalado (rama backend) |
 | Zod | 4 | Backend | Validar los datos que entran y salen | ✅ En uso (validación de entorno) |
 | jose (JWT) | 6 | Backend | Validar tokens firmados RS256 en el gateway | 🔨 Instalado (rama backend) |
@@ -213,6 +214,9 @@ Ese archivo **no es código**: solo indica "esta carpeta debe conservarse". Cuan
 | PostgreSQL | 15+ | Bases de datos | Guardar información relacional | ✅ En uso (esquemas y `security_db`) |
 | Docker / Compose | — | Infraestructura | Ejecutar el proyecto en contenedores | ✅ Implementado en backend |
 | GitHub Actions | — | Infraestructura | Ejecutar pruebas automáticas en cada cambio | 📋 Propuesto |
+| n8n | — | Automatización | Orquestar flujos internos y avisos | 📋 Planeado (instalación local de evaluación) |
+| FastAPI (validador) | — | Automatización | Validar y normalizar las consultas de los flujos | 📋 Planeado (servicio nuevo) |
+| C++ (g++, CMake, Ninja, Conan) | — | Utilidades | Parches y procesamiento aislado fuera de línea | 📋 Planeado (toolchain local) |
 | Playwright | — | Frontend | Pruebas de flujo en el navegador | 📋 Propuesto |
 | pytest | — | Seguridad | Pruebas automáticas en Python | ✅ En uso |
 | OpenAPI | 3.1 | Documentación | Describir los contratos de la API | ✅ Confirmado |
@@ -228,6 +232,17 @@ Ese archivo **no es código**: solo indica "esta carpeta debe conservarse". Cuan
 - **Python + FastAPI:** aísla la seguridad y facilita la validación de datos.
 - **PostgreSQL:** es confiable para productos, precios, stock, usuarios y pedidos.
 - **Docker:** permite que todo el equipo trabaje en un entorno parecido y facilita el despliegue.
+
+### Tecnologías planeadas para automatización
+
+La automatización está **diseñada y documentada, pero no implementada**. No es requisito de la beta y no interviene en la búsqueda, el carrito ni el checkout.
+
+- **n8n:** orquesta flujos internos de solo lectura y avisos al equipo.
+- **Validador FastAPI:** valida y normaliza las consultas antes de llamar a las APIs; es un servicio nuevo, distinto de `security-service`.
+- **C++ aislado:** se usará solo para parches y utilidades fuera de línea, nunca dentro de la API.
+- **PostgreSQL de solo lectura:** rol separado para reportes agregados.
+
+Ver [`docs/automation.md`](docs/automation.md), [ADR-0012](docs/adr/0012-automatizacion-n8n.md) y [ADR-0013](docs/adr/0013-cpp-utilidades-aisladas.md).
 
 ---
 
@@ -275,9 +290,9 @@ El motor es **PostgreSQL**. Hay **una base de datos por microservicio** y todas 
 
 | Base de datos | Dueño | Responsabilidad | Script | Diagrama ER |
 |---|---|---|---|---|
-| `security_db` | Security Service | Usuarios, roles, tokens de refresco y auditoría | [`Databases/init/002_security_db.sql`](Databases/init/002_security_db.sql) | [`er-security_db.drawio`](Databases/docs/er-security_db.drawio) |
-| `catalog_db` | Catalog Service | Marcas, familias olfativas, productos y presentaciones | [`Databases/init/003_catalog_db.sql`](Databases/init/003_catalog_db.sql) | [`er-catalog_db.drawio`](Databases/docs/er-catalog_db.drawio) |
-| `orders_db` | Orders Service | Direcciones, carrito, pedidos, ítems y pagos | [`Databases/init/004_orders_db.sql`](Databases/init/004_orders_db.sql) | [`er-orders_db.drawio`](Databases/docs/er-orders_db.drawio) |
+| `security_db` | Security Service | Usuarios, roles, tokens de refresco y auditoría | [`Databases/init/002_security_db.sql`](Databases/init/002_security_db.sql) | [`er-security_db.drawio`](docs/diagrams/er-security_db.drawio) |
+| `catalog_db` | Catalog Service | Marcas, familias olfativas, productos y presentaciones | [`Databases/init/003_catalog_db.sql`](Databases/init/003_catalog_db.sql) | [`er-catalog_db.drawio`](docs/diagrams/er-catalog_db.drawio) |
+| `orders_db` | Orders Service | Direcciones, carrito, pedidos, ítems y pagos | [`Databases/init/004_orders_db.sql`](Databases/init/004_orders_db.sql) | [`er-orders_db.drawio`](docs/diagrams/er-orders_db.drawio) |
 
 ### 7.1 `security_db` — identidad y auditoría
 
@@ -291,7 +306,7 @@ erDiagram
     users ||--o{ sessions : renueva
 ```
 
-> La implementación operativa sigue el modelo de [ADR-0009](docs/adr/0009-sesiones-refresh-cookies.md) y vive en [`security-service/migrations/versions/0001_create_identity_tables.py`](security/security-service/migrations/versions/0001_create_identity_tables.py). El script [`Databases/init/002_security_db.sql`](Databases/init/002_security_db.sql) conserva el diseño SQL original (`usuarios`, `tokens_refresco`, etc.) y debe conciliarse con el ADR antes de usarse en un despliegue.
+> La implementación operativa sigue el modelo de [ADR-0009](docs/adr/0009-sesiones-refresh-cookies.md) y vive en [`security-service/migrations/versions/0001_create_identity_tables.py`](microservices/security/security-service/migrations/versions/0001_create_identity_tables.py). El script [`Databases/init/002_security_db.sql`](Databases/init/002_security_db.sql) conserva el diseño SQL original (`usuarios`, `tokens_refresco`, etc.) y debe conciliarse con el ADR antes de usarse en un despliegue.
 
 ### 7.2 `catalog_db` — productos y precios
 
@@ -524,6 +539,7 @@ El profesor realizará pruebas básicas sobre la versión desplegada. El equipo 
 - Inventario multibodega.
 - Reseñas, wishlist y fidelización.
 - Analítica avanzada, marketing y SEO.
+- Automatización operativa con n8n y utilidades C++: se implementará después de la beta; se documenta para no improvisar.
 - Asesoría legal o gestión de marcas.
 
 > **Nota legal y ética:** no se deben usar imágenes, logotipos ni recursos con derechos de autor sin autorización. El catálogo es una simulación académica.
@@ -582,28 +598,25 @@ El punto de entrada a la documentación global es [`docs/README.md`](docs/README
 | Frontend | [`Frontend/docs/README.md`](Frontend/docs/README.md) |
 | Backend | [Bitácora del backend](Backend/docs/Bitacora.alex.md) |
 | Bases de datos | [`Databases/docs/README.md`](Databases/docs/README.md) |
-| Seguridad | [`security/docs/README.md`](security/docs/README.md) |
+| Seguridad | [`microservices/security/docs/README.md`](microservices/security/docs/README.md) |
+| Automatización | [`microservices/automation/docs/README.md`](microservices/automation/docs/README.md) |
+| Utilidades C++ | [`microservices/patch/docs/README.md`](microservices/patch/docs/README.md) |
 | Móvil | [`movil/docs/README.md`](movil/docs/README.md) |
 
 ### Documentación global
 
-| Documento | Contenido | Estado |
-|---|---|---|
-| `docs/README.md` | Índice general y estado de la documentación | Redactado |
-| `docs/architecture.md` | Arquitectura, componentes, datos y NFR | Redactado |
-| `docs/PLAN.md` | Planeación del backend: fases, decisiones y pendientes | Redactado |
-| `docs/ROADMAP.md` | Ruta de desarrollo del backend por etapas | Redactado |
-| `docs/security.md` | Amenazas, controles y hacking ético | Redactado |
-| `docs/adr/` | Registro de decisiones de arquitectura (11 ADR) | En progreso |
-| `docs/api/` | Convenciones y contratos OpenAPI por servicio | En progreso |
-| `docs/diagrams/` | 8 diagramas Mermaid + SVG (contexto, contenedores, flujos) | ✅ Completo |
-| `docs/use-cases/` | 25 casos de uso redactados con prioridades MoSCoW | ✅ Completo |
-| `docs/scrum.md` | Tablero, sprints y métricas | Pendiente |
-| `docs/beta-criteria.md` | Criterios de aceptación de la beta | Pendiente |
-| `docs/getting-started.md` | Instalación, comandos y entorno local | Pendiente |
-| `docs/testing.md` | Estrategia de pruebas y gates de CI | Pendiente |
-| `docs/deployment.md` | Docker, entornos y despliegue | Pendiente |
-| `docs/data-contracts.md` | Acuerdo backend–BD | Pendiente (bloqueado por ADR-0004) |
+El mapa completo, los estados y los pendientes viven en [`docs/README.md`](docs/README.md). Allí están el índice por áreas, las fuentes de verdad y la guía de lectura.
+
+Documentos de entrada rápida:
+
+- [`docs/architecture.md`](docs/architecture.md) — arquitectura, componentes y datos.
+- [`docs/security.md`](docs/security.md) — amenazas y controles.
+- [`docs/automation.md`](docs/automation.md) — automatización planeada.
+- [`docs/getting-started.md`](docs/getting-started.md) — entorno local.
+- [`docs/testing.md`](docs/testing.md) — pruebas y gates.
+- [`docs/deployment.md`](docs/deployment.md) — despliegue y limitaciones.
+- [`docs/beta-criteria.md`](docs/beta-criteria.md) — criterios de aceptación.
+- [`docs/adr/README.md`](docs/adr/README.md) — decisiones de arquitectura.
 
 ### Reglas de documentación
 
@@ -629,11 +642,12 @@ El punto de entrada a la documentación global es [`docs/README.md`](docs/README
 - [x] Diagramas de arquitectura y flujos (8).
 - [x] Esquemas SQL de las tres bases de datos + seed de roles + diagramas ER.
 - [x] Landing page funcional del frontend.
-- [x] Backend con esqueleto funcional en `Alex_Backend_development`.
+- [x] Backend funcional en `Alex_Backend_development` (rutas de catálogo, carrito, direcciones y pedidos; 77 pruebas en verde).
 - [x] `security_db` con modelo, migración y PostgreSQL en Docker Compose.
-- [ ] Endpoints de seguridad (registro, login, refresh y logout).
+- [x] Endpoints de seguridad (registro, login, refresh, logout y perfil).
 - [x] Entorno Docker Compose del backend.
 - [ ] CI.
+- [ ] Contratos OpenAPI de seguridad, catálogo y pedidos.
 - [ ] Catálogo con datos simulados (seed de productos).
 - [ ] Despliegue.
 
@@ -701,6 +715,7 @@ Si eres una IA que colabora en este repositorio:
 8. **Seguridad primero:** valida la autorización en el servidor, no expongas servicios internos y no incluyas secretos.
 9. **Contratos antes que implementación:** define método, ruta, entrada, salida y errores.
 10. **Indica el impacto:** al proponer un cambio, di qué archivos se afectan y qué documentación debe actualizarse.
+11. **Automatización:** es de solo lectura y externa al camino crítico; no la uses para modificar pedidos, stock, roles ni datos personales. Su diseño está en `docs/automation.md`.
 
 ---
 
@@ -717,5 +732,4 @@ Si eres una IA que colabora en este repositorio:
 
 ---
 
-**Última actualización:** 2026-11-10  
-**Versión del documento:** 0.5 — landing page, bases de datos, casos de uso y esqueleto del backend
+**Última actualización:** 2026-12-05 · **Versión del documento:** 0.7 — documentación global integrada; automatización documentada y no implementada

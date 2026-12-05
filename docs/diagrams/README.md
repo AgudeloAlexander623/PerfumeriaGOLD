@@ -1,22 +1,22 @@
 # Diagramas del proyecto
 
-Diagramas de arquitectura y flujo en formato SVG. Cada diagrama tiene dos archivos:
+Diagramas de arquitectura y flujo publicados en formato SVG. El repositorio versiona el `.svg`; las fuentes Mermaid (`.mmd`) no están versionadas.
 
-- `.mmd`: fuente editable en Mermaid.
-- `.svg`: versión final para abrir en cualquier IDE, navegador o GitHub.
+- `.svg`: artefacto publicado; se abre en cualquier IDE, navegador o GitHub.
+- `.mmd`: fuente editable, si se conserva fuera del repositorio. No se enlaza porque no existe una copia versionada.
 
 ## Índice
 
-| # | Diagrama | Fuente | SVG | Qué explica |
-|---|---|---|---|---|
-| 01 | Contexto del sistema | [`01-contexto-sistema.mmd`](01-contexto-sistema.mmd) | [`01-contexto-sistema.svg`](01-contexto-sistema.svg) | Actores, red pública, servicios internos y bases de datos |
-| 02 | Arquitectura de contenedores | [`02-arquitectura-contenedores.mmd`](02-arquitectura-contenedores.mmd) | [`02-arquitectura-contenedores.svg`](02-arquitectura-contenedores.svg) | Comunicación entre servicios, protocolos y propiedad de los datos |
-| 03 | Autenticación | [`03-autenticacion.mmd`](03-autenticacion.mmd) | [`03-autenticacion.svg`](03-autenticacion.svg) | Registro, login, tokens, renovación y cierre de sesión |
-| 04 | Catálogo | [`04-catalogo.mmd`](04-catalogo.mmd) | [`04-catalogo.svg`](04-catalogo.svg) | Búsqueda, filtros, detalle, presentaciones y stock |
-| 05 | Carrito por usuario | [`05-carrito-usuario.mmd`](05-carrito-usuario.mmd) | [`05-carrito-usuario.svg`](05-carrito-usuario.svg) | Carrito asociado al usuario y validación de stock |
-| 06 | Direcciones y checkout | [`06-direcciones-checkout.mmd`](06-direcciones-checkout.mmd) | [`06-direcciones-checkout.svg`](06-direcciones-checkout.svg) | Dirección de envío, revalidación, pedido y pago simulado |
-| 07 | Historial de pedidos | [`07-historial-pedidos.mmd`](07-historial-pedidos.mmd) | [`07-historial-pedidos.svg`](07-historial-pedidos.svg) | Consulta de pedidos y control de acceso por usuario |
-| 08 | Administración | [`08-administracion.mmd`](08-administracion.mmd) | [`08-administracion.svg`](08-administracion.svg) | Validación de rol, gestión de productos y pedidos, auditoría |
+| # | Diagrama | SVG | Qué explica |
+|---|---|---|---|
+| 01 | Contexto del sistema | [`01-contexto-sistema.svg`](diagramas-de-flujo/01-contexto-sistema.svg) | Actores, red pública, servicios internos y bases de datos |
+| 02 | Arquitectura de contenedores | [`02-arquitectura-contenedores.svg`](diagramas-de-flujo/02-arquitectura-contenedores.svg) | Comunicación entre servicios, protocolos y propiedad de los datos |
+| 03 | Autenticación | [`03-autenticacion.svg`](diagramas-de-flujo/03-autenticacion.svg) | Registro, login, tokens, renovación y cierre de sesión |
+| 04 | Catálogo | [`04-catalogo.svg`](diagramas-de-flujo/04-catalogo.svg) | Búsqueda, filtros, detalle, presentaciones y stock |
+| 05 | Carrito por usuario | [`05-carrito-usuario.svg`](diagramas-de-flujo/05-carrito-usuario.svg) | Carrito asociado al usuario y validación de stock |
+| 06 | Direcciones y checkout | [`06-direcciones-checkout.svg`](diagramas-de-flujo/06-direcciones-checkout.svg) | Dirección de envío, revalidación, pedido y pago simulado |
+| 07 | Historial de pedidos | [`07-historial-pedidos.svg`](diagramas-de-flujo/07-historial-pedidos.svg) | Consulta de pedidos y control de acceso por usuario |
+| 08 | Administración | [`08-administracion.svg`](diagramas-de-flujo/08-administracion.svg) | Validación de rol, gestión de productos y pedidos, auditoría |
 
 ## Leyenda
 
@@ -43,8 +43,8 @@ Diagramas de arquitectura y flujo en formato SVG. Cada diagrama tiene dos archiv
 
 ## Mantenimiento
 
-- Editar siempre el archivo `.mmd`, no el `.svg`.
-- Regenerar el SVG después de cada cambio.
+- El `.svg` es el artefacto publicado; no se edita a mano.
+- Si se regenera, conservar la fuente Mermaid y documentar el cambio.
 - Mantener el mismo estilo, colores y nombres en todos los diagramas.
 - Si un flujo cambia, actualizar también el README o la documentación relacionada.
 

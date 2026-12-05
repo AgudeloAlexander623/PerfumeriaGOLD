@@ -1,0 +1,873 @@
+openapi: 3.1.0
+
+info:
+  title: Perfumes GOLD — Catalog Service API
+  version: 0.1.0
+  summary: Catálogo público, administración e integración interna con pedidos.
+  description: |
+    Contrato del `catalog-service`. El gateway expone las rutas públicas y de
+    administración; las rutas `/internal/*` solo son accesibles con el secreto
+    compartido `x-internal-token`.
+
+    Convenciones transversales: [`docs/api/README.md`](README.md),
+    [ADR-0006](../adr/0006-errores-paginacion-idempotencia.md) y
+    [`docs/data-contracts.md`](../data-contracts.md).
+  contact:
+    name: Equipo Perfumes GOLD
+  license:
+    name: Proyecto académico
+
+servers:
+  - url: http://localhost:3001
+    description: Servicio interno de catálogo
+  - url: http://localhost:3000
+    description: Gateway local (rutas públicas y administrativas)
+
+tags:
+  - name: Catálogo
+  - name: Administración
+  - name: Interno
+
+paths:
+  /api/v1/products:
+    get:
+      tags: [Catálogo]
+      summary: Listar y filtrar productos (CU-07, CU-08)
+      operationId: listProducts
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/BrandFilter'
+        - $ref: '#/components/parameters/CategoryFilter'
+        - $ref: '#/components/parameters/GenderFilter'
+        - $ref: '#/components/parameters/FamilyFilter'
+        - $ref: '#/components/parameters/MinPrice'
+        - $ref: '#/components/parameters/MaxPrice'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Lista paginada de productos activos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/products/{productId}:
+    get:
+      tags: [Catálogo]
+      summary: Ver el detalle de un producto (CU-09)
+      operationId: getProduct
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Detalle del producto con sus presentaciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/brands:
+    get:
+      tags: [Catálogo]
+      summary: Listar marcas activas (CU-07, CU-08)
+      operationId: listBrands
+      security: []
+      responses:
+        '200':
+          description: Lista de marcas activas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Brand'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/categories:
+    get:
+      tags: [Catálogo]
+      summary: Listar categorías activas (CU-07, CU-08)
+      operationId: listCategories
+      security: []
+      responses:
+        '200':
+          description: Lista de familias olfativas activas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/admin/products:
+    get:
+      tags: [Administración]
+      summary: Listar productos, incluidos los inactivos (CU-20)
+      operationId: adminListProducts
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/Search'
+        - $ref: '#/components/parameters/BrandFilter'
+        - $ref: '#/components/parameters/CategoryFilter'
+        - $ref: '#/components/parameters/GenderFilter'
+        - $ref: '#/components/parameters/FamilyFilter'
+        - $ref: '#/components/parameters/MinPrice'
+        - $ref: '#/components/parameters/MaxPrice'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Lista paginada de productos con presentaciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags: [Administración]
+      summary: Crear un producto (CU-20)
+      operationId: adminCreateProduct
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Producto creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/admin/products/{productId}:
+    patch:
+      tags: [Administración]
+      summary: Editar un producto o el stock de sus presentaciones (CU-20)
+      operationId: adminUpdateProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+      responses:
+        '200':
+          description: Producto actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags: [Administración]
+      summary: Desactivar un producto sin eliminarlo físicamente (CU-20)
+      operationId: adminDeactivateProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '204':
+          description: Producto desactivado.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/admin/brands:
+    get:
+      tags: [Administración]
+      summary: Listar marcas, incluidas las inactivas (CU-25)
+      operationId: adminListBrands
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Marcas del catálogo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Brand'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administración]
+      summary: Crear una marca (CU-25)
+      operationId: adminCreateBrand
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxonomyInput'
+      responses:
+        '201':
+          description: Marca creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/admin/brands/{brandId}:
+    patch:
+      tags: [Administración]
+      summary: Editar o desactivar una marca (CU-25)
+      operationId: adminUpdateBrand
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BrandId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxonomyUpdate'
+      responses:
+        '200':
+          description: Marca actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/admin/categories:
+    get:
+      tags: [Administración]
+      summary: Listar categorías, incluidas las inactivas (CU-25)
+      operationId: adminListCategories
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Familias olfativas del catálogo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administración]
+      summary: Crear una categoría (CU-25)
+      operationId: adminCreateCategory
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxonomyInput'
+      responses:
+        '201':
+          description: Categoría creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/admin/categories/{categoryId}:
+    patch:
+      tags: [Administración]
+      summary: Editar o desactivar una categoría (CU-25)
+      operationId: adminUpdateCategory
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CategoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxonomyUpdate'
+      responses:
+        '200':
+          description: Categoría actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /internal/v1/presentations:
+    get:
+      tags: [Interno]
+      summary: Entregar presentaciones a order-service
+      operationId: internalGetPresentations
+      security:
+        - internalToken: []
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: UUID separados por coma; máximo 100.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Presentaciones encontradas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PresentationAvailability'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /internal/v1/stock/reservations:
+    post:
+      tags: [Interno]
+      summary: Reservar stock durante el checkout
+      operationId: internalReserveStock
+      security:
+        - internalToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockReservation'
+      responses:
+        '204':
+          description: Stock reservado.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Alguna presentación ya no tiene stock.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /internal/v1/stock/releases:
+    post:
+      tags: [Interno]
+      summary: Compensar una reserva cuando falla el pedido
+      operationId: internalReleaseStock
+      security:
+        - internalToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockReservation'
+      responses:
+        '204':
+          description: Stock liberado.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /internal/v1/audit:
+    get:
+      tags: [Interno]
+      summary: Consultar la auditoría de catálogo (CU-23)
+      operationId: internalListAudit
+      security:
+        - internalToken: []
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/AuditActor'
+        - $ref: '#/components/parameters/AuditEntity'
+        - $ref: '#/components/parameters/AuditAction'
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Eventos de auditoría paginados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token RS256 emitido por security-service. El servicio exige rol admin.
+    internalToken:
+      type: apiKey
+      in: header
+      name: x-internal-token
+      description: Secreto compartido entre catalog y orders.
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Search:
+      name: q
+      in: query
+      schema: { type: string, maxLength: 100 }
+    BrandFilter:
+      name: brandId
+      in: query
+      schema: { type: string, format: uuid }
+    CategoryFilter:
+      name: categoryId
+      in: query
+      schema: { type: string, format: uuid }
+    GenderFilter:
+      name: gender
+      in: query
+      schema: { type: string, enum: [female, male, unisex] }
+    FamilyFilter:
+      name: fragranceFamily
+      in: query
+      schema: { type: string, maxLength: 80 }
+    MinPrice:
+      name: minPrice
+      in: query
+      schema: { type: integer, minimum: 0 }
+    MaxPrice:
+      name: maxPrice
+      in: query
+      schema: { type: integer, minimum: 0 }
+    Sort:
+      name: sort
+      in: query
+      schema:
+        type: string
+        enum: [relevance, price_asc, price_desc, newest]
+        default: relevance
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    BrandId:
+      name: brandId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AuditActor:
+      name: actor
+      in: query
+      schema: { type: string, format: uuid }
+    AuditEntity:
+      name: entity
+      in: query
+      schema: { type: string, maxLength: 50 }
+    AuditAction:
+      name: action
+      in: query
+      schema: { type: string, maxLength: 50 }
+    FromDate:
+      name: from
+      in: query
+      schema: { type: string, format: date-time }
+    ToDate:
+      name: to
+      in: query
+      schema: { type: string, format: date-time }
+
+  responses:
+    BadRequest:
+      description: Petición mal formada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Token ausente o inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Sin permisos para la operación.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Recurso inexistente o inactivo.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Conflicto de unicidad.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServiceUnavailable:
+      description: Base de datos no disponible.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Pagination:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 1 }
+
+    Brand:
+      type: object
+      required: [id, name, slug, active]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        active: { type: boolean }
+
+    Category:
+      type: object
+      required: [id, name, slug, active]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        active: { type: boolean }
+
+    Presentation:
+      type: object
+      required: [id, sku, sizeMl, priceCop, stock, active]
+      properties:
+        id: { type: string, format: uuid }
+        sku: { type: string }
+        sizeMl: { type: integer, enum: [30, 50, 100] }
+        priceCop: { type: integer, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        active: { type: boolean }
+
+    PresentationAvailability:
+      allOf:
+        - $ref: '#/components/schemas/Presentation'
+        - type: object
+          required: [productId, productName, brandName]
+          properties:
+            productId: { type: string, format: uuid }
+            productName: { type: string }
+            brandName: { type: string }
+
+    ProductSummary:
+      type: object
+      required:
+        [id, name, slug, gender, brand, category, minPriceCop, stockTotal]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description:
+          type: [string, 'null']
+        gender:
+          type: string
+          enum: [female, male, unisex]
+        imageUrl:
+          type: [string, 'null']
+        brand:
+          type: object
+          required: [id, name, slug]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            slug: { type: string }
+        category:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        minPriceCop: { type: integer, minimum: 0 }
+        stockTotal: { type: integer, minimum: 0 }
+
+    ProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/ProductSummary'
+        - type: object
+          required: [presentations]
+          properties:
+            presentations:
+              type: array
+              items:
+                $ref: '#/components/schemas/Presentation'
+
+    ProductList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductDetail'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    PresentationInput:
+      type: object
+      required: [sku, sizeMl, priceCop, stock]
+      properties:
+        id: { type: string, format: uuid }
+        sku: { type: string, minLength: 3, maxLength: 50 }
+        sizeMl: { type: integer, enum: [30, 50, 100] }
+        priceCop: { type: number, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        active: { type: boolean, default: true }
+
+    ProductInput:
+      type: object
+      required: [name, slug, gender, brandId, categoryId, presentations]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 150 }
+        slug:
+          type: string
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          maxLength: 170
+        description: { type: string, maxLength: 2000 }
+        gender: { type: string, enum: [female, male, unisex] }
+        imageUrl: { type: string, format: uri, maxLength: 500 }
+        brandId: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        presentations:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/PresentationInput'
+
+    ProductUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 150 }
+        slug:
+          type: string
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          maxLength: 170
+        description: { type: string, maxLength: 2000 }
+        gender: { type: string, enum: [female, male, unisex] }
+        imageUrl: { type: string, format: uri, maxLength: 500 }
+        brandId: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        active: { type: boolean }
+        presentations:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            allOf:
+              - $ref: '#/components/schemas/PresentationInput'
+              - type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+
+    TaxonomyInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        slug:
+          type: string
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          maxLength: 120
+        active: { type: boolean, default: true }
+
+    TaxonomyUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        slug:
+          type: string
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          maxLength: 120
+        active: { type: boolean }
+
+    StockReservation:
+      type: object
+      required: [orderId, actorId, items]
+      properties:
+        orderId: { type: string, format: uuid }
+        actorId: { type: string, format: uuid }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [presentationId, quantity]
+            properties:
+              presentationId: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1, maximum: 100 }
+
+    AuditEvent:
+      type: object
+      required:
+        [id, actorId, action, entity, entityId, summary, ip, userAgent, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actorId: { type: string, format: uuid }
+        action: { type: string }
+        entity: { type: string }
+        entityId: { type: string, format: uuid }
+        summary: { type: string }
+        ip:
+          type: [string, 'null']
+        userAgent:
+          type: [string, 'null']
+        createdAt: { type: string, format: date-time }
+
+    AuditList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: { type: string }
+                  code: { type: string }
+                  message: { type: string }
+            requestId: { type: string }

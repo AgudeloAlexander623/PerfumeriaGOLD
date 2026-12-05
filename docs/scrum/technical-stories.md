@@ -50,8 +50,11 @@ Con criterios de aceptación en formato **Dado / Cuando / Entonces**, verificabl
 | HT-13 | Registro de eventos sin datos sensibles | Seguridad | 2 |
 | HT-14 | Gestión de secretos fuera del repositorio | Seguridad | 1 |
 | HT-15 | Arnés de pruebas y cobertura mínima | Calidad | 1 |
+| HT-16 | Automatización de solo lectura con n8n | Automatización | Post-beta |
+| HT-17 | Validador FastAPI para consultas de automatización | Automatización | Post-beta |
+| HT-18 | Utilidad C++ aislada con evidencia | Automatización | Post-beta |
 
-**Total: 15 historias técnicas** (las 7 originales, ampliadas con 8 habilitadores que el proyecto aún no cubría).
+**Total: 18 historias técnicas** (las 15 de la beta y 3 posteriores de automatización, que no bloquean el GO).
 
 ---
 
@@ -260,13 +263,62 @@ Con criterios de aceptación en formato **Dado / Cuando / Entonces**, verificabl
 
 ---
 
-## 9. Relación con las historias de usuario
+## 9. Automatización (post-beta)
+
+Estas historias **no** forman parte de la beta ni bloquean el GO. Se incluyen para que el trabajo futuro tenga criterios verificables y no se improvise. Dependen de [ADR-0012](../adr/0012-automatizacion-n8n.md) y [ADR-0013](../adr/0013-cpp-utilidades-aisladas.md).
+
+### HT-16 · Automatización de solo lectura con n8n
+*Post-beta · Depende de [ADR-0012](../adr/0012-automatizacion-n8n.md)*
+
+**Como** equipo, **quiero** flujos de n8n que consulten salud y stock, **para** detectar problemas operativos sin tocar el camino crítico.
+
+**Criterios de aceptación**
+
+- **Dado** un flujo activo, **cuando** se ejecuta, **entonces** solo consulta y no escribe en las bases ni en las APIs.
+- **Dado** un fallo de n8n, **cuando** ocurre, **entonces** la tienda sigue respondiendo con normalidad.
+- **Dado** un workflow, **cuando** lo reviso, **entonces** no contiene secretos ni datos personales.
+- **Dado** que repito la ejecución, **cuando** termina, **entonces** no duplica avisos ni reportes.
+
+---
+
+### HT-17 · Validador FastAPI para consultas de automatización
+*Post-beta · Depende de [ADR-0012](../adr/0012-automatizacion-n8n.md)*
+
+**Como** equipo, **quiero** un validador FastAPI delgado, **para** que n8n no construya consultas arbitrarias.
+
+**Criterios de aceptación**
+
+- **Dado** un parámetro inválido, **cuando** llega al validador, **entonces** responde `422` con un error claro.
+- **Dado** un parámetro válido, **cuando** se consulta la API, **entonces** se aplican límites y formatos acordados.
+- **Dado** el validador, **cuando** lo reviso, **entonces** no reemplaza la autenticación ni las reglas de los servicios.
+- **Dado** un cambio de contrato, **cuando** se integra, **entonces** el validador y sus pruebas se actualizan en el mismo pull request.
+
+---
+
+### HT-18 · Utilidad C++ aislada con evidencia
+*Post-beta · Depende de [ADR-0013](../adr/0013-cpp-utilidades-aisladas.md)*
+
+**Como** equipo, **quiero** una utilidad C++ que procese un archivo o parche puntual, **para** resolver un caso medible sin meter C++ en la API.
+
+**Criterios de aceptación**
+
+- **Dado** el caso de uso, **cuando** se justifica, **entonces** existe una comparación con Python que demuestra el beneficio.
+- **Dado** un archivo de entrada, **cuando** ejecuto la utilidad con `--dry-run`, **entonces** muestra qué cambiaría sin aplicarlo.
+- **Dado** el modo real, **cuando** termina, **entonces** deja un resumen verificable de los cambios.
+- **Dado** el código, **cuando** lo compilo, **entonces** usa CMake + Ninja + Conan dentro del proyecto y no requiere instalación global.
+- **Dado** el parche, **cuando** se aplica, **entonces** fue revisado y tiene datos de ejemplo reproducibles.
+
+---
+
+## 10. Relación con las historias de usuario
 
 - Las historias técnicas **no** sustituyen a las de usuario; las **habilitan**.
 - Varias son **prerequisito** de los sprints: HT-01, HT-05, HT-06, HT-07, HT-08, HT-09, HT-10, HT-11, HT-12, HT-14 y HT-15 deben avanzar en el **Sprint 1** para que las funcionales del Sprint 1 y 2 sean construibles.
+- **HT-16, HT-17 y HT-18 son posteriores a la beta** y no bloquean el GO. No se incluyen en los sprints 1 a 3; quedan en el backlog de automatización.
 - En el tablero se etiquetan como `tipo:ht` y viven en la swimlane de su área.
 
 ---
 
-**Versión:** 0.1
+**Versión:** 0.2
+**Última actualización:** 2026-12-05
 **Responsable:** Product Owner

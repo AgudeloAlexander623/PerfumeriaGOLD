@@ -77,7 +77,7 @@ Enlaces a documentos, casos de uso o diagramas.
 | [ADR-0001](0001-microservicios-gateway.md) | Microservicios con gateway único | Aceptado | 2026-11-10 |
 | [ADR-0002](0002-fastify-workspaces.md) | Fastify 5 y npm workspaces | Aceptado | 2026-11-10 |
 | [ADR-0003](0003-jwt-rs256.md) | Entrega de la clave pública JWT | Aceptado | 2026-11-10 |
-| [ADR-0004](0004-propiedad-datos.md) | Propiedad de datos y contrato backend–BD | Propuesto / bloqueante | 2026-11-10 |
+| [ADR-0004](0004-propiedad-datos.md) | Propiedad de datos y contrato backend–BD | Aceptado (Opción C) | 2026-12-02 |
 | [ADR-0005](0005-comunicacion-interna.md) | Comunicación interna `orders` → `catalog` | Propuesto | 2026-11-10 |
 | [ADR-0006](0006-errores-paginacion-idempotencia.md) | Errores, paginación e idempotencia | Aceptado | 2026-11-10 |
 | [ADR-0007](0007-carrito-hibrido.md) | Carrito híbrido | Aceptado | 2026-11-10 |
@@ -85,18 +85,23 @@ Enlaces a documentos, casos de uso o diagramas.
 | [ADR-0009](0009-sesiones-refresh-cookies.md) | Sesiones, refresh tokens y cookies | Aceptado | 2026-11-14 |
 | [ADR-0010](0010-revocacion-access-tokens.md) | Revocación de access tokens y privilegios | Aceptado | 2026-11-14 |
 | [ADR-0011](0011-politica-contrasenas.md) | Hashing y política de contraseñas | Aceptado | 2026-11-14 |
+| [ADR-0012](0012-automatizacion-n8n.md) | Automatización operativa con n8n | Aceptado; implementación pendiente | 2026-12-05 |
+| [ADR-0013](0013-cpp-utilidades-aisladas.md) | C++ para parches y utilidades aisladas | Aceptado; implementación pendiente | 2026-12-05 |
 
 ---
 
-## 5. Decisiones que bloquean la programación
+## 5. Decisiones que aún bloquean la programación
 
 | ADR | Qué bloquea |
 |---|---|
-| ADR-0004 | Catálogo, pedidos, dependencias de Prisma y `data-contracts.md`. |
 | ADR-0005 | Llamadas internas de `orders` a `catalog`. |
 
-> Los ADR de autenticación (0003, 0006, 0009, 0010 y 0011) ya están aceptados. El siguiente bloqueo de autenticación es de implementación: falta `security.openapi.yaml` y el ciclo de sesiones en `security-service`.
+> ADR-0004 quedó aceptado con la Opción C y su contrato vive en [`data-contracts.md`](../data-contracts.md); los deltas de base de datos son trabajo de implementación, no un bloqueo documental.
+>
+> Los ADR de autenticación (0003, 0006, 0009, 0010 y 0011) ya están aceptados. El siguiente bloqueo de autenticación es de implementación: faltan `security.openapi.yaml` y las pruebas E2E contra PostgreSQL real; los endpoints de sesión ya existen.
+>
+> Los ADR-0012 y ADR-0013 no bloquean la beta: documentan automatización y utilidades **fuera del camino crítico** y su implementación requiere autorización. Ver [`automation.md`](../automation.md).
 
 ---
 
-**Última actualización:** 2026-11-14
+**Última actualización:** 2026-12-05
