@@ -49,5 +49,5 @@ Cada servicio tiene su propia base de datos PostgreSQL: `security_db`, `catalog_
 
 - [README raíz §5](../../README.md)
 - [`architecture.md`](../architecture.md)
-- [`diagrams/01-contexto-sistema.svg`](../diagrams/01-contexto-sistema.svg)
-- [`diagrams/02-arquitectura-contenedores.svg`](../diagrams/02-arquitectura-contenedores.svg)
+- [`diagrams/01-contexto-sistema.svg`](../diagrams/diagramas-de-flujo/01-contexto-sistema.svg)
+- [`diagrams/02-arquitectura-contenedores.svg`](../diagrams/diagramas-de-flujo/02-arquitectura-contenedores.svg)

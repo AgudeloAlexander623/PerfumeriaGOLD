@@ -5,7 +5,7 @@
 | Módulo | Administración |
 | Actores | Administrador (principal), catalog-service (sistema) |
 | Prioridad | Must |
-| Diagrama | [`08-administracion`](../diagrams/08-administracion.svg) |
+| Diagrama | [`08-administracion`](../diagrams/diagramas-de-flujo/08-administracion.svg) |
 
 ## Objetivo
 

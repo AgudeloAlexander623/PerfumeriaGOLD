@@ -5,7 +5,7 @@
 | Módulo | Carrito |
 | Actores | Cliente y Visitante (principal), order-service y catalog-service (sistema) |
 | Prioridad | Must |
-| Diagrama | [`05-carrito-usuario`](../diagrams/05-carrito-usuario.svg) |
+| Diagrama | [`05-carrito-usuario`](../diagrams/diagramas-de-flujo/05-carrito-usuario.svg) |
 
 ## Objetivo
 

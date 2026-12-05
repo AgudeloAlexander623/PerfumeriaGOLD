@@ -5,7 +5,7 @@
 | Módulo | Catálogo |
 | Actores | Visitante y Cliente (principal) |
 | Prioridad | Must |
-| Diagrama | [`04-catalogo`](../diagrams/04-catalogo.svg) |
+| Diagrama | [`04-catalogo`](../diagrams/diagramas-de-flujo/04-catalogo.svg) |
 
 ## Objetivo
 

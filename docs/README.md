@@ -2,7 +2,7 @@
 
 Punto de entrada a la documentación global de **Perfumes GOLD**. El [README raíz](../README.md) explica el producto, el equipo, la estructura y el alcance; este índice organiza los documentos que desarrollan esos temas.
 
-> **Estado del proyecto:** el backend ya tiene su esqueleto técnico y la validación JWT RS256 compartida (verificación de firma, claims y roles). `security-service` cuenta con emisor JWT/JWKS, modelo de `users`/`sessions` y migración versionada. Todavía no hay endpoints de negocio ni contratos implementados. La documentación sigue siendo la fuente de verdad para el resto del desarrollo.
+> **Estado del proyecto:** el backend ya tiene su esqueleto técnico y la validación JWT RS256 compartida (verificación de firma, claims y roles). `security-service` cuenta con emisor JWT/JWKS, modelo de `users`/`sessions`, migración versionada y endpoints de registro, login, refresh, logout y perfil; catálogo y pedidos tienen rutas implementadas. Los contratos OpenAPI siguen en borrador. La **automatización está documentada en [`automation.md`](automation.md), pero no implementada**. La documentación sigue siendo la fuente de verdad para el resto del desarrollo.
 
 ---
 
@@ -10,22 +10,23 @@ Punto de entrada a la documentación global de **Perfumes GOLD**. El [README ra�
 
 | Documento | Qué responde | Estado | Última actualización |
 |---|---|---|---|
-| [`../README.md`](../README.md) | Qué es el proyecto, equipo, estructura, stack, flujos, reglas y cronograma | Redactado | 2026-11-20 |
-| [`architecture.md`](architecture.md) | Cómo se compone el sistema, qué posee cada servicio y cómo se comunica | Redactado | 2026-11-10 |
-| [`security.md`](security.md) | Qué amenazas existen, qué controles se aplican y cómo se prueba la seguridad | Redactado | 2026-11-10 |
-| [`beta-criteria.md`](beta-criteria.md) | Cómo se demuestra que la beta está lista | Redactado | 2026-11-11 |
-| [`PLAN.md`](PLAN.md) | Planeación del backend: fases, decisiones y pendientes | Redactado | 2026-11-10 |
-| [`ROADMAP.md`](ROADMAP.md) | Ruta de desarrollo del backend por etapas y puertas de salida | Redactado | 2026-11-10 |
+| [`../README.md`](../README.md) | Qué es el proyecto, equipo, estructura, stack, flujos, reglas y cronograma | Redactado | 2026-12-05 |
+| [`architecture.md`](architecture.md) | Cómo se compone el sistema, qué posee cada servicio y cómo se comunica | Redactado | 2026-12-05 |
+| [`security.md`](security.md) | Qué amenazas existen, qué controles se aplican y cómo se prueba la seguridad | Redactado | 2026-12-05 |
+| [`beta-criteria.md`](beta-criteria.md) | Cómo se demuestra que la beta está lista | Redactado | 2026-12-05 |
+| [`PLAN.md`](PLAN.md) | Planeación del backend: fases, decisiones y pendientes | Redactado | 2026-12-05 |
+| [`ROADMAP.md`](ROADMAP.md) | Ruta de desarrollo del backend por etapas y puertas de salida | Redactado | 2026-12-05 |
+| [`automation.md`](automation.md) | Qué se automatiza, con qué tecnologías, límites y criterios de aceptación | Redactado | 2026-12-05 |
 | [`scrum/scrum.md`](scrum/scrum.md) | Sprints, tablero, ceremonias, DoR/DoD y métricas | Redactado | 2026-11-11 |
-| [`scrum/technical-stories.md`](scrum/technical-stories.md) | Historias técnicas (habilitadoras) que sostienen las funcionales | Redactado | 2026-11-11 |
-| `getting-started.md` | Cómo instalar, ejecutar y probar el proyecto en local | Pendiente | — |
-| `testing.md` | Estrategia, herramientas y cobertura de pruebas | Pendiente | — |
-| `deployment.md` | Docker, entornos, CI/CD, secretos y despliegue | Pendiente | — |
-| `data-contracts.md` | Acuerdo de integración entre el backend y la base de datos | Pendiente | — |
-| [`use-cases/`](use-cases/README.md) | Qué debe hacer el sistema: 25 casos de uso y sus prioridades | Redactado | 2026-11-10 |
+| [`scrum/technical-stories.md`](scrum/technical-stories.md) | Historias técnicas (habilitadoras) que sostienen las funcionales | Redactado | 2026-12-05 |
+| [`getting-started.md`](getting-started.md) | Cómo instalar, ejecutar y probar el proyecto en local | Redactado | 2026-12-05 |
+| [`testing.md`](testing.md) | Estrategia, herramientas y cobertura de pruebas | Redactado | 2026-12-05 |
+| [`deployment.md`](deployment.md) | Docker, entornos, CI/CD, secretos y despliegue | Redactado | 2026-12-05 |
+| [`data-contracts.md`](data-contracts.md) | Acuerdo de integración entre el backend y la base de datos | Aceptado con deltas | 2026-12-02 |
+| [`use-cases/`](use-cases/README.md) | Qué debe hacer el sistema: 25 casos de uso y sus prioridades | Redactado | 2026-12-05 |
 | [`scrum/user-stories.md`](scrum/user-stories.md) | Historias de usuario derivadas de los casos de uso, para el backlog | Redactado | 2026-11-11 |
-| [`diagrams/`](diagrams/README.md) | Diagramas de contexto, contenedores y flujos | Redactado | 2026-11-10 |
-| [`adr/`](adr/README.md) | Decisiones de arquitectura y su justificación | En progreso | 2026-11-10 |
+| [`diagrams/`](diagrams/README.md) | Diagramas de contexto, contenedores y flujos | Redactado | 2026-12-05 |
+| [`adr/`](adr/README.md) | Decisiones de arquitectura y su justificación | En progreso | 2026-12-05 |
 | [`api/`](api/README.md) | Convenciones y contratos OpenAPI por servicio | En progreso | 2026-11-10 |
 
 ### Estados usados
@@ -72,7 +73,15 @@ Punto de entrada a la documentación global de **Perfumes GOLD**. El [README ra�
 1. [`security.md`](security.md): amenazas, controles y pruebas.
 2. [`architecture.md`](architecture.md): propiedad de datos y comunicación.
 3. [`adr/`](adr/README.md): decisiones de autenticación y contrato de datos.
-4. `data-contracts.md`: acuerdo backend–BD (pendiente).
+4. [`data-contracts.md`](data-contracts.md): acuerdo backend–BD y deltas pendientes.
+
+### Si trabajas automatización
+
+1. [`automation.md`](automation.md): alcance, flujos candidatos, límites y criterios de aceptación.
+2. [ADR-0012](adr/0012-automatizacion-n8n.md): por qué n8n y qué no puede hacer.
+3. [ADR-0013](adr/0013-cpp-utilidades-aisladas.md): cuándo se justifica C++.
+4. [`security.md`](security.md): credenciales, permisos y datos mínimos.
+5. [`microservices/automation/docs/README.md`](../microservices/automation/docs/README.md): ficha del componente.
 
 ### Si vas a evaluar o demostrar la beta
 
@@ -108,6 +117,7 @@ Punto de entrada a la documentación global de **Perfumes GOLD**. El [README ra�
 | Estructura y comunicación | [`architecture.md`](architecture.md) |
 | Decisiones de arquitectura | [`adr/`](adr/README.md) |
 | Contratos de API | [`api/`](api/README.md) |
+| Automatización operativa | [`automation.md`](automation.md) |
 | Controles de seguridad | [`security.md`](security.md) |
 | Criterios de aceptación de la beta | [`beta-criteria.md`](beta-criteria.md) |
 | Planificación y sprints | [`scrum/scrum.md`](scrum/scrum.md) |
@@ -122,12 +132,14 @@ Estas decisiones están documentadas y afectan total o parcialmente otros docume
 | ADR | Decisión | Estado | Impacto |
 |---|---|---|---|
 | [ADR-0003](adr/0003-jwt-rs256.md) | Entrega de la clave pública JWT | Aceptado | Autenticación, despliegue y `security.md` |
-| [ADR-0004](adr/0004-propiedad-datos.md) | Contrato backend–base de datos y uso de Prisma | Pendiente | `data-contracts.md`, catálogo, pedidos y dependencias |
-| [ADR-0005](adr/0005-comunicacion-interna.md) | Cómo se comunican `orders` y `catalog` | Pendiente | Arquitectura y contratos internos |
+| [ADR-0004](adr/0004-propiedad-datos.md) | Contrato backend–base de datos y uso de Prisma | Aceptado (Opción C) | `data-contracts.md`, catálogo, pedidos y dependencias |
+| [ADR-0005](adr/0005-comunicacion-interna.md) | Cómo se comunican `orders` y `catalog` | Propuesto | Arquitectura y contratos internos |
 | [ADR-0006](adr/0006-errores-paginacion-idempotencia.md) | Formato de errores, paginación e idempotencia | Aceptado | Todos los contratos OpenAPI |
 | [ADR-0009](adr/0009-sesiones-refresh-cookies.md) | Sesiones, refresh tokens y cookies | Aceptado | Autenticación y `security_db` |
 | [ADR-0010](adr/0010-revocacion-access-tokens.md) | Revocación de access tokens | Aceptado | Autorización y vigencia de tokens |
 | [ADR-0011](adr/0011-politica-contrasenas.md) | Hashing y política de contraseñas | Aceptado | Registro y cambio de contraseña |
+| [ADR-0012](adr/0012-automatizacion-n8n.md) | Automatización operativa con n8n | Aceptado; implementación pendiente | `automation.md`, `security.md` y operación |
+| [ADR-0013](adr/0013-cpp-utilidades-aisladas.md) | C++ para parches y utilidades aisladas | Aceptado; implementación pendiente | `microservices/patch/` y `automation.md` |
 
 ---
 
@@ -135,19 +147,19 @@ Estas decisiones están documentadas y afectan total o parcialmente otros docume
 
 ### Prioridad alta
 
-- `api/security.openapi.yaml`: contrato de registro, login, refresh, logout, perfil y cambio de contraseña.
-- `data-contracts.md`: acuerdo con la persona responsable de la base de datos.
+- Contratos OpenAPI por servicio: `security.openapi.yaml`, `catalog.openapi.yaml` y `orders.openapi.yaml`.
 - Enlace y README del tablero de GitHub Projects.
+- `data-contracts.md`: no falta el documento (ya está aceptado); falta aplicar sus deltas en PostgreSQL.
 
 ### Prioridad media
 
-- `getting-started.md`: instalación, comandos, puertos y variables de entorno.
-- `testing.md`: estrategia de pruebas y gates de CI.
-- `deployment.md`: Docker, entornos y despliegue.
+- Mantener al día `getting-started.md`, `testing.md` y `deployment.md` cuando cambien comandos, puertos, variables o limitaciones de infraestructura.
 
 ### Prioridad baja
 
 - `CONTRIBUTING.md`, plantillas de pull request e issues, guion de demo independiente y glosario extraído del README.
+
+> La automatización **no** tiene documentos pendientes: su diseño está en [`automation.md`](automation.md). Los workflows de n8n son implementación y requieren autorización; no se consideran documentación pendiente.
 
 ---
 
@@ -161,5 +173,5 @@ Estas decisiones están documentadas y afectan total o parcialmente otros docume
 
 ---
 
-**Última actualización:** 2026-11-20
+**Última actualización:** 2026-12-05
 **Responsable:** equipo Perfumes GOLD

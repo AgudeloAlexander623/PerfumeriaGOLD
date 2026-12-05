@@ -269,7 +269,7 @@ Mientras los deltas no se apliquen, `npm test` y el tipado funcionan con reposit
 ## 7. Referencias
 
 - [ADR-0004 — Propiedad de datos](adr/0004-propiedad-datos.md)
-- [ADR-0005 — Comunicación entre servicios](adr/0005-comunicacion-servicios.md)
+- [ADR-0005 — Comunicación interna](adr/0005-comunicacion-interna.md)
 - [ADR-0006 — Errores, paginación e idempotencia](adr/0006-errores-paginacion-idempotencia.md)
 - [Contrato de catálogo](api/catalog.openapi.yaml)
 - [Contrato de pedidos](api/orders.openapi.yaml)

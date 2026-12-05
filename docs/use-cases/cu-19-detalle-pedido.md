@@ -5,7 +5,7 @@
 | Módulo | Pedidos |
 | Actores | Cliente (principal), order-service (sistema) |
 | Prioridad | Must |
-| Diagrama | [`07-historial-pedidos`](../diagrams/07-historial-pedidos.svg) |
+| Diagrama | [`07-historial-pedidos`](../diagrams/diagramas-de-flujo/07-historial-pedidos.svg) |
 
 ## Objetivo
 
