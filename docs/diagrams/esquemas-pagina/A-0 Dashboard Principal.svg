@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1380" viewBox="0 0 1440 1380">
+  <title>Dashboard principal</title>
+  <rect width="1440" height="1380" fill="#0d0c11" />
+  <text x="324" y="120" fill="#f6f5f7" font-family="Arial,sans-serif" font-size="32" font-weight="800" text-anchor="start">dashboard principal</text>
+  <rect x="36" y="0" width="250" height="1220" rx="0" fill="#17161d" stroke="#2c2a33" />
+  <text x="62" y="121" fill="#777684" font-family="Arial,sans-serif" font-size="10" font-weight="800">GENERAL</text>
+  <rect x="50" y="132" width="220" height="32" rx="7" fill="#342d1b" stroke="#342d1b" />
+  <text x="65" y="153" fill="#b8aa70" font-family="Arial,sans-serif" font-size="12">◉</text>
+  <text x="84" y="153" fill="#e0b12a" font-family="Arial,sans-serif" font-size="12" font-weight="700">Dashboard</text>
+  <text x="62" y="196" fill="#e0b12a" font-family="Arial,sans-serif" font-size="10" font-weight="800">PUNTO DE VENTA</text>
+  <text x="65" y="221" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">▣</text>
+  <text x="84" y="221" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Gestión de turno</text>
+  <text x="62" y="253" fill="#e0b12a" font-family="Arial,sans-serif" font-size="10" font-weight="800">PRODUCTOS Y STOCK</text>
+  <text x="65" y="278" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">◇</text>
+  <text x="84" y="278" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Perfumes</text>
+  <text x="65" y="302" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">♧</text>
+  <text x="84" y="302" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Familias</text>
+  <text x="65" y="326" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">◌</text>
+  <text x="84" y="326" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Notas olfativas</text>
+  <text x="65" y="350" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">▦</text>
+  <text x="84" y="350" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Inventario</text>
+  <text x="65" y="374" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">▱</text>
+  <text x="84" y="374" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Proveedores</text>
+  <text x="62" y="406" fill="#e0b12a" font-family="Arial,sans-serif" font-size="10" font-weight="800">CATÁLOGOS</text>
+  <text x="65" y="431" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">◇</text>
+  <text x="84" y="431" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Marcas</text>
+  <text x="65" y="455" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">▣</text>
+  <text x="84" y="455" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Categorías</text>
+  <text x="65" y="479" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">◍</text>
+  <text x="84" y="479" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Concentraciones</text>
+  <text x="65" y="503" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">♢</text>
+  <text x="84" y="503" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Tipos / colecciones</text>
+  <text x="62" y="535" fill="#e0b12a" font-family="Arial,sans-serif" font-size="10" font-weight="800">VENTAS Y CLIENTES</text>
+  <text x="65" y="560" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">▤</text>
+  <text x="84" y="560" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Pedidos</text>
+  <text x="65" y="608" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">♙</text>
+  <text x="84" y="608" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Clientes</text>
+  <text x="62" y="640" fill="#e0b12a" font-family="Arial,sans-serif" font-size="10" font-weight="800">ADMINISTRACIÓN</text>
+  <text x="65" y="665" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">▣</text>
+  <text x="84" y="665" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Compras</text>
+  <text x="65" y="689" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">↗</text>
+  <text x="84" y="689" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Finanzas</text>
+  <text x="65" y="713" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">◇</text>
+  <text x="84" y="713" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Cupones</text>
+  <text x="65" y="737" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">♙</text>
+  <text x="84" y="737" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Fidelización</text>
+  <text x="65" y="761" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">♙</text>
+  <text x="84" y="761" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Usuarios</text>
+  <text x="65" y="785" fill="#8f9caf" font-family="Arial,sans-serif" font-size="12">⚙</text>
+  <text x="84" y="785" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="12">Configuración</text>
+  <text x="324" y="153" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start">Resumen operacional e indicadores clave de la perfumería.</text>
+  <rect x="324" y="220" width="250" height="120" rx="14" fill="#17161d" stroke="#2c2a33" />
+  <text x="342" y="254" fill="#777684" font-family="Arial,sans-serif" font-size="11" font-weight="800" text-anchor="start">VENTAS TOTALES</text>
+  <text x="342" y="295" fill="#f6f5f7" font-family="Arial,sans-serif" font-size="23" font-weight="800" text-anchor="start">$ [VENTAS]</text>
+  <rect x="594" y="220" width="250" height="120" rx="14" fill="#17161d" stroke="#2c2a33" />
+  <text x="612" y="254" fill="#777684" font-family="Arial,sans-serif" font-size="11" font-weight="800" text-anchor="start">PEDIDOS PENDIENTES</text>
+  <text x="612" y="295" fill="#f6f5f7" font-family="Arial,sans-serif" font-size="23" font-weight="800" text-anchor="start">[N]</text>
+  <rect x="864" y="220" width="250" height="120" rx="14" fill="#17161d" stroke="#2c2a33" />
+  <text x="882" y="254" fill="#777684" font-family="Arial,sans-serif" font-size="11" font-weight="800" text-anchor="start">CLIENTES REGISTRADOS</text>
+  <text x="882" y="295" fill="#f6f5f7" font-family="Arial,sans-serif" font-size="23" font-weight="800" text-anchor="start">[N]</text>
+  <rect x="1134" y="220" width="250" height="120" rx="14" fill="#17161d" stroke="#2c2a33" />
+  <text x="1152" y="254" fill="#777684" font-family="Arial,sans-serif" font-size="11" font-weight="800" text-anchor="start">TOTAL PERFUMES</text>
+  <text x="1152" y="295" fill="#f6f5f7" font-family="Arial,sans-serif" font-size="23" font-weight="800" text-anchor="start">[N]</text>
+  <rect x="324" y="390" width="700" height="370" rx="14" fill="#17161d" stroke="#2c2a33" />
+  <text x="352" y="430" fill="#f6f5f7" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start">Pedidos recientes</text>
+  <rect fill="#17161d" x="324" y="790" rx="14" stroke="#2c2a33" height="300" width="1080">
+  </rect>
+  <circle cx="338" r="5" fill="#d94b55" cy="823">
+  </circle>
+  <text fill="#e0b12a" x="352" y="830" font-family="Arial,sans-serif" font-size="18" font-weight="800">Alertas de Bajo Stock (&lt; 3 unidades)</text>
+  <rect fill="#24232b" x="1240" y="805" rx="7" stroke="#3a3842" height="38" width="136">
+  </rect>
+  <text fill="#f6f5f7" x="1308" y="829" font-family="Arial,sans-serif" text-anchor="middle" font-size="11" font-weight="700">AJUSTAR STOCK</text>
+  <path stroke-width="1" d="M352 852L1376 852" stroke="#2c2a33">
+  </path>
+  <text fill="#8f9caf" x="352" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="700">PERFUME</text>
+  <text fill="#8f9caf" x="610" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="700">MARCA</text>
+  <text fill="#8f9caf" x="820" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="700">TAMAÑO</text>
+  <text fill="#8f9caf" x="1030" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="700">STOCK DISPONIBLE</text>
+  <text fill="#8f9caf" x="1294" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="700">ESTADO</text>
+  <path stroke-width="1" d="M352 903L1376 903" stroke="#2c2a33">
+  </path>
+  <circle stroke="#1bb676" cx="686" r="10" fill="#163b2a" cy="970">
+  </circle>
+  <text fill="#21c783" x="686" y="974" font-family="Arial,sans-serif" text-anchor="middle" font-size="12" font-weight="700">✓</text>
+  <text fill="#21c783" x="704" y="976" font-family="Arial,sans-serif" font-size="14" font-weight="700">Sin alertas de stock por ahora. El inventario está dentro de los niveles adecuados.</text>
+  <path stroke-width="1" d="M50 1053L270 1053" stroke="#2c2a33">
+  </path>
+  <circle stroke="#e0b12a" cx="75" r="17" fill="#3a321b" cy="1090">
+  </circle>
+  <text fill="#e0b12a" x="75" y="1094" font-family="Arial,sans-serif" text-anchor="middle" font-size="11" font-weight="800">AP</text>
+  <text fill="#f6f5f7" x="101" y="1087" font-family="Arial,sans-serif" font-size="10" font-weight="700">Administrador Principal</text>
+  <text fill="#8f9caf" x="101" y="1105" font-family="Arial,sans-serif" font-size="8" font-weight="700">ADMINISTRADOR</text>
+  <rect fill="#1d1c24" x="57" y="1145" rx="7" stroke="#2c2a33" height="42" width="48">
+  </rect>
+  <text fill="#e0b12a" x="81" y="1173" font-family="Arial,sans-serif" text-anchor="middle" font-size="20" font-weight="700">☼</text>
+  <rect fill="#1d1c24" x="121" y="1145" rx="7" stroke="#2c2a33" height="42" width="48">
+  </rect>
+  <text fill="#8f9caf" x="145" y="1173" font-family="Arial,sans-serif" text-anchor="middle" font-size="20" font-weight="700">⌂</text>
+  <rect fill="#1d1c24" x="185" y="1145" rx="7" stroke="#2c2a33" height="42" width="48">
+  </rect>
+  <text fill="#d94b55" x="209" y="1173" font-family="Arial,sans-serif" text-anchor="middle" font-size="20" font-weight="700">↪</text>
+  <path d="M324 178L1404 178" stroke-width="1" stroke="#292831">
+  </path>
+  <path d="M36 82L286 82" stroke-width="1" stroke="#2c2a33">
+  </path>
+  <text font-size="24" text-anchor="middle" font-weight="800" x="60" fill="#e0b12a" font-family="Arial,sans-serif" y="50">◇</text>
+  <text font-size="16" font-weight="800" x="84" fill="#f6f5f7" font-family="Arial,sans-serif" y="48">PERFUMERÍA GOLD</text>
+  <rect height="48" rx="12" x="1348" fill="#1d1c24" y="20" width="48" stroke="#2c2a33">
+  </rect>
+  <path stroke-linecap="round" stroke-linejoin="round" d="M1363 54h18 M1365 51v-10a7 7 0 0 1 14 0v10l3 3h-20z M1370 59a2 2 0 0 0 4 0" stroke-width="2" fill="none" stroke="#e0b12a">
+  </path>
+  <circle r="10" fill="#d9274c" cy="23" cx="1391">
+  </circle>
+  <text font-size="10" text-anchor="middle" font-weight="800" x="1391" fill="#ffffff" font-family="Arial,sans-serif" y="27">N</text>
+  <rect height="48" rx="8" x="514" fill="#22212a" y="256" width="48" stroke="#302f38">
+  </rect>
+  <text font-size="22" text-anchor="middle" font-weight="700" x="538" fill="#e0b12a" font-family="Arial,sans-serif" y="287">$</text>
+  <rect height="48" rx="8" x="784" fill="#22212a" y="256" width="48" stroke="#302f38">
+  </rect>
+  <text font-size="22" text-anchor="middle" font-weight="700" x="808" fill="#e0b12a" font-family="Arial,sans-serif" y="287">◷</text>
+  <rect height="48" rx="8" x="1054" fill="#22212a" y="256" width="48" stroke="#302f38">
+  </rect>
+  <text font-size="22" text-anchor="middle" font-weight="700" x="1078" fill="#e0b12a" font-family="Arial,sans-serif" y="287">♙</text>
+  <rect height="48" rx="8" x="1324" fill="#22212a" y="256" width="48" stroke="#302f38">
+  </rect>
+  <text font-size="22" text-anchor="middle" font-weight="700" x="1348" fill="#e0b12a" font-family="Arial,sans-serif" y="287">◇</text>
+  <rect height="30" rx="6" x="914" fill="#24232b" y="407" width="82" stroke="#34333c">
+  </rect>
+  <text font-size="9" text-anchor="middle" font-weight="700" x="955" fill="#e0b12a" font-family="Arial,sans-serif" y="427">VER TODOS</text>
+  <path stroke="#2c2a33" d="M352 451L996 451">
+  </path>
+  <text font-size="10" font-weight="700" x="352" fill="#8f9caf" font-family="Arial,sans-serif" y="478">ID</text>
+  <text font-size="10" font-weight="700" x="430" fill="#8f9caf" font-family="Arial,sans-serif" y="478">CLIENTE</text>
+  <text font-size="10" font-weight="700" x="735" fill="#8f9caf" font-family="Arial,sans-serif" y="478">TOTAL</text>
+  <text font-size="10" font-weight="700" x="855" fill="#8f9caf" font-family="Arial,sans-serif" y="478">ESTADO</text>
+  <path stroke="#2c2a33" d="M352 490L996 490">
+  </path>
+  <text font-size="11" font-weight="700" x="352" fill="#e0b12a" font-family="Arial,sans-serif" y="523">[ID PEDIDO]</text>
+  <text y="523" font-size="10" fill="#d6d4dc" x="430" font-family="Arial,sans-serif">[CLIENTE]</text>
+  <text y="523" font-size="10" fill="#d6d4dc" x="735" font-family="Arial,sans-serif">$[TOTAL] COP</text>
+  <rect height="24" rx="5" x="846" fill="#342d1b" y="507" width="94" stroke="#e0b12a">
+  </rect>
+  <text font-size="8" text-anchor="middle" font-weight="700" x="893" fill="#b8aa70" font-family="Arial,sans-serif" y="523">[ESTADO]</text>
+  <path stroke="#25242c" d="M352 536L996 536">
+  </path>
+  <text font-size="11" font-weight="700" x="352" fill="#e0b12a" font-family="Arial,sans-serif" y="575">[ID PEDIDO]</text>
+  <text y="575" font-size="10" fill="#d6d4dc" x="430" font-family="Arial,sans-serif">[CLIENTE]</text>
+  <text y="575" font-size="10" fill="#d6d4dc" x="735" font-family="Arial,sans-serif">$[TOTAL] COP</text>
+  <rect height="24" rx="5" x="846" fill="#342d1b" y="559" width="94" stroke="#e0b12a">
+  </rect>
+  <text font-size="8" text-anchor="middle" font-weight="700" x="893" fill="#b8aa70" font-family="Arial,sans-serif" y="575">[ESTADO]</text>
+  <path stroke="#25242c" d="M352 588L996 588">
+  </path>
+  <text font-size="11" font-weight="700" x="352" fill="#e0b12a" font-family="Arial,sans-serif" y="627">[ID PEDIDO]</text>
+  <text y="627" font-size="10" fill="#d6d4dc" x="430" font-family="Arial,sans-serif">[CLIENTE]</text>
+  <text y="627" font-size="10" fill="#d6d4dc" x="735" font-family="Arial,sans-serif">$[TOTAL] COP</text>
+  <rect height="24" rx="5" x="850" fill="#173827" y="611" width="94" stroke="#21c783">
+  </rect>
+  <text font-size="8" text-anchor="middle" font-weight="700" x="893" fill="#b8aa70" font-family="Arial,sans-serif" y="627">[ESTADO]</text>
+  <path stroke="#25242c" d="M352 640L996 640">
+  </path>
+  <text font-size="11" font-weight="700" x="352" fill="#e0b12a" font-family="Arial,sans-serif" y="679">[ID PEDIDO]</text>
+  <text y="679" font-size="10" fill="#d6d4dc" x="430" font-family="Arial,sans-serif">[CLIENTE]</text>
+  <text y="679" font-size="10" fill="#d6d4dc" x="735" font-family="Arial,sans-serif">$[TOTAL] COP</text>
+  <rect height="24" rx="5" x="846" fill="#342d1b" y="663" width="94" stroke="#e0b12a">
+  </rect>
+  <text font-size="8" text-anchor="middle" font-weight="700" x="893" fill="#b8aa70" font-family="Arial,sans-serif" y="679">[ESTADO]</text>
+  <path stroke="#25242c" d="M352 692L996 692">
+  </path>
+  <text font-size="11" font-weight="700" x="352" fill="#e0b12a" font-family="Arial,sans-serif" y="731">[ID PEDIDO]</text>
+  <text y="731" font-size="10" fill="#d6d4dc" x="430" font-family="Arial,sans-serif">[CLIENTE]</text>
+  <text y="731" font-size="10" fill="#d6d4dc" x="735" font-family="Arial,sans-serif">$[TOTAL] COP</text>
+  <rect height="24" rx="5" x="846" fill="#342d1b" y="715" width="94" stroke="#e0b12a">
+  </rect>
+  <text font-size="8" text-anchor="middle" font-weight="700" x="893" fill="#b8aa70" font-family="Arial,sans-serif" y="731">[ESTADO]</text>
+  <rect height="370" rx="14" x="1044" fill="#17161d" y="390" width="360" stroke="#2c2a33">
+  </rect>
+  <text font-size="17" font-weight="700" x="1072" fill="#f6f5f7" font-family="Arial,sans-serif" y="430">Más Vendidos</text>
+  <rect height="30" rx="6" x="1303" fill="#24232b" y="407" width="80" stroke="#34333c">
+  </rect>
+  <text font-size="9" text-anchor="middle" font-weight="700" x="1343" fill="#e0b12a" font-family="Arial,sans-serif" y="427">GRAFICAR</text>
+  <text font-size="8" font-weight="700" x="1072" fill="#8f9caf" font-family="Arial,sans-serif" y="478">PERFUME</text>
+  <text font-size="8" text-anchor="middle" font-weight="700" x="1260" fill="#8f9caf" font-family="Arial,sans-serif" y="478">UDS</text>
+  <text font-size="8" text-anchor="end" font-weight="700" x="1376" fill="#8f9caf" font-family="Arial,sans-serif" y="478">INGRESOS</text>
+  <path stroke="#2c2a33" d="M1072 490L1376 490">
+  </path>
+  <text font-size="9" font-weight="600" x="1072" fill="#f6f5f7" font-family="Arial,sans-serif" y="523">[NOMBRE PERFUME]</text>
+  <text font-size="9" text-anchor="middle" x="1260" fill="#d6d4dc" font-family="Arial,sans-serif" y="523">[UDS]</text>
+  <text font-size="9" text-anchor="end" x="1376" fill="#e0b12a" font-family="Arial,sans-serif" y="523">$[INGRESOS]</text>
+  <path stroke="#25242c" d="M1072 536L1376 536">
+  </path>
+  <text font-size="9" font-weight="600" x="1072" fill="#f6f5f7" font-family="Arial,sans-serif" y="568">[NOMBRE PERFUME]</text>
+  <text font-size="9" text-anchor="middle" x="1260" fill="#d6d4dc" font-family="Arial,sans-serif" y="568">[UDS]</text>
+  <text font-size="9" text-anchor="end" x="1376" fill="#e0b12a" font-family="Arial,sans-serif" y="568">$[INGRESOS]</text>
+  <path stroke="#25242c" d="M1072 581L1376 581">
+  </path>
+  <text font-size="9" font-weight="600" x="1072" fill="#f6f5f7" font-family="Arial,sans-serif" y="613">[NOMBRE PERFUME]</text>
+  <text font-size="9" text-anchor="middle" x="1260" fill="#d6d4dc" font-family="Arial,sans-serif" y="613">[UDS]</text>
+  <text font-size="9" text-anchor="end" x="1376" fill="#e0b12a" font-family="Arial,sans-serif" y="613">$[INGRESOS]</text>
+  <path stroke="#25242c" d="M1072 626L1376 626">
+  </path>
+  <text font-size="9" font-weight="600" x="1072" fill="#f6f5f7" font-family="Arial,sans-serif" y="658">[NOMBRE PERFUME]</text>
+  <text font-size="9" text-anchor="middle" x="1260" fill="#d6d4dc" font-family="Arial,sans-serif" y="658">[UDS]</text>
+  <text font-size="9" text-anchor="end" x="1376" fill="#e0b12a" font-family="Arial,sans-serif" y="658">$[INGRESOS]</text>
+  <path stroke="#25242c" d="M1072 671L1376 671">
+  </path>
+  <text font-size="9" font-weight="600" x="1072" fill="#f6f5f7" font-family="Arial,sans-serif" y="703">[NOMBRE PERFUME]</text>
+  <text font-size="9" text-anchor="middle" x="1260" fill="#d6d4dc" font-family="Arial,sans-serif" y="703">[UDS]</text>
+  <text font-size="9" text-anchor="end" x="1376" fill="#e0b12a" font-family="Arial,sans-serif" y="703">$[INGRESOS]</text>
+  <text font-family="Arial,sans-serif" fill="#aaa9b5" y="584" x="84" font-size="12">Reportes</text>
+  <text font-family="Arial,sans-serif" fill="#8f9caf" y="584" x="65" font-size="12">▤</text>
+  <rect x="0" y="1220" width="1440" height="160" rx="0" fill="#101015" stroke="#292831" />
+  <text x="100" y="1269" fill="#e0b12a" font-family="Arial,sans-serif" font-size="16" font-weight="800" text-anchor="start">PERFUMERÍA GOLD</text>
+  <text x="100" y="1295" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start">Fragancias para explorar, elegir y comprar.</text>
+  <text x="560" y="1269" fill="#e0b12a" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">Navegación</text>
+  <text x="560" y="1295" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start">Inicio  ·  Catálogo  ·  Mis pedidos</text>
+  <text x="1000" y="1269" fill="#e0b12a" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="start">Atención al cliente</text>
+  <text x="1000" y="1295" fill="#aaa9b5" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start">Mi cuenta  ·  Carrito  ·  Ayuda</text>
+</svg>
