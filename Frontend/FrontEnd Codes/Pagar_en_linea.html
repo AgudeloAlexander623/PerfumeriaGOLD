@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagar en línea — Perfumería Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#EAB308',
+        'on-primary': '#251A00',
+        'primary-container': '#F7BE1D',
+        'on-primary-container': '#251A00',
+        'secondary': '#E2C380',
+        'on-secondary': '#3F2E00',
+        'secondary-container': '#59440C',
+        'on-secondary-container': '#FFDF9A',
+        'surface': '#111318',
+        'surface-dim': '#0C0E13',
+        'surface-container-lowest': '#0C0E13',
+        'surface-container-low': '#16181F',
+        'surface-container': '#1A1B21',
+        'surface-container-high': '#23252E',
+        'surface-container-highest': '#2E3036',
+        'on-surface': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'hover-zoom': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hover-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hover-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+
+    @keyframes payment-panel-in {
+      0% {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .payment-panel-animate {
+      animation: payment-panel-in 260ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    /* === Animación de barrido al presionar Confirmar pago === */
+    @keyframes pay-sweep-ltr {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    .btn-pay-fill {
+      transform: scaleX(0);
+      transform-origin: left center;
+      background-color: #FACC15;
+    }
+
+    .btn-pay-action.is-processing .btn-pay-fill {
+      animation: pay-sweep-ltr 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .payment-panel-animate,
+      .btn-pay-action.is-processing .btn-pay-fill {
+        transition: none;
+        animation: none;
+      }
+    }
+
+    /* === Tema claro (respetado si fue activado en otra vista) === */
+    html.theme-light body,
+    html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light .bg-surface-dim { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container-lowest { background-color: #FFFFFF !important; }
+    html.theme-light .bg-surface-container-low { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container { background-color: #F1F5F9 !important; }
+    html.theme-light .bg-surface-container-high { background-color: #E2E8F0 !important; }
+    html.theme-light .bg-surface-container-highest { background-color: #CBD5E1 !important; }
+    html.theme-light .text-on-surface { color: #111318 !important; }
+    html.theme-light .text-on-surface-variant { color: #475569 !important; }
+    html.theme-light .border-outline-variant { border-color: #CBD5E1 !important; }
+    html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
+    html.theme-light input,
+    html.theme-light select,
+    html.theme-light textarea { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light input::placeholder,
+    html.theme-light textarea::placeholder { color: #64748B !important; }
+    /* === Transición animada de color al cambiar de tema === */
+    body,
+    header,
+    section,
+    aside,
+    footer,
+    input,
+    textarea,
+    #theme-toggle-btn {
+      transition: background-color 360ms cubic-bezier(0.2, 0, 0, 1),
+                  color 320ms cubic-bezier(0.2, 0, 0, 1),
+                  border-color 320ms cubic-bezier(0.2, 0, 0, 1),
+                  transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    #theme-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    html.theme-light .text-error { color: #B91C1C !important; }
+    html.theme-light .text-success { color: #047857 !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header minimalista: Logo Perfumería Gold (izquierda) + Botón redondeado Cambiar de Tema (derecha) -->
+  <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="#inicio" class="flex items-center gap-gutter-sm text-on-surface">
+        <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
+        <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
+      </a>
+
+      <!-- Botón redondeado de cambio de tema (oscuro / claro) -->
+      <button id="theme-toggle-btn" type="button" aria-label="Cambiar de Tema" aria-pressed="false" class="inline-flex items-center justify-center rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary px-gutter-lg py-gutter-sm font-label text-label-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span data-design-text-token="label-lg">Cambiar de Tema</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+    <!--
+      =========================================================================
+      DOCUMENTACIÓN TÉCNICA PARA BACKEND — PagarEnLinea.html (Solo Tarjeta)
+      =========================================================================
+      1. TARJETA EN LÍNEA (sin opción de efectivo):
+         - #card-brand-badge [data-backend-field="payment.detectedType"] -> Etiqueta franquicia + DÉBITO/CRÉDITO
+         - #card-number      [data-backend-field="payment.cardNumber"]   -> Número (los 6 primeros dígitos = BIN)
+         - #card-holder      [data-backend-field="payment.cardHolder"]   -> Titular
+         - #card-expiry      [data-backend-field="payment.cardExpiry"]   -> MM/AA
+         - #card-cvv         [data-backend-field="payment.cardCvv"]      -> CVV
+         - #card-installments-wrap                                       -> Contenedor oculto; se muestra SOLO si es CRÉDITO
+         - #card-installments-input [data-backend-field="payment.installments"] -> Cuotas (1 a 36 máx.)
+         - #card-feedback                                                -> Mensajes de validación / confirmación
+      2. DETECCIÓN DÉBITO vs CRÉDITO (ver <script> -> detectCardInfoFromNumber):
+         - Conectar los primeros 6 dígitos (BIN) a GET /api/payments/card-bin?bin=...
+         - Si el BackEnd responde category === 'CREDITO', se quita la clase 'hidden' de #card-installments-wrap.
+         - Si responde 'DEBITO', se oculta #card-installments-wrap y se limpia #card-installments-input.
+      3. NOTA Y CONFIRMACIÓN:
+         - #order-note [data-backend-field="payment.note"]               -> Observación opcional
+         - #btn-confirm-payment                                          -> Dispara animación y POST /api/payments/online-card
+      4. RESUMEN DE VENTA (aside derecho):
+         - [data-backend-field="summary.itemCount"], [summary.subtotalCop], [summary.discountCop], [summary.totalCop]
+      =========================================================================
+    -->
+    <!-- Encabezado de página -->
+    <div class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+        Pagar
+      </h1>
+    </div>
+
+    <!-- Grilla principal: Pago en línea con tarjeta + Resumen de la venta -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-gutter-xl items-start">
+      <!-- Panel izquierdo: Pago en línea exclusivo con tarjeta -->
+      <section aria-label="Finalizar compra en línea" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Pago en línea
+          </h2>
+          <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Ingresa los datos de tu tarjeta débito o crédito para completar tu compra.
+          </p>
+        </div>
+
+        <!-- Formulario único de Tarjeta (Detección automática Débito o Crédito por número) -->
+        <!-- CONECTAR CON BACKEND: Enviar datos de tarjeta al endpoint de pago en línea (POST /api/payments/online-card) -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">credit_card</span>
+              <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Tarjeta débito o crédito</span>
+            </div>
+            <!-- CONECTAR CON BACKEND: Se actualiza automáticamente según el BIN (Débito o Crédito) -->
+            <span id="card-brand-badge" data-backend-field="payment.detectedType" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant bg-surface-container px-gutter-sm py-gutter-xs rounded-full" data-design-text-token="label-sm">
+              Débito / Crédito
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <!-- Número de tarjeta -->
+            <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <label for="card-number" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Número de tarjeta
+              </label>
+              <input id="card-number" name="cardNumber" type="text" inputmode="numeric" maxlength="19" autocomplete="cc-number" data-backend-field="payment.cardNumber" placeholder="0000 0000 0000 0000" class="w-full bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+
+            <!-- Nombre del titular -->
+            <div class="sm:col-span-2 flex flex-col gap-gutter-xs">
+              <label for="card-holder" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Nombre del titular
+              </label>
+              <input id="card-holder" name="cardHolder" type="text" autocomplete="cc-name" data-backend-field="payment.cardHolder" placeholder="Como aparece en la tarjeta" class="w-full bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+
+            <!-- Fecha de vencimiento -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="card-expiry" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Fecha de vencimiento
+              </label>
+              <input id="card-expiry" name="cardExpiry" type="text" inputmode="numeric" maxlength="5" autocomplete="cc-exp" data-backend-field="payment.cardExpiry" placeholder="MM/AA" class="w-full bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+
+            <!-- Código de seguridad CVV -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="card-cvv" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Código de seguridad (CVV)
+              </label>
+              <input id="card-cvv" name="cardCvv" type="password" inputmode="numeric" maxlength="4" autocomplete="cc-csc" data-backend-field="payment.cardCvv" placeholder="123" class="w-full bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+
+            <!-- Campo extra dinámico: solo aparece cuando el BackEnd / BIN detecta tarjeta CRÉDITO (máx. 36 cuotas) -->
+            <!-- CONECTAR CON BACKEND: Mostrar solo si card.category === 'CREDITO' (GET /api/payments/card-bin?bin=...) -->
+            <div id="card-installments-wrap" class="hidden sm:col-span-2 payment-panel-animate flex flex-col gap-gutter-xs">
+              <label for="card-installments-input" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Número de cuotas (máximo 36)
+              </label>
+              <input id="card-installments-input" name="installments" type="text" inputmode="numeric" maxlength="2" data-backend-field="payment.installments" placeholder="Ingresa de 1 a 36 cuotas" class="w-full bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Mensaje de validación o confirmación simulada -->
+          <p id="card-feedback" class="hidden text-body-sm text-error" data-design-text-token="body-sm"></p>
+        </div>
+
+        <div class="border-t border-outline-variant pt-gutter-lg flex flex-col gap-gutter-xs">
+          <label for="order-note" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+            Nota de pedido (opcional)
+          </label>
+          <textarea id="order-note" name="note" rows="3" data-backend-field="payment.note" placeholder="Escribe una observación..." class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Botones inferiores -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-gutter-md pt-gutter-xs">
+          <a href="#carrito" class="w-full sm:w-auto inline-flex items-center justify-center bg-surface-container-lowest text-on-surface border border-outline-variant hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change px-gutter-xl py-gutter-sm rounded font-label text-label-lg">
+            <span data-design-text-token="label-lg">Volver al carrito</span>
+          </a>
+
+          <!-- CONECTAR CON BACKEND: Procesar pago en línea (POST /api/payments/online-card) -->
+          <button id="btn-confirm-payment" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="btn-pay-action relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-xl py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container cursor-pointer">
+            <span class="btn-pay-fill absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></span>
+            <span id="btn-confirm-payment-label" class="relative z-10" data-design-text-token="label-lg">Confirmar pago</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Panel derecho: Resumen de la venta -->
+      <aside aria-label="Resumen de la venta" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface border-b border-outline-variant pb-gutter-md" data-design-text-token="headline-md">
+          Resumen de la venta
+        </h2>
+
+        <div class="flex flex-col gap-gutter-sm text-body-md">
+          <div class="flex items-center justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="body-md">Productos</span>
+            <!-- CONECTAR CON BACKEND: Cantidad total de productos (summary.itemCount) -->
+            <span data-backend-field="summary.itemCount" class="text-on-surface tabular-nums" data-design-text-token="body-md">0</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="body-md">Subtotal</span>
+            <!-- CONECTAR CON BACKEND: Subtotal en COP (summary.subtotalCop) -->
+            <span data-backend-field="summary.subtotalCop" class="text-on-surface tabular-nums" data-design-text-token="body-md">$ 0 COP</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="body-md">Descuento</span>
+            <!-- CONECTAR CON BACKEND: Descuento aplicado en COP (summary.discountCop) -->
+            <span data-backend-field="summary.discountCop" class="text-on-surface tabular-nums" data-design-text-token="body-md">$ 0 COP</span>
+          </div>
+        </div>
+
+        <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-md">
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Total a pagar</span>
+          <!-- CONECTAR CON BACKEND: Total final a pagar en COP (summary.totalCop) -->
+          <span data-backend-field="summary.totalCop" class="font-headline text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">$ 0 COP</span>
+        </div>
+
+        <div class="pt-gutter-xs flex flex-col items-start gap-gutter-sm">
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+            VENTA SIMULADA
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              No se realizará ningún cobro real.
+            </p>
+            <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Proyecto académico · Perfumería GOLD
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer compartido -->
+  <footer class="bg-surface-dim border-t border-outline-variant mt-auto">
+    <div class="max-w-6xl mx-auto px-gutter-xl py-12 grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-primary uppercase tracking-wide" data-design-text-token="title-md">PERFUMERÍA GOLD</h2>
+        <p class="text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">
+          Perfumes para explorar, elegir y comprar. Proyecto académico: no se cobra ni se envían productos reales.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Navegación</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li>
+            <a href="#inicio" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Inicio</a>
+          </li>
+          <li>
+            <a href="#catalogo" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Catálogo</a>
+          </li>
+          <li>
+            <a href="#mis-pedidos" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Atención al cliente</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li>
+            <a href="#mi-cuenta" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mi cuenta</a>
+          </li>
+          <li>
+            <a href="#mis-pedidos" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+          </li>
+          <li>
+            <a href="#carrito" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Carrito de compras</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Cambio de tema (Oscuro <-> Claro) con persistencia segura
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeIcon = document.getElementById('theme-toggle-icon');
+      var rootEl = document.documentElement;
+
+      function applyTheme(isLight) {
+        rootEl.classList.toggle('theme-light', isLight);
+        if (themeIcon) themeIcon.textContent = isLight ? 'light_mode' : 'dark_mode';
+        if (themeBtn) themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        try {
+          localStorage.setItem('pg_theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+
+      try {
+        if (localStorage.getItem('pg_theme') === 'light') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          applyTheme(!rootEl.classList.contains('theme-light'));
+        });
+      }
+
+      // =========================================================================
+      // CONECTAR CON BACKEND: Pago en línea exclusivo con Tarjeta (Débito/Crédito)
+      // =========================================================================
+      var confirmBtn = document.getElementById('btn-confirm-payment');
+      var confirmLabel = document.getElementById('btn-confirm-payment-label');
+      var cardNumberInput = document.getElementById('card-number');
+      var cardHolderInput = document.getElementById('card-holder');
+      var cardExpiryInput = document.getElementById('card-expiry');
+      var cardCvvInput = document.getElementById('card-cvv');
+      var cardBrandBadge = document.getElementById('card-brand-badge');
+      var cardInstallmentsWrap = document.getElementById('card-installments-wrap');
+      var cardInstallmentsInput = document.getElementById('card-installments-input');
+      var cardFeedback = document.getElementById('card-feedback');
+
+      var detectedCardCategory = null; // 'CREDITO' | 'DEBITO' | null
+
+      // =========================================================================
+      // CONECTAR CON BACKEND: Detección automática de Débito o Crédito por BIN
+      // Reemplazar esta lógica local con consulta real al BackEnd:
+      // GET /api/payments/card-bin?bin={digits.slice(0,6)} -> { brand, category: 'CREDITO' | 'DEBITO' }
+      // =========================================================================
+      function detectCardInfoFromNumber(digits) {
+        var brand = '';
+        if (digits.startsWith('4')) brand = 'VISA';
+        else if (/^5[1-5]/.test(digits) || /^2[2-7]/.test(digits)) brand = 'MASTERCARD';
+        else if (/^3[47]/.test(digits)) brand = 'AMEX';
+
+        if (digits.length < 6) {
+          return { brand: brand, category: null };
+        }
+
+        var category = brand === 'AMEX' || parseInt(digits.charAt(5), 10) % 2 === 0 ? 'CREDITO' : 'DEBITO';
+        return { brand: brand, category: category };
+      }
+
+      if (cardNumberInput) {
+        cardNumberInput.addEventListener('input', function () {
+          var digits = cardNumberInput.value.replace(/\D/g, '').slice(0, 16);
+          cardNumberInput.value = digits.replace(/(.{4})/g, '$1 ').trim();
+
+          var info = detectCardInfoFromNumber(digits);
+          detectedCardCategory = info.category;
+
+          if (cardBrandBadge) {
+            if (info.brand && info.category) {
+              cardBrandBadge.textContent = info.brand + ' · ' + (info.category === 'CREDITO' ? 'CRÉDITO' : 'DÉBITO');
+            } else if (info.brand) {
+              cardBrandBadge.textContent = info.brand;
+            } else {
+              cardBrandBadge.textContent = 'Débito / Crédito';
+            }
+          }
+
+          // Mostrar campo extra de cuotas (máx. 36) únicamente cuando es CRÉDITO
+          if (cardInstallmentsWrap) {
+            var isCredit = info.category === 'CREDITO';
+            cardInstallmentsWrap.classList.toggle('hidden', !isCredit);
+            if (!isCredit && cardInstallmentsInput) {
+              cardInstallmentsInput.value = '';
+            }
+          }
+        });
+      }
+
+      // Límite estricto de 1 a 36 cuotas para tarjetas de crédito
+      if (cardInstallmentsInput) {
+        cardInstallmentsInput.addEventListener('input', function () {
+          var digits = cardInstallmentsInput.value.replace(/\D/g, '').slice(0, 2);
+          if (!digits) {
+            cardInstallmentsInput.value = '';
+            return;
+          }
+          var num = parseInt(digits, 10);
+          if (num > 36) num = 36;
+          if (num < 1) num = 1;
+          cardInstallmentsInput.value = String(num);
+        });
+      }
+
+      // Formato automático MM/AA en fecha de vencimiento
+      if (cardExpiryInput) {
+        cardExpiryInput.addEventListener('input', function () {
+          var digits = cardExpiryInput.value.replace(/\D/g, '').slice(0, 4);
+          if (digits.length >= 3) {
+            cardExpiryInput.value = digits.slice(0, 2) + '/' + digits.slice(2);
+          } else {
+            cardExpiryInput.value = digits;
+          }
+        });
+      }
+
+      // Solo números en CVV
+      if (cardCvvInput) {
+        cardCvvInput.addEventListener('input', function () {
+          cardCvvInput.value = cardCvvInput.value.replace(/\D/g, '').slice(0, 4);
+        });
+      }
+
+      function runConfirmAnimation(onDone) {
+        if (!confirmBtn || confirmBtn.classList.contains('is-processing')) return;
+        confirmBtn.classList.add('is-processing');
+        confirmBtn.setAttribute('aria-busy', 'true');
+        if (confirmLabel) confirmLabel.textContent = 'Procesando pago...';
+
+        setTimeout(function () {
+          confirmBtn.classList.remove('is-processing');
+          confirmBtn.removeAttribute('aria-busy');
+          if (confirmLabel) confirmLabel.textContent = 'Confirmar pago';
+          if (typeof onDone === 'function') onDone();
+        }, 950);
+      }
+
+      // =========================================================================
+      // CONECTAR CONFIRMAR PAGO A OTRO ARCHIVO O BACKEND (VARIABLES CONFIGURABLES)
+      // =========================================================================
+      // 1. Cambia PROCESAR_PAGO_DESTINO por la ruta del archivo PHP/JS/Node o endpoint
+      //    que procesará el pago en línea (ej. '../backend/procesar-pago-linea.php' o '/api/payments/online-card').
+      var PROCESAR_PAGO_DESTINO = '/api/payments/online-card';
+
+      // 2. (Opcional) Ruta a la pantalla/archivo de confirmación o recibo tras pagar
+      //    (ej. '../rastrear-pedido/RastrearPedido.html'). Déjalo vacío '' si no rediriges aún.
+      var REDIRECT_PAGO_EXITOSO = '';
+
+      // Función central que recibe el payload completo del pago y lo envía al destino configurado
+      function conectarYProcesarPago(payloadPago) {
+        if (cardFeedback) {
+          cardFeedback.textContent = 'Pago en línea confirmado. Listo para conectar con ' + PROCESAR_PAGO_DESTINO + '.';
+          cardFeedback.classList.remove('hidden', 'text-error');
+          cardFeedback.classList.add('text-success');
+        }
+
+        // IMPLEMENTAR CONEXIÓN REAL AQUÍ usando las variables de arriba:
+        // fetch(PROCESAR_PAGO_DESTINO, {
+        //   method: 'POST',
+        //   headers: { 'Content-Type': 'application/json' },
+        //   body: JSON.stringify(payloadPago)
+        // }).then(function (res) { return res.json(); })
+        //   .then(function () {
+        //     if (REDIRECT_PAGO_EXITOSO) window.location.href = REDIRECT_PAGO_EXITOSO;
+        //   });
+        if (REDIRECT_PAGO_EXITOSO) {
+          // window.location.href = REDIRECT_PAGO_EXITOSO;
+        }
+      }
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', function () {
+          var rawNumber = cardNumberInput ? cardNumberInput.value.replace(/\s+/g, '') : '';
+          var holder = cardHolderInput ? cardHolderInput.value.trim() : '';
+          var expiry = cardExpiryInput ? cardExpiryInput.value.trim() : '';
+          var cvv = cardCvvInput ? cardCvvInput.value.trim() : '';
+          var installmentsVal = cardInstallmentsInput ? parseInt(cardInstallmentsInput.value, 10) : 1;
+          var noteValue = document.getElementById('order-note') ? document.getElementById('order-note').value.trim() : '';
+
+          if (rawNumber.length < 13 || !holder || expiry.length < 5 || cvv.length < 3) {
+            if (cardFeedback) {
+              cardFeedback.textContent = 'Completa los datos de la tarjeta para continuar con el pago en línea.';
+              cardFeedback.classList.remove('hidden', 'text-success');
+              cardFeedback.classList.add('text-error');
+            }
+            return;
+          }
+
+          if (detectedCardCategory === 'CREDITO' && (!installmentsVal || installmentsVal < 1 || installmentsVal > 36)) {
+            if (cardFeedback) {
+              cardFeedback.textContent = 'Ingresa un número de cuotas válido entre 1 y 36 para tarjeta de crédito.';
+              cardFeedback.classList.remove('hidden', 'text-success');
+              cardFeedback.classList.add('text-error');
+            }
+            return;
+          }
+
+          runConfirmAnimation(function () {
+            conectarYProcesarPago({
+              method: 'tarjeta_en_linea',
+              cardCategory: detectedCardCategory || 'DEBITO',
+              cardNumber: rawNumber,
+              cardHolder: holder,
+              cardExpiry: expiry,
+              cardCvv: cvv,
+              installments: detectedCardCategory === 'CREDITO' ? installmentsVal : 1,
+              note: noteValue
+            });
+          });
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

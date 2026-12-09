@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión — Perfumería Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#EAB308',
+        'on-primary': '#251A00',
+        'primary-container': '#F7BE1D',
+        'on-primary-container': '#251A00',
+        'secondary': '#E2C380',
+        'on-secondary': '#3F2E00',
+        'secondary-container': '#59440C',
+        'on-secondary-container': '#FFDF9A',
+        'surface': '#111318',
+        'surface-dim': '#0C0E13',
+        'surface-container-lowest': '#0C0E13',
+        'surface-container-low': '#16181F',
+        'surface-container': '#1A1B21',
+        'surface-container-high': '#23252E',
+        'surface-container-highest': '#2E3036',
+        'on-surface': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'hover-zoom': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hover-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hover-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    /* === Tema claro (activado al presionar el icono de luna) === */
+    html.theme-light body,
+    html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light .bg-surface-dim { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container-lowest { background-color: #FFFFFF !important; }
+    html.theme-light .bg-surface-container-low { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container { background-color: #F1F5F9 !important; }
+    html.theme-light .bg-surface-container-high { background-color: #E2E8F0 !important; }
+    html.theme-light .bg-surface-container-highest { background-color: #CBD5E1 !important; }
+    html.theme-light .text-on-surface { color: #111318 !important; }
+    html.theme-light .text-on-surface-variant { color: #475569 !important; }
+    html.theme-light .border-outline-variant { border-color: #CBD5E1 !important; }
+    html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
+    html.theme-light input, html.theme-light select { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light input::placeholder { color: #64748B !important; }
+
+    /* === Animación suave de desplazamiento para la barra de búsqueda en cabecera === */
+    .header-search-panel {
+      max-width: 0;
+      opacity: 0;
+      transform: translateX(12px);
+      overflow: hidden;
+      pointer-events: none;
+      transition: max-width 280ms cubic-bezier(0.2, 0, 0, 1),
+                  opacity 220ms ease-out,
+                  transform 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .header-search-panel.is-open {
+      max-width: 280px;
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header compartido -->
+  <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="#inicio" class="flex items-center gap-gutter-sm text-on-surface">
+        <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
+        <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="#inicio" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
+        <a href="#catalogo" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
+        <a href="#mis-pedidos" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Botón de cambio de tema (oscuro / claro) -->
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+        <!-- CONECTAR CON BACKEND: Buscador desplegable de fragancias (GET /api/products/search?q=) -->
+        <div id="header-search-wrapper" class="flex items-center gap-gutter-xs">
+          <div id="header-search-panel" class="header-search-panel">
+            <form id="header-search-form" data-backend-endpoint="/api/products/search" data-backend-method="GET" class="flex items-center">
+              <input id="header-search-input" name="q" type="search" data-backend-field="search.query" placeholder="Buscar perfume o marca..." aria-label="Buscar perfume o marca" class="w-56 bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded-full px-gutter-md py-gutter-xs text-body-sm focus:border-primary focus:ring-0 focus:outline-none">
+            </form>
+          </div>
+          <button id="header-search-trigger" type="button" aria-label="Buscar fragancias" aria-expanded="false" aria-controls="header-search-panel" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+          </button>
+        </div>
+        <button type="button" aria-label="Mis favoritos" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+        </button>
+        <button type="button" aria-label="Carrito de compras" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+        </button>
+        <button type="button" aria-label="Mi cuenta" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-gutter-xl py-section">
+    <section aria-labelledby="login-title" class="w-full max-w-md bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="text-center flex flex-col items-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-headline-lg text-on-surface mb-gutter-xs" aria-hidden="true">diamond</span>
+        <h1 id="login-title" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Iniciar sesión</h1>
+        <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+          Ingresa con tu cuenta de Perfumería Gold
+        </p>
+      </div>
+
+      <!-- CONECTAR CON BACKEND: Formulario de autenticación (POST /api/auth/login) -->
+      <form id="login-form" data-backend-endpoint="/api/auth/login" data-backend-method="POST" class="flex flex-col gap-gutter-md" novalidate>
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Correo electrónico</span>
+          <input id="login-email" name="email" type="email" autocomplete="email" required data-backend-field="auth.email" placeholder="correo@ejemplo.com" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="login-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Contraseña</label>
+          <div class="relative flex items-center">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required data-backend-field="auth.password" placeholder="••••••••" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded pl-gutter-md pr-20 py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+            <button id="toggle-password" type="button" aria-label="Mostrar u ocultar contraseña" class="absolute right-3 font-label text-label-sm text-on-surface-variant hover:text-primary uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">MOSTRAR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CONECTAR CON BACKEND: Contenedor de error oculto por defecto; quitar la clase 'hidden' solo cuando el servidor devuelva credenciales inválidas -->
+        <div id="login-error" role="alert" aria-live="polite" data-backend-error="auth.invalidCredentials" class="hidden bg-on-error border border-error text-error rounded px-gutter-md py-gutter-sm text-body-sm text-center">
+          <span id="login-error-text" data-design-text-token="body-sm">{{auth.errorMessage}}</span>
+        </div>
+
+        <!-- COMPONENT: button-primary -->
+        <button id="login-submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change px-gutter-lg py-gutter-sm rounded font-label text-label-lg uppercase tracking-wider mt-gutter-xs">
+          <span data-design-text-token="label-lg">INICIAR SESIÓN</span>
+        </button>
+      </form>
+
+      <p class="text-center text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+        ¿No tienes cuenta?
+        <a href="#registro" class="text-primary hover:underline font-semibold">Regístrate</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var passwordInput = document.getElementById('login-password');
+      var toggleBtn = document.getElementById('toggle-password');
+      var loginForm = document.getElementById('login-form');
+      var errorBox = document.getElementById('login-error');
+      var errorText = document.getElementById('login-error-text');
+
+      if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function () {
+          var isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleBtn.querySelector('span').textContent = isPassword ? 'OCULTAR' : 'MOSTRAR';
+        });
+      }
+
+      // CONECTAR CON BACKEND: Reemplazar la lógica de validación con la petición fetch() a /api/auth/login
+      if (loginForm) {
+        loginForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var email = document.getElementById('login-email').value.trim();
+          var password = passwordInput.value;
+
+          if (!email || !password) {
+            errorText.textContent = 'Credenciales inválidas. Verifica tu correo y contraseña.';
+            errorBox.classList.remove('hidden');
+            return;
+          }
+
+          errorBox.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT COMPARTIDO: Buscador desplegable y Cambio de tema (Claro/Oscuro)  -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      // 1. Cambio de tema (Oscuro <-> Claro)
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeIcon = document.getElementById('theme-toggle-icon');
+      var rootEl = document.documentElement;
+
+      function applyTheme(isLight) {
+        rootEl.classList.toggle('theme-light', isLight);
+        if (themeIcon) themeIcon.textContent = isLight ? 'light_mode' : 'dark_mode';
+        if (themeBtn) themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        try {
+          localStorage.setItem('pg_theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+
+      try {
+        if (localStorage.getItem('pg_theme') === 'light') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          applyTheme(!rootEl.classList.contains('theme-light'));
+        });
+      }
+
+      // 2. Buscador desplegable con animación suave de desplazamiento
+      var searchWrapper = document.getElementById('header-search-wrapper');
+      var searchTrigger = document.getElementById('header-search-trigger');
+      var searchPanel = document.getElementById('header-search-panel');
+      var searchInput = document.getElementById('header-search-input');
+      var searchForm = document.getElementById('header-search-form');
+
+      function setSearchOpen(isOpen) {
+        if (!searchPanel || !searchTrigger) return;
+        searchPanel.classList.toggle('is-open', isOpen);
+        searchTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        searchTrigger.classList.toggle('border-primary', isOpen);
+        searchTrigger.classList.toggle('text-primary', isOpen);
+        if (isOpen && searchInput) {
+          setTimeout(function () { searchInput.focus(); }, 180);
+        }
+      }
+
+      if (searchTrigger && searchPanel) {
+        searchTrigger.addEventListener('click', function (event) {
+          event.stopPropagation();
+          setSearchOpen(!searchPanel.classList.contains('is-open'));
+        });
+
+        document.addEventListener('click', function (event) {
+          if (searchWrapper && !searchWrapper.contains(event.target)) {
+            setSearchOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            setSearchOpen(false);
+          }
+        });
+      }
+
+      // CONECTAR CON BACKEND: Enviar consulta de búsqueda al catálogo o endpoint GET /api/products/search?q=...
+      if (searchForm && searchInput) {
+        searchForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var query = searchInput.value.trim();
+          if (!query) return;
+          // IMPLEMENTAR EN BACKEND: fetch('/api/products/search?q=' + encodeURIComponent(query))
+          // o redirigir a Catalogo.html?q=' + encodeURIComponent(query)
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>
