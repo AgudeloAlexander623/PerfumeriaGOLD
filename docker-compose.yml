@@ -1,0 +1,196 @@
+name: perfumesgold
+
+x-backend-service: &backend-service
+  restart: unless-stopped
+  networks:
+    - app
+  environment: &backend-env
+    NODE_ENV: production
+    HOST: 0.0.0.0
+    LOG_LEVEL: info
+    JWT_ISSUER: ${JWT_ISSUER:-perfumesgold-security}
+    JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
+    JWT_JWKS_URL: ${JWT_JWKS_URL:-http://security:8000/.well-known/jwks.json}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks:
+      - app
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-perfumesgold}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-perfumesgold_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Inicializa security_db, catalog_db y orders_db (solo la primera vez que se crea el volumen)
+      - ./infra/docker/initdb/00-init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro
+      - ./Databases/init:/opt/db/init:ro
+      - ./Databases/seeds:/opt/db/seeds:ro
+    # Exponer al host solo si necesitas inspeccionar la DB (opcional):
+    # ports:
+    #   - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-perfumesgold} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  security:
+    build:
+      context: ./microservices/security/security-service
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app
+    environment:
+      ENVIRONMENT: production
+      HOST: 0.0.0.0
+      PORT: "8000"
+      DATABASE_URL: ${SECURITY_DATABASE_URL:-postgresql+asyncpg://perfumesgold:perfumesgold_dev@db:5432/security_db}
+      JWT_ISSUER: ${JWT_ISSUER:-perfumesgold-security}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Define JWT_PRIVATE_KEY en .env (ver .env.example)}
+      JWT_KEY_OVERLAP_SECONDS: ${JWT_KEY_OVERLAP_SECONDS:-86400}
+      REFRESH_TTL_DAYS: "7"
+      SESSION_ABSOLUTE_TTL_DAYS: "30"
+      LOGIN_MAX_FAILED_ATTEMPTS: "5"
+      LOGIN_LOCKOUT_MINUTES: "15"
+    # Ejecuta migraciones de security_db y luego inicia el servicio
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+    ports:
+      - "${SECURITY_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:8000/health').read()"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  catalog:
+    <<: *backend-service
+    build:
+      context: ./Backend
+      args:
+        SERVICE: catalog
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      PORT: "3001"
+      DATABASE_URL: ${CATALOG_DATABASE_URL:-postgresql://perfumesgold:perfumesgold_dev@db:5432/catalog_db}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-me}
+    expose:
+      - "3001"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "fetch('http://127.0.0.1:3001/health')
+          .then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  orders:
+    <<: *backend-service
+    build:
+      context: ./Backend
+      args:
+        SERVICE: orders
+    depends_on:
+      db:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      PORT: "3002"
+      DATABASE_URL: ${ORDERS_DATABASE_URL:-postgresql://perfumesgold:perfumesgold_dev@db:5432/orders_db}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-me}
+      CATALOG_SERVICE_URL: http://catalog:3001
+      CATALOG_TIMEOUT_MS: "3000"
+    expose:
+      - "3002"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "fetch('http://127.0.0.1:3002/health')
+          .then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  gateway:
+    <<: *backend-service
+    build:
+      context: ./Backend
+      args:
+        SERVICE: gateway
+    depends_on:
+      security:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      PORT: "3000"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      SECURITY_SERVICE_URL: http://security:8000
+      CATALOG_SERVICE_URL: http://catalog:3001
+      ORDERS_SERVICE_URL: http://orders:3002
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "fetch('http://127.0.0.1:3000/health')
+          .then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - app
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+networks:
+  app:
+    driver: bridge
+
+volumes:
+  postgres_data:

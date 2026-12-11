@@ -351,14 +351,35 @@ erDiagram
 
 ## 8. Cómo ejecutar el proyecto
 
-### Requisitos
+> Esta sección cubre el arranque local. La automatización (n8n) está documentada aparte y no forma parte del camino crítico; ver [`docs/automation.md`](docs/automation.md).
 
-- Node.js ≥ 22 y npm
-- Python 3.12 para `security-service`
-- PostgreSQL 15 o superior en ejecución (conexión local usada por el equipo: `localhost:5432`, usuario `postgres`)
-- Docker y Docker Compose para el entorno completo
+### 8.1 Entorno completo con Docker Compose (recomendado, Linux/WSL)
 
-### Frontend (landing page) — funcional
+Levanta **frontend + gateway + catalog + orders + security + PostgreSQL** (`security_db`, `catalog_db`, `orders_db`).
+
+```bash
+# 1) Variables de entorno
+cp .env.example .env
+
+# 2) Genera llaves JWT (desarrollo) y pega JWT_PRIVATE_KEY en .env
+cd Backend && npm install && npm run jwt:keys && cd ..
+
+# 3) Levantar el entorno
+docker compose up --build
+```
+
+URLs:
+- Frontend: http://localhost:5173
+- Gateway API: http://localhost:3000/health
+- Security / JWKS: http://localhost:8000/.well-known/jwks.json
+- Catalog health (interno): http://localhost:3001/health
+- Orders health (interno): http://localhost:3002/health
+
+Detener: `docker compose down` (agrega `-v` para borrar el volumen de Postgres).
+
+> Nota: `catalog_db` y `orders_db` se inicializan con `Databases/init/` + seeds seleccionados (ver `infra/docker/initdb/00-init.sh`). El servicio de seguridad ejecuta `alembic upgrade head` al iniciar. Si el backend requiere deltas de esquema pendientes, algunas rutas pueden fallar hasta aplicarlos (ver `docs/data-contracts.md`). Guía: [`docs/docker-runbook.md`](docs/docker-runbook.md).
+
+### 8.2 Frontend (modo local sin Docker)
 
 ```bash
 cd Frontend
@@ -366,49 +387,51 @@ npm install
 npm run dev
 ```
 
-Abre <http://localhost:5173>. Scripts disponibles: `dev`, `build` (`tsc -b && vite build`), `lint` y `preview`.
+Abre <http://localhost:5173>. Scripts: `dev`, `build`, `lint`, `test`, `preview`.
 
-### Bases de datos — inicialización
-
-Los scripts usan `\connect`, así que se ejecutan **conectado a la base `postgres`** y en orden numérico:
+### 8.3 Backend (modo local sin Docker)
 
 ```bash
-psql -U postgres -f Databases/init/001_crear_bases_de_datos.sql   # crea security_db, catalog_db y orders_db
-psql -U postgres -f Databases/init/002_security_db.sql            # tablas de security_db
-psql -U postgres -f Databases/init/003_catalog_db.sql             # tablas de catalog_db
-psql -U postgres -f Databases/init/004_orders_db.sql              # tablas de orders_db
-psql -U postgres -f Databases/seeds/001_roles.sql                 # roles cliente y admin
-```
-
-### `security-service` — migraciones
-
-El servicio usa su propia base `security_db` y Alembic como fuente de verdad de sus tablas:
-
-```bash
-cd security/security-service
-python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
-cp .env.example .env
-# Ajusta DATABASE_URL y JWT_PRIVATE_KEY en .env
-.venv/bin/alembic upgrade head
-.venv/bin/python -m pytest
-```
-
-### Backend — en desarrollo (rama `Alex_Backend_development`)
-
-El workspace npm con los tres servicios (`gateway`, `catalog`, `orders`) y sus dependencias (Fastify, Prisma, Zod, jose, Vitest) ya tiene código en la rama `Alex_Backend_development`. Los servicios compilan, arrancan y responden `/health`, pero **aún no exponen endpoints de negocio**:
-
-```bash
-git switch Alex_Backend_development
 cd Backend
 npm install
-npm test
-npm run dev:gateway    # o dev:catalog / dev:orders
+npm run dev:gateway   # puerto 3000
+npm run dev:catalog   # puerto 3001
+npm run dev:orders    # puerto 3002
 ```
 
-Las variables de entorno están documentadas en [`Backend/.env.example`](Backend/.env.example).
+Cada servicio expone `GET /health`. El gateway valida JWT (RS256, `iss`, `aud`, `exp`, `roles`) y reenvía `/api/v1/*` a los servicios internos.
 
-### Docker Compose — entorno completo
+### 8.4 Bases de datos
+
+Scripts en [`Databases/init/`](Databases/init/) (ejecutar contra `postgres`, en orden):
+
+```bash
+psql -U postgres -f Databases/init/001_crear_bases_de_datos.sql
+psql -U postgres -f Databases/init/002_security_db.sql
+psql -U postgres -f Databases/init/003_catalog_db.sql
+psql -U postgres -f Databases/init/004_orders_db.sql
+```
+
+Detalles: [`Databases/docs/README.md`](Databases/docs/README.md). `security_db` se migra con Alembic (ver 8.5).
+
+### 8.5 Seguridad (modo local sin Docker)
+
+```bash
+cd microservices/security/security-service
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+# Ajusta DATABASE_URL y JWT_PRIVATE_KEY
+alembic upgrade head
+uvicorn app.main:create_app --factory --reload --port 8000
+```
+
+Ver [`microservices/security/docs/README.md`](microservices/security/docs/README.md) y [`docs/adr/0003-jwt-rs256.md`](docs/adr/0003-jwt-rs256.md).
+
+### 8.6 Docker Compose alternativo (solo backend, `Backend/docker-compose.yml`)
+
+> Usa otro contrato de variables (`SECURITY_DB_PASSWORD`, etc.). No mezclar con el `.env` del compose raíz.
 
 ```bash
 cp Backend/.env.example Backend/.env
@@ -417,7 +440,36 @@ docker compose -f Backend/docker-compose.yml up --build
 docker compose -f Backend/docker-compose.yml exec security alembic upgrade head
 ```
 
-En Docker, `gateway`, `catalog` y `orders` validan tokens con `JWT_JWKS_URL`; `JWT_PUBLIC_KEY` queda como alternativa para ejecución local sin contenedores.
+En Docker, `gateway`, `catalog` y `orders` validan tokens con `JWT_JWKS_URL`; `JWT_PUBLIC_KEY` queda como alternativa local.
+
+### 8.7 Automatización (n8n, solo local)
+
+La automatización vive en [`microservices/automation/`](microservices/automation/). No forma parte del camino crítico y está documentada, pero **no implementada** de punta a punta.
+
+Para levantar n8n en modo de evaluación local:
+
+```bash
+cd infra/n8n
+cp .env.example .env
+# Edita .env y define N8N_BASIC_AUTH_USER / N8N_BASIC_AUTH_PASSWORD
+docker compose up -d
+docker compose ps
+```
+
+Para depurar la UI desde el navegador local, descomenta temporalmente en `infra/n8n/docker-compose.yml`:
+
+```yaml
+ports:
+  - "127.0.0.1:5678:5678"
+```
+
+Comprobación rápida:
+
+```bash
+docker compose exec n8n wget -qO- http://localhost:5678/healthz
+```
+
+La UI queda en `http://localhost:5678` (solo si habilitaste el bind local). Consulta [`docs/automation.md`](docs/automation.md) y [`microservices/automation/docs/README.md`](microservices/automation/docs/README.md) antes de crear workflows.
 
 ---
 
