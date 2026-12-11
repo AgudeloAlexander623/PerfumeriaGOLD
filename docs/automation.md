@@ -2,7 +2,7 @@
 
 Documento de diseño de la automatización del proyecto. Explica **qué** se quiere automatizar, **con qué tecnologías**, **qué límites** tiene y **cómo** se verificará. No reemplaza los casos de uso ni los contratos OpenAPI.
 
-> **Estado:** planeado. No hay workflows, endpoints ni utilidades implementadas. La configuración y la ejecución requieren autorización explícita del Product Owner.
+> **Estado:** documentado/base. Existen plantillas de infraestructura y workflows A-01..A-05 (JSON, inactivos) y SQL read-only; falta validación, credenciales reales y operación E2E. La configuración/ejecución requiere autorización explícita del Product Owner.
 >
 > **Alcance:** automatización **de solo lectura** y **fuera del camino crítico**. No crea pedidos, no modifica stock, no cambia roles y no interviene en la búsqueda, el carrito ni el checkout.
 >
@@ -71,11 +71,11 @@ flowchart LR
 
 | Tecnología | Uso previsto | Estado |
 |---|---|---|
-| **n8n** | Orquestación visual de flujos, credenciales y ejecuciones. | Instalación local de evaluación en `infra/n8n/`; sin workflows ni datos de producción. |
-| **FastAPI + Pydantic** | Validar y normalizar consultas delgadas. | Planeado; no implementado. |
+| **n8n** | Orquestación visual de flujos, credenciales y ejecuciones. | Instalación local aislada en `infra/n8n/`; plantillas/workflows A-01..A-05 (inactivos), sin datos de producción. |
+| **FastAPI + Pydantic** | Validar y normalizar consultas delgadas. | Planeado/base documental; pendiente implementación. |
 | **PostgreSQL** | Consultas agregadas con un rol de solo lectura. | Planeado; el rol no existe. |
 | **C++ (g++, CMake, Ninja, Conan)** | Parches y utilidades aisladas. | Toolchain local disponible; sin utilidades creadas. |
-| **Docker** | Empaquetar n8n para el entorno final. | Alternativa recomendada; no implementada. |
+| **Docker** | Empaquetar n8n para el entorno final. | Plantilla local en `infra/n8n/`; despliegue final pendiente. |
 
 ### Por qué n8n
 

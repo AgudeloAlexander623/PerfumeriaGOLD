@@ -1,156 +1,114 @@
-# Automation Flow Contracts (A-01..A-05)
+# Contratos de flujos de automatización (A-01..A-05)
 
-This document defines input/output contracts, thresholds, and read endpoints for automation flows. All flows are **read-only** (`effect: "none"`).
+Define contratos de entrada/salida, umbrales y endpoints de lectura para los flujos de automatización. Todos los flujos son **solo lectura** (`effect: "none"`).
 
-## Common rules
+## Reglas comunes
 
-- Validate payloads first with the automation validator (`POST /api/v1/automation/validate/*`).
-- No PII, secrets, tokens, or full addresses in reports.
-- Read endpoints marked **to confirm** are placeholders until OpenAPI/contracts are finalized.
-- On validation error: do not execute read step.
+- Validar payloads primero con el validador de automatización (`POST /api/v1/automation/validate/*`).
+- Sin PII, secretos, tokens ni direcciones completas en reportes.
+- Los endpoints de lectura marcados como **por confirmar** son placeholders hasta cerrar contratos/OpenAPI.
+- Ante error de validación: no ejecutar el paso de lectura.
 
-## A-01 Service Health
+## A-01 Salud de servicios
 
-- Trigger: every 15 minutes
-- Validator endpoint: `POST /api/v1/automation/validate/health-check`
-- Read endpoints: `GET {GATEWAY_BASE_URL}/health`, `GET {CATALOG_BASE_URL}/health`, `GET {ORDERS_BASE_URL}/health`, `GET {SECURITY_BASE_URL}/health`
-- Thresholds: timeout 5s per request; target set must be unique and within allowed list.
-- Input (JSON):
+- Disparador: cada 15 minutos
+- Validador: `POST /api/v1/automation/validate/health-check`
+- Endpoints de lectura: `GET {GATEWAY_BASE_URL}/health`, `GET {CATALOG_BASE_URL}/health`, `GET {ORDERS_BASE_URL}/health`, `GET {SECURITY_BASE_URL}/health`
+- Umbrales: timeout 5s por petición; el conjunto de objetivos debe ser único y estar en la lista permitida.
+- Entrada (JSON):
 ```json
 {
-  "requested_by": "n8n-automation",
-  "trace_id": "a01-2026-12-09T10:00:00Z",
-  "targets": ["gateway", "catalog", "orders", "security"]
+  "environment": "local",
+  "requestedBy": "n8n-automation",
+  "timeoutMs": 5000,
+  "targets": [
+    {"name": "gateway", "url": "http://localhost:3000/health"},
+    {"name": "catalog", "url": "http://localhost:3001/health"},
+    {"name": "orders", "url": "http://localhost:3002/health"},
+    {"name": "security", "url": "http://localhost:8000/health"}
+  ]
 }
 ```
-- Output (report JSON):
+- Salida (JSON): validación normalizada (`flow=health-check`, `effect=none`, `report.critical=true`) + reporte de ejecución con estado por servicio.
+- Plantilla de reporte: `A-01` = OK/fallo por servicio, latencia, timestamp, entorno.
+
+## A-02 Bajo stock
+
+- Disparador: diario 08:00 (America/Bogota)
+- Validador: `POST /api/v1/automation/validate/stock-low`
+- Endpoint de lectura (por confirmar): `GET {CATALOG_BASE_URL}/api/v1/products?lowStockOnly=true&threshold=<n>`
+- Umbrales: `threshold` 1..500 (default 5), `limit` 1..200 (default 50).
+- Entrada (JSON):
 ```json
 {
-  "flow_id": "A-01",
-  "status": "completed",
-  "checked_at": "2026-12-09T10:00:00Z",
-  "result_summary": {"healthy": 4, "unhealthy": 0},
-  "effect": "none"
-}
-```
-- Errors: validator `422`; read timeout/5xx -> flow `warning`/`error` with no retry side effects.
-
-## A-02 Low Stock
-
-- Trigger: daily
-- Validator endpoint: `POST /api/v1/automation/validate/low-stock`
-- Read endpoint (to confirm): `GET {GATEWAY_BASE_URL}/api/v1/products?limit={limit}`
-- Thresholds: `threshold <= 5` default, `limit <= 100`, `MAX_PAGE_LIMIT` enforced by validator.
-- Input (JSON):
-```json
-{
-  "requested_by": "n8n-automation",
-  "trace_id": "a02-2026-12-09",
+  "environment": "local",
+  "requestedBy": "n8n-automation",
   "threshold": 5,
-  "limit": 50
+  "limit": 50,
+  "includeInactive": false
 }
 ```
-- Output (report JSON):
+- Salida (JSON): validación normalizada (`flow=stock-low`) + lista agregada por producto/presentación.
+- Plantilla de reporte: SKU/presentación, stock actual, umbral, fecha.
+
+## A-03 Resumen de pedidos
+
+- Disparador: diario 18:00 (America/Bogota)
+- Validador: `POST /api/v1/automation/validate/orders-summary`
+- Endpoint de lectura (por confirmar): `GET {ORDERS_BASE_URL}/api/v1/orders/summary?from=<iso>&to=<iso>&groupBy=day`
+- Umbrales: rango máximo 31 días (`from <= to`).
+- Entrada (JSON):
 ```json
 {
-  "flow_id": "A-02",
-  "status": "completed",
-  "checked_at": "2026-12-09T08:00:00Z",
-  "result_summary": {"threshold": 5, "low_stock_count": 2},
-  "effect": "none"
+  "environment": "local",
+  "requestedBy": "n8n-automation",
+  "from": "2026-04-20T00:00:00Z",
+  "to": "2026-04-21T00:00:00Z",
+  "groupBy": "day",
+  "includeCancelled": true
 }
 ```
-- Errors: validator `422`; missing stock fields -> `warning` (contract/data delta pending).
+- Salida (JSON): validación normalizada (`flow=orders-summary`) + totales agregados (conteos/montos por estado).
+- Plantilla de reporte: periodo, total pedidos, total COP, desglose por estado (sin PII).
 
-## A-03 Orders Summary
+## A-04 Carritos abandonados
 
-- Trigger: daily
-- Validator endpoint: `POST /api/v1/automation/validate/orders-summary`
-- Read endpoint (to confirm): `GET {GATEWAY_BASE_URL}/api/v1/orders?date_from={date_from}&date_to={date_to}`
-- Thresholds: `date_to >= date_from`; range `<= 90` days (`MAX_DATE_RANGE_DAYS`).
-- Input (JSON):
+- Disparador: diario 09:00 (America/Bogota)
+- Validador: `POST /api/v1/automation/validate/abandoned-carts`
+- Endpoint de lectura (por confirmar): `GET {ORDERS_BASE_URL}/api/v1/carts/abandoned?olderThanHours=<n>&limit=<n>`
+- Umbrales: `olderThanHours` 1..720 (default 24), `limit` 1..500 (default 100).
+- Entrada (JSON):
 ```json
 {
-  "requested_by": "n8n-automation",
-  "trace_id": "a03-2026-12-09",
-  "date_from": "2026-12-08",
-  "date_to": "2026-12-09"
-}
-```
-- Output (report JSON):
-```json
-{
-  "flow_id": "A-03",
-  "status": "completed",
-  "checked_at": "2026-12-09T07:00:00Z",
-  "result_summary": {"total_orders": 10, "by_status": {"pagado_simulado": 9, "cancelado": 1}},
-  "effect": "none"
-}
-```
-- Errors: validator `422`; source API unavailable -> `error` (no data mutation).
-
-## A-04 Abandoned Carts
-
-- Trigger: daily
-- Validator endpoint: `POST /api/v1/automation/validate/abandoned-carts`
-- Read endpoint (to confirm): `GET {GATEWAY_BASE_URL}/api/v1/carts?inactive_days={inactive_days}&limit={limit}`
-- Thresholds: `inactive_days >= 7` default for report, max by config; `limit <= 100`.
-- Input (JSON):
-```json
-{
-  "requested_by": "n8n-automation",
-  "trace_id": "a04-2026-12-09",
-  "inactive_days": 7,
+  "environment": "local",
+  "requestedBy": "n8n-automation",
+  "olderThanHours": 24,
   "limit": 100
 }
 ```
-- Output (report JSON):
+- Salida (JSON): validación normalizada (`flow=abandoned-carts`) + conteos agregados.
+- Plantilla de reporte: cantidad de carritos, antigüedad mínima, timestamp (sin IDs de usuario/correos).
+
+## A-05 Calidad de catálogo
+
+- Disparador: semanal lunes 08:30 (America/Bogota)
+- Validador: `POST /api/v1/automation/validate/catalog-quality`
+- Endpoint de lectura (por confirmar): `GET {CATALOG_BASE_URL}/api/v1/products/quality?limit=<n>`
+- Umbrales: `limit` 1..500 (default 100); checks `missing_image`, `missing_description`, `no_active_variants`.
+- Entrada (JSON):
 ```json
 {
-  "flow_id": "A-04",
-  "status": "completed",
-  "checked_at": "2026-12-09T09:00:00Z",
-  "result_summary": {"inactive_days": 7, "inactive_carts_count": 4},
-  "effect": "none"
+  "environment": "local",
+  "requestedBy": "n8n-automation",
+  "limit": 100,
+  "checks": ["missing_image", "missing_description", "no_active_variants"]
 }
 ```
-- Errors: validator `422`; endpoint not available -> `error` (pending contract confirmation).
+- Salida (JSON): validación normalizada (`flow=catalog-quality`) + hallazgos agregados.
+- Plantilla de reporte: conteo por tipo de hallazgo, muestra limitada, timestamp.
 
-## A-05 Catalog Quality
+## Manejo de errores / sin datos
 
-- Trigger: weekly
-- Validator endpoint: `POST /api/v1/automation/validate/catalog-quality`
-- Read endpoint (to confirm): `GET {GATEWAY_BASE_URL}/api/v1/products?limit={limit}`
-- Thresholds: at least one `include_missing_*` flag true; `limit <= 100`.
-- Input (JSON):
-```json
-{
-  "requested_by": "n8n-automation",
-  "trace_id": "a05-2026-12-09",
-  "include_missing_image": true,
-  "include_missing_price": true,
-  "include_missing_stock": true,
-  "limit": 100
-}
-```
-- Output (report JSON):
-```json
-{
-  "flow_id": "A-05",
-  "status": "completed",
-  "checked_at": "2026-12-09T08:00:00Z",
-  "result_summary": {"products_checked": 30, "products_with_issues": 3},
-  "effect": "none"
-}
-```
-- Errors: validator `422`; missing fields in source response -> `warning` with field names only.
-
-## Validation mapping (current)
-
-| Flow | Validator route | Schema limits |
-|---|---|---|
-| A-01 | `/api/v1/automation/validate/health-check` | targets in {gateway,catalog,orders,security} |
-| A-02 | `/api/v1/automation/validate/low-stock` | `threshold 0..1000`, `limit <= MAX_PAGE_LIMIT` |
-| A-03 | `/api/v1/automation/validate/orders-summary` | valid date range, `<= MAX_DATE_RANGE_DAYS` |
-| A-04 | `/api/v1/automation/validate/abandoned-carts` | `inactive_days <= MAX_INACTIVE_DAYS`, `limit <= MAX_PAGE_LIMIT` |
-| A-05 | `/api/v1/automation/validate/catalog-quality` | at least one flag true, `limit <= MAX_PAGE_LIMIT` |
+- Respuesta de validación 422: detener flujo, registrar error de validación, no llamar endpoint de lectura.
+- Respuesta de lectura vacía: generar reporte “sin hallazgos” (no error).
+- Timeout/falla 5xx: marcar ejecución fallida y reintentar según política n8n (máx. 2).

@@ -2,7 +2,7 @@
 
 Ficha del componente de automatización de **Perfumes GOLD**. Describe su propósito, alcance, estado y reglas. El diseño completo está en [`docs/automation.md`](../../../docs/automation.md).
 
-> **Estado:** documentado, sin implementar. No hay workflows, endpoints ni datos de producción. Cualquier configuración o ejecución requiere autorización del Product Owner.
+> **Estado:** documentado/base. Existen plantillas de workflows A-01..A-05 (JSON, inactivos) y configuración local; falta validación, credenciales reales y operación E2E. Cualquier configuración o ejecución requiere autorización del Product Owner.
 >
 > **Bitácora:** [`bitacora.md`](bitacora.md) es un espacio de notas rápidas de los programadores. **No se edita desde la documentación**; este README es la ficha estable del componente.
 
@@ -25,7 +25,7 @@ Automatizar tareas operativas de solo lectura —salud de servicios, stock bajo,
 
 | Tecnología | Uso | Estado |
 |---|---|---|
-| n8n | Orquestación y credenciales. | Instalación local de evaluación; sin workflows. |
+| n8n | Orquestación y credenciales. | Instalación local aislada; plantillas/workflows A-01..A-05 (inactivos), pendientes de validación/E2E. |
 | FastAPI + Pydantic | Validar y normalizar consultas. | Planeado. |
 | PostgreSQL | Rol de solo lectura para agregados. | Planeado. |
 | C++ | Utilidades fuera de línea. | Ver [`patch`](../../patch/docs/README.md). |

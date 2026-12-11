@@ -4,7 +4,7 @@ Tienda online de perfumes creada como proyecto académico. La experiencia está 
 
 > **Importante:** es un simulador académico. No cobra dinero real, no emite facturas electrónicas y no envía productos reales.
 
-**Estado actual:** el proyecto ya dejó la fase de solo planeación. Hoy existen la **landing page funcional** (Frontend), los **esquemas SQL completos de las tres bases de datos** con sus diagramas ER, **25 casos de uso** redactados, **8 diagramas** de arquitectura y flujos, el **backend funcional** (`gateway`, `catalog` y `orders` con rutas de negocio, 77 pruebas en verde) y el **servicio de seguridad** con emisor JWT/JWKS, migraciones y endpoints de autenticación. Los contratos OpenAPI siguen en borrador y faltan aplicar los deltas de base de datos. La **automatización está documentada pero no implementada**. Véase [Estado actual del proyecto](#3-estado-actual-del-proyecto).
+**Estado actual:** el proyecto ya dejó la fase de solo planeación. Hoy existen la **landing page funcional** (Frontend), los **esquemas SQL completos de las tres bases de datos** con sus diagramas ER, **25 casos de uso** redactados, **8 diagramas** de arquitectura y flujos, el **backend funcional** (`gateway`, `catalog` y `orders` con rutas de negocio, 77 pruebas en verde) y el **servicio de seguridad** con emisor JWT/JWKS, migraciones y endpoints de autenticación. Los contratos OpenAPI siguen en borrador y faltan aplicar los deltas de base de datos. La **automatización está documentada con plantillas/workflows base (A-01..A-05, inactivos), pendiente de validación/E2E**. Véase [Estado actual del proyecto](#3-estado-actual-del-proyecto).
 
 ---
 
@@ -92,9 +92,9 @@ Resumen de qué existe **hoy** en el repositorio (el backend se desarrolla en la
 | Diagramas | ✅ SVG publicados | 8 diagramas en SVG: contexto, contenedores, autenticación, catálogo, carrito, checkout, pedidos y administración; las fuentes Mermaid no están versionadas ([`docs/diagrams/`](docs/diagrams/)) |
 | Backend | ✅ Funcional | Rama `Alex_Backend_development`: workspace npm con `gateway`, `catalog` y `orders`; Fastify 5 + TypeScript 7 + Zod; rutas de catálogo, carrito, direcciones y pedidos implementadas; 77 pruebas en verde (2026-12-05); contratos OpenAPI en borrador |
 | Servicio de seguridad | 🔨 En implementación | Python + FastAPI con emisor RS256, JWKS, modelo `users`/`sessions`, migraciones y endpoints de registro, login, refresh, logout y perfil; faltan contratos OpenAPI y pruebas E2E |
-| Automatización | 📋 Documentada | n8n + validador FastAPI + utilidades C++ aisladas; **solo lectura** y fuera del camino crítico; sin workflows ni código ([`docs/automation.md`](docs/automation.md)) |
+| Automatización | 🔨 Base documentada | n8n + validador FastAPI + utilidades C++ aisladas; **solo lectura** y fuera del camino crítico. Existen plantillas y workflows A-01..A-05 (inactivos); pendiente validación/credenciales y operación E2E ([`docs/automation.md`](docs/automation.md)) |
 | App móvil | 📋 Planeada | Consumirá la misma API a través del gateway; fuera de la beta |
-| Infraestructura | 🔨 Parcial | Docker Compose del backend con PostgreSQL para `security_db` y JWKS configurado; `infra/n8n` tiene instalación local de evaluación, sin workflows |
+| Infraestructura | 🔨 Parcial | Docker Compose del backend con PostgreSQL para `security_db` y JWKS configurado; `infra/n8n` con n8n aislado (plantillas/workflows base, inactivos) |
 | CI/CD | ⏳ Pendiente | `.github/workflows/` creado pero vacío |
 
 > El pago siempre es **simulado** (`pagos.metodo = 'simulado'`, `estado = 'aprobado_simulado'`): no se integra ninguna pasarela real.
@@ -235,7 +235,7 @@ Ese archivo **no es código**: solo indica "esta carpeta debe conservarse". Cuan
 
 ### Tecnologías planeadas para automatización
 
-La automatización está **diseñada y documentada, pero no implementada**. No es requisito de la beta y no interviene en la búsqueda, el carrito ni el checkout.
+La automatización está **documentada** y tiene **plantillas/workflows A-01..A-05 base (inactivos)**; falta validación, credenciales reales y operación E2E. No es requisito de la beta y no interviene en la búsqueda, el carrito ni el checkout.
 
 - **n8n:** orquesta flujos internos de solo lectura y avisos al equipo.
 - **Validador FastAPI:** valida y normaliza las consultas antes de llamar a las APIs; es un servicio nuevo, distinto de `security-service`.
@@ -784,4 +784,4 @@ Si eres una IA que colabora en este repositorio:
 
 ---
 
-**Última actualización:** 2026-12-05 · **Versión del documento:** 0.7 — documentación global integrada; automatización documentada y no implementada
+**Última actualización:** 2026-12-11 · **Versión del documento:** 0.7 — documentación global integrada; automatización base documentada (workflows A-01..A-05 en plantillas, pendientes de validación/E2E)
