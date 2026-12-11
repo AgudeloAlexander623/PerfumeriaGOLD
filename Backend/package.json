@@ -23,7 +23,8 @@
     "dev:orders": "npm run dev -w @perfumesgold/orders",
     "jwt:keys": "node scripts/generate-jwt-keys.mjs",
     "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "lint": "npx -y @biomejs/biome@1.9.4 lint --config-path=biome.json packages/shared/src packages/shared/tests services/gateway/src services/gateway/tests services/catalog/src services/catalog/tests services/orders/src services/orders/tests"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

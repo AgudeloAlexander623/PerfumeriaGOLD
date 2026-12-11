@@ -1,8 +1,8 @@
 import base64
 import hashlib
 import json
-from dataclasses import dataclass
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Literal, cast
 from uuid import UUID, uuid4

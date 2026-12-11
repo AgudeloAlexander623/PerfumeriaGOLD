@@ -9,8 +9,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import Settings
-from app.db import Base
-from app.db import models  # noqa: F401  # Registra users y sessions en el metadata.
+from app.db import (
+    Base,
+    models,  # noqa: F401  # Registra users y sessions en el metadata.
+)
 from app.main import create_app
 
 

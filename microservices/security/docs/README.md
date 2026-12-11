@@ -92,11 +92,13 @@ curl http://localhost:8000/health
 curl http://localhost:8000/.well-known/jwks.json
 ```
 
-## 7. Pruebas
+## 7. Pruebas y lint
 
 ```bash
 cd microservices/security/security-service
 source .venv/bin/activate
+pip install -e '.[dev]'
+ruff check app tests
 python -m pytest -q
 ```
 

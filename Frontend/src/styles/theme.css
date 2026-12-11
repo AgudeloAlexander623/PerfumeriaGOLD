@@ -1,0 +1,32 @@
+@theme {
+  --color-primary: #EAB308;
+  --color-on-primary: #251A00;
+  --color-primary-container: #F7BE1D;
+  --color-on-primary-container: #251A00;
+  --color-secondary: #E2C380;
+  --color-on-secondary: #3F2E00;
+  --color-secondary-container: #59440C;
+  --color-on-secondary-container: #FFDF9A;
+  --color-surface: #111318;
+  --color-surface-dim: #0C0E13;
+  --color-surface-container-lowest: #0C0E13;
+  --color-surface-container-low: #16181F;
+  --color-surface-container: #1A1B21;
+  --color-surface-container-high: #23252E;
+  --color-surface-container-highest: #2E3036;
+  --color-on-surface: #F0F0F8;
+  --color-on-surface-variant: #AAABB2;
+  --color-outline: #5D5E64;
+  --color-outline-variant: #2E3036;
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-success: #6EE7B7;
+  --color-on-success: #022C22;
+
+  --font-display: "Red Hat Text", sans-serif;
+  --font-headline: "Red Hat Text", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+}

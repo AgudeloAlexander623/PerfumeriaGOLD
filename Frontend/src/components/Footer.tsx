@@ -1,19 +1,32 @@
 export const Footer = () => {
   return (
-    <>
-      {/* Sección Mayoristas */}
-      <section id="mayoristas" className="bg-[#7A1E35] text-white py-16 px-6 text-center mt-12">
-        <h2 className="text-2xl sm:text-3xl font-bold font-serif mb-2">Ventas al por mayor</h2>
-        <p className="text-stone-200 text-sm">Próximamente</p>
-      </section>
+    <footer className="bg-surface-dim border-t border-outline-variant mt-auto">
+      <div className="max-w-6xl mx-auto px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="flex flex-col gap-2">
+          <h2 className="font-headline text-base font-bold text-primary uppercase tracking-wide">PERFUMERÍA GOLD</h2>
+          <p className="text-xs leading-[18px] text-on-surface-variant max-w-xs">
+            Perfumes para explorar, elegir y comprar. Proyecto académico: no se cobra ni se envían productos reales.
+          </p>
+        </div>
 
-      {/* Footer final */}
-      <footer className="bg-[#FAF7F2] py-8 px-6 text-center border-t border-stone-200">
-        <span className="font-serif font-bold text-[#7A1E35] text-sm">Perfumes GOLD</span>
-        <p className="text-[11px] text-stone-500 mt-1">
-          Proyecto académico. Simulador sin pagos, facturación ni envíos reales.
-        </p>
-      </footer>
-    </>
+        <div className="flex flex-col gap-2">
+          <h2 className="font-headline text-base font-bold text-primary">Navegación</h2>
+          <ul className="flex flex-col gap-1">
+            <li><a href="#inicio" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Inicio</a></li>
+            <li><a href="#catalogo" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Catálogo</a></li>
+            <li><a href="#mis-pedidos" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mis pedidos</a></li>
+          </ul>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <h2 className="font-headline text-base font-bold text-primary">Atención al cliente</h2>
+          <ul className="flex flex-col gap-1">
+            <li><a href="#mi-cuenta" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mi cuenta</a></li>
+            <li><a href="#mis-pedidos" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mis pedidos</a></li>
+            <li><a href="#carrito" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Carrito de compras</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
   )
 }
