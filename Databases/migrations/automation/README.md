@@ -15,7 +15,11 @@ This folder contains SQL templates for the automation read-only role and aggrega
 
 ## Rules
 
-- Replace `CHANGE_ME_AUTOMATION_READER` before execution.
-- Run only with DBA/authorized DB owner approval.
-- Do not store real credentials in the repository.
-- Use a separate user/password per environment.
+- Replace `CHANGE_ME_AUTOMATION_READER` before execution (or alter the role password after creation).
+- Run only with DBA/authorized DB owner approval, after base schemas exist.
+- Do not store real credentials in the repository. Use a separate user/password per environment.
+- Grants are limited to approved aggregate views (`v_automation_*`). No access to `security_db` / no PII.
+
+## Catalog note
+
+`v_automation_low_stock` expone `presentaciones.stock` (esquema canónico actual). Ajustar umbrales/consultas de "bajo stock" en n8n según regla de negocio.

@@ -1,5 +1,11 @@
 name: perfumesgold
 
+# -----------------------------------------------------------------------------
+# COMPOSE FULL STACK CANÓNICO (local/dev)
+# Levanta: db + security + catalog + orders + gateway + frontend
+# Contrato de env: .env.example (raíz). NO mezclar con Backend/docker-compose.yml.
+# -----------------------------------------------------------------------------
+
 x-backend-service: &backend-service
   restart: unless-stopped
   networks:
@@ -56,6 +62,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Define JWT_PRIVATE_KEY en .env (ver .env.example)}
       JWT_KEY_OVERLAP_SECONDS: ${JWT_KEY_OVERLAP_SECONDS:-86400}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       REFRESH_TTL_DAYS: "7"
       SESSION_ABSOLUTE_TTL_DAYS: "30"
       LOGIN_MAX_FAILED_ATTEMPTS: "5"

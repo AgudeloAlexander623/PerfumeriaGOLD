@@ -81,16 +81,20 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e '.[dev]'
 cp .env.example .env
-python scripts/generate_jwt_keys.py
+python scripts/generate_jwt_keys.py   # genera JWT_PRIVATE_KEY (dev)
+# Pega JWT_PRIVATE_KEY en .env y ajusta DATABASE_URL (security_db)
+alembic upgrade head                   # crea/actualiza tablas en security_db
 uvicorn app.main:create_app --factory --reload --port 8000
 ```
 
-Pega `JWT_PRIVATE_KEY` en `.env`. Verifica:
+Requisitos mínimos: `security_db` creada, `DATABASE_URL` válida y `JWT_PRIVATE_KEY` configurada. Verifica:
 
 ```bash
 curl http://localhost:8000/health
 curl http://localhost:8000/.well-known/jwks.json
 ```
+
+> En Docker Compose (raíz) `security` ejecuta `alembic upgrade head` automáticamente antes de iniciar.
 
 ## 7. Pruebas y lint
 

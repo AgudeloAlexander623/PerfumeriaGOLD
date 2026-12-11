@@ -55,6 +55,8 @@ URLs:
 - Security: http://localhost:8000
 - JWKS: http://localhost:8000/.well-known/jwks.json
 
+Conexión front ↔ back (por defecto): el frontend consume `VITE_API_URL=http://localhost:3000` (gateway) y el gateway/security permiten origen `CORS_ORIGINS=http://localhost:5173`. Si cambias puertos/orígenes, actualiza ambas variables y reconstruye el frontend (`docker compose build frontend`).
+
 ## 4) Logs y diagnóstico
 
 ```bash
@@ -91,14 +93,21 @@ En el primer arranque (volumen vacío) `db` ejecuta:
 - `Databases/init/001-004` (crea `security_db`, `catalog_db`, `orders_db` y esquemas)
 - Seeds: `Databases/seeds/002_catalogo.sql` (y `001/003` si existen/no comentados)
 
-`security` ejecuta `alembic upgrade head` al iniciar.
+`security` ejecuta `alembic upgrade head` al iniciar (requiere `JWT_PRIVATE_KEY` y `SECURITY_DATABASE_URL` válidos en `.env`).
 
-> Importante: los esquemas init actuales pueden no incluir todos los deltas que espera el backend (ver `docs/data-contracts.md` y `Databases/migrations/`). Si un endpoint falla por columna/tabla faltante, aplicar la migración correspondiente antes de reintentar (tarea de alineación de esquema).
+> Importante: los esquemas init actuales pueden no incluir todos los deltas que espera el backend (ver `docs/data-contracts.md` y `Databases/migrations/`). Para orders existe `Databases/migrations/006_orders_codigo_schema.sql` para DBs existentes; el init `004_orders_db.sql` ya está alineado para DB fresca. Si un endpoint falla por columna/tabla faltante, aplicar la migración correspondiente antes de reintentar.
 
-## 7) Compose alternativo (solo backend)
+## 7) Compose alternativo (solo backend) — NO mezclar
 
-`Backend/docker-compose.yml` levanta solo gateway/catalog/orders/security+db de security con **otro contrato de variables** (`SECURITY_DB_PASSWORD`, etc.). No mezclar su `.env` con el `.env` raíz.
+`Backend/docker-compose.yml` es **parcial/aislado**: levanta `security-db + security + gateway + catalog + orders` (SIN frontend y SIN DBs de catalog/orders). Usa **otro contrato de variables** (`SECURITY_DB_PASSWORD`, y `CATALOG_DATABASE_URL/ORDERS_DATABASE_URL` deben apuntar a DBs ya existentes).
+
+Reglas:
+- Usa `Backend/.env` (desde `Backend/.env.example`). **Nunca** reutilices el `.env` raíz aquí.
+- Pasa siempre `--env-file Backend/.env` para evitar que Compose tome el `.env` de la raíz.
+- No provisiona `catalog_db`/`orders_db` (a diferencia del compose raíz).
 
 ```bash
+cp Backend/.env.example Backend/.env
+# editar Backend/.env (JWT_PRIVATE_KEY, SECURITY_DB_PASSWORD, CATALOG_DATABASE_URL, ORDERS_DATABASE_URL, INTERNAL_SERVICE_TOKEN)
 docker compose -f Backend/docker-compose.yml --env-file Backend/.env up --build
 ```

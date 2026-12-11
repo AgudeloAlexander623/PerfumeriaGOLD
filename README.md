@@ -375,6 +375,8 @@ URLs:
 - Catalog health (interno): http://localhost:3001/health
 - Orders health (interno): http://localhost:3002/health
 
+Conexión front ↔ back: el navegador usa `VITE_API_URL` (por defecto `http://localhost:3000`, gateway). Gateway y security permiten el origen del front con `CORS_ORIGINS` (por defecto `http://localhost:5173`). Si cambias puertos/orígenes, actualiza ambas variables y reconstruye el frontend (`docker compose build frontend`).
+
 Detener: `docker compose down` (agrega `-v` para borrar el volumen de Postgres).
 
 > Nota: `catalog_db` y `orders_db` se inicializan con `Databases/init/` + seeds seleccionados (ver `infra/docker/initdb/00-init.sh`). El servicio de seguridad ejecuta `alembic upgrade head` al iniciar. Si el backend requiere deltas de esquema pendientes, algunas rutas pueden fallar hasta aplicarlos (ver `docs/data-contracts.md`). Guía: [`docs/docker-runbook.md`](docs/docker-runbook.md).
@@ -383,6 +385,7 @@ Detener: `docker compose down` (agrega `-v` para borrar el volumen de Postgres).
 
 ```bash
 cd Frontend
+cp .env.example .env   # VITE_API_URL=http://localhost:3000 (gateway)
 npm install
 npm run dev
 ```
@@ -422,54 +425,51 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env
-# Ajusta DATABASE_URL y JWT_PRIVATE_KEY
-alembic upgrade head
+python scripts/generate_jwt_keys.py   # genera JWT_PRIVATE_KEY (dev)
+# Pega JWT_PRIVATE_KEY en .env y ajusta DATABASE_URL a tu PostgreSQL local
+alembic upgrade head                   # aplica migraciones en security_db
 uvicorn app.main:create_app --factory --reload --port 8000
 ```
+
+Requiere `security_db` existente y `JWT_PRIVATE_KEY` válida (RS256). En Docker (compose raíz) las migraciones se ejecutan automáticamente al iniciar `security`.
 
 Ver [`microservices/security/docs/README.md`](microservices/security/docs/README.md) y [`docs/adr/0003-jwt-rs256.md`](docs/adr/0003-jwt-rs256.md).
 
 ### 8.6 Docker Compose alternativo (solo backend, `Backend/docker-compose.yml`)
 
-> Usa otro contrato de variables (`SECURITY_DB_PASSWORD`, etc.). No mezclar con el `.env` del compose raíz.
+> **Parcial/aislado**: levanta `security-db + security + gateway + catalog + orders` (SIN frontend y SIN DBs para catalog/orders). Usa **otro contrato de variables** (`SECURITY_DB_PASSWORD`, `CATALOG_DATABASE_URL/ORDERS_DATABASE_URL` apuntando a DBs existentes, etc.). **No mezclar** con el `.env` de la raíz.
 
 ```bash
 cp Backend/.env.example Backend/.env
-# Define JWT_PRIVATE_KEY y SECURITY_DB_PASSWORD en Backend/.env
-docker compose -f Backend/docker-compose.yml up --build
-docker compose -f Backend/docker-compose.yml exec security alembic upgrade head
+# Edita Backend/.env: JWT_PRIVATE_KEY, SECURITY_DB_PASSWORD, CATALOG_DATABASE_URL,
+# ORDERS_DATABASE_URL e INTERNAL_SERVICE_TOKEN
+
+docker compose -f Backend/docker-compose.yml --env-file Backend/.env up --build
 ```
 
-En Docker, `gateway`, `catalog` y `orders` validan tokens con `JWT_JWKS_URL`; `JWT_PUBLIC_KEY` queda como alternativa local.
+- Usa el `--env-file Backend/.env` para evitar tomar el `.env` de la raíz por accidente.
+- `security` ejecuta `alembic upgrade head` al iniciar (requiere `JWT_PRIVATE_KEY` y `SECURITY_DB_PASSWORD`).
+- En Docker, `gateway`, `catalog` y `orders` validan tokens con `JWT_JWKS_URL`; `JWT_PUBLIC_KEY` queda como alternativa local.
+- Para probar el proyecto completo, usa la sección 8.1 (compose raíz).
 
-### 8.7 Automatización (n8n, solo local)
+### 8.7 Automatización (n8n, solo local / aislado)
 
-La automatización vive en [`microservices/automation/`](microservices/automation/). No forma parte del camino crítico y está documentada, pero **no implementada** de punta a punta.
-
-Para levantar n8n en modo de evaluación local:
+La automatización vive en [`microservices/automation/`](microservices/automation/). **No forma parte del camino crítico** y está aislada del compose principal.
 
 ```bash
 cd infra/n8n
 cp .env.example .env
-# Edita .env y define N8N_BASIC_AUTH_USER / N8N_BASIC_AUTH_PASSWORD
+# Edita .env: N8N_BASIC_AUTH_* y credenciales DB read-only (si aplica)
 docker compose up -d
 docker compose ps
 ```
 
-Para depurar la UI desde el navegador local, descomenta temporalmente en `infra/n8n/docker-compose.yml`:
+- UI local (solo debug): descomenta `127.0.0.1:5678:5678` en `infra/n8n/docker-compose.yml` (nunca público).
+- Reportes por DB (A-03/A-04/A-05): requieren rol read-only `automation_reader` (SELECT solo sobre vistas `v_automation_*`). Aplica `Databases/migrations/automation/001_*.sql` y `002_*.sql` con usuario DBA y reemplaza la contraseña placeholder. Sin acceso a `security_db`, sin PII.
+- Credenciales: usa plantillas (`.env.example`), una por entorno; nunca commitear `.env` reales.
+- Conexión al stack raíz: opt-in por red externa `perfumesgold_app` (comentada en el compose).
 
-```yaml
-ports:
-  - "127.0.0.1:5678:5678"
-```
-
-Comprobación rápida:
-
-```bash
-docker compose exec n8n wget -qO- http://localhost:5678/healthz
-```
-
-La UI queda en `http://localhost:5678` (solo si habilitaste el bind local). Consulta [`docs/automation.md`](docs/automation.md) y [`microservices/automation/docs/README.md`](microservices/automation/docs/README.md) antes de crear workflows.
+Guías: [`infra/n8n/README.md`](infra/n8n/README.md), [`docs/automation.md`](docs/automation.md), [`microservices/automation/docs/README.md`](microservices/automation/docs/README.md).
 
 ---
 

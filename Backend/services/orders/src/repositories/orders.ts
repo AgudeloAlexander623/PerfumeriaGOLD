@@ -140,7 +140,7 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 
 /**
  * Normaliza el estado legacy de la BD al contrato público.
- * `pagado_simulado` se mantiene durante la migración del CHECK.
+ * Soporta lectura de datos legacy (`pagado_simulado`/`cancelado`) y del modelo canónico.
  */
 function fromDbStatus(status: string): OrderStatus {
   if (status === 'pagado_simulado' || status === 'paid') return 'paid';
@@ -150,10 +150,11 @@ function fromDbStatus(status: string): OrderStatus {
   return 'delivered';
 }
 
-/** Escribe el estado público usando el valor que exige el contrato de BD. */
-function toDbStatus(status: OrderStatus): string {
-  if (status === 'paid') return 'pagado_simulado';
-  if (status === 'cancelled') return 'cancelado';
+/**
+ * Escribe el estado canónico del contrato de BD (`paid/preparing/shipped/delivered/cancelled`).
+ * El init/migración 006 alinean el CHECK de `pedidos` a estos valores.
+ */
+function toDbStatus(status: OrderStatus): OrderStatus {
   return status;
 }
 

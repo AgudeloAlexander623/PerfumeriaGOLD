@@ -1,4 +1,23 @@
+-- ⚠️  PROPUESTA / ALTERNATIVA (NO APLICAR con el backend actual)
+-- Depende de migraciones alternativas (inventario/calidades) incompatibles con el backend
+-- actual de catálogo (que usa `presentaciones.stock`). No ejecutar en entornos del código actual.
+--
 \connect catalog_db
+
+-- Guardia: evita ejecución accidental sobre el esquema canónico actual.
+DO $$
+BEGIN
+  IF to_regclass('public.calidades') IS NULL OR NOT EXISTS (
+    SELECT 1
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'productos'
+       AND column_name = 'calidad_id'
+  ) THEN
+    RAISE EXCEPTION 'Seed 005_calidades.sql es ALTERNATIVA: requiere migracion 003_agregar_calidades.sql (tabla calidades + productos.calidad_id). El backend actual NO usa este modelo; NO aplicar en el esquema canonico.';
+  END IF;
+END
+$$;
 
 -- Calidades: el codigo identifica la gama y la descripcion la explica
 INSERT INTO calidades (codigo, descripcion) VALUES

@@ -12,6 +12,8 @@ psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/init/003_cata
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/init/004_orders_db.sql
 
 # Seeds (opcionales). 001/003 están comentados; 002 carga catálogo.
+# NOTA: NO ejecutar seeds 004/005 (inventario/calidades): dependen de migraciones
+# alternativas incompatibles con el backend actual (catálogo usa presentaciones.stock).
 if [ -f /opt/db/seeds/001_roles.sql ]; then
   psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/seeds/001_roles.sql
 fi

@@ -25,14 +25,16 @@ GRANT automation_readonly TO automation_reader;
 GRANT CONNECT ON DATABASE catalog_db TO automation_readonly;
 GRANT USAGE ON SCHEMA public TO automation_readonly;
 
--- Vista agregada: productos activos con presentaciones sin stock o inactivas para reporte A-02.
+-- Vista agregada: stock de presentaciones activas para reporte A-02 (sin PII).
 CREATE OR REPLACE VIEW v_automation_low_stock AS
 SELECT
   p.id AS product_id,
   p.slug AS product_slug,
+  pr.id AS presentation_id,
   pr.sku,
   pr.tamano_ml,
   pr.precio_cop,
+  pr.stock,
   pr.activa AS variant_active
 FROM productos p
 JOIN presentaciones pr ON pr.producto_id = p.id

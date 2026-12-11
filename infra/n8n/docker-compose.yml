@@ -1,3 +1,5 @@
+# n8n (automatización) - AISLADO del flujo crítico.
+# No expone puertos por defecto. No se conecta a la red del app salvo opt-in local.
 services:
   n8n:
     image: n8nio/n8n:1.82.1
@@ -12,18 +14,21 @@ services:
       - N8N_PORT=${N8N_PORT:-5678}
       - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
       - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE:-true}
-      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-change_me}
-      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-change_me}
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-change_me_local_only}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-change_me_local_only}
       - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
       - N8N_DIAGNOSTICS_ENABLED=false
       - N8N_PERSONALIZATION_ENABLED=false
     volumes:
       - n8n_data:/home/node/.n8n
-    # No host ports by default (internal-only policy). For local UI debugging only:
+    # UI local solo para depuración: descomenta el bind a localhost (NUNCA público).
     # ports:
     #   - "127.0.0.1:5678:5678"
     networks:
       - automation_internal
+      # Opt-in: permite alcanzar db/gateway del compose raíz en local (misma máquina).
+      # Requiere que el stack raíz esté arriba (crea la red perfumesgold_app).
+      # - app
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
       interval: 30s
@@ -35,6 +40,10 @@ networks:
   automation_internal:
     name: perfumesgold_automation_internal
     driver: bridge
+  # Opt-in (descomenta también en services.n8n.networks):
+  # app:
+  #   external: true
+  #   name: perfumesgold_app
 
 volumes:
   n8n_data:

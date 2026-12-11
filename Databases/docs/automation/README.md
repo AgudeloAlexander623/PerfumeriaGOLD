@@ -12,5 +12,5 @@ Read-only database access for automation is defined by SQL templates in `Databas
 
 ## Pending coordination
 
-- `catalog_db.presentaciones` still lacks `stock` (see `docs/data-contracts.md` delta). The low-stock aggregate view must be updated when the delta is applied.
-- Orders/cart aggregates depend on current schema in `Databases/init/004_orders_db.sql`.
+- `catalog_db.presentaciones.stock` ya existe en el esquema canónico actual (`Databases/init/003_catalog_db.sql`); `v_automation_low_stock` lo expone. Definir umbral/regla de "bajo stock" en n8n (negocio).
+- Orders/cart aggregates depend on current schema in `Databases/init/004_orders_db.sql` (init canónico ya alineado al backend).
