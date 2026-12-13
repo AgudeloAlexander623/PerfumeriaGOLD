@@ -3,7 +3,7 @@
 Documento central de reglas de negocio de **Perfumes GOLD**. Consolida y normaliza las reglas definidas en los [casos de uso](use-cases/README.md), los [ADR](adr/README.md), los [contratos de API](api/README.md) y la documentación de [seguridad](security.md) y [arquitectura](architecture.md).
 
 > **Estado:** borrador vivo. Si una regla cambia, se actualiza primero el caso de uso/ADR correspondiente y luego este documento en el mismo cambio.  
-> **Última actualización:** 2026-11-16
+> **Última actualización:** 2026-12-13
 
 ---
 
@@ -13,10 +13,10 @@ Documento central de reglas de negocio de **Perfumes GOLD**. Consolida y normali
 |---|---|
 | [Casos de uso](use-cases/README.md) | Comportamiento funcional, pre/postcondiciones y reglas por flujo. |
 | [ADR](adr/README.md) | Decisiones técnicas que fijan reglas (tokens, sesiones, errores, contraseñas, etc.). |
-| [`api/security.openapi.yaml`](api/security.openapi.yaml) | Contrato de autenticación y cuenta (borrador, Fase 1). |
+| [`api/security.openapi.yaml`](api/security.openapi.yaml) | Contrato aceptado de las rutas implementadas de autenticación y consulta de perfil. |
 | [`security.md`](security.md) | Controles y políticas de seguridad aplicables como reglas. |
 
-**Dependencias abiertas:** [ADR-0004](adr/0004-propiedad-datos.md) (propiedad de datos de catálogo/pedidos) y [ADR-0005](adr/0005-comunicacion-interna.md) (comunicación `orders` → `catalog`) pueden detallar reglas operativas de esos dominios sin invalidar las reglas funcionales aquí descritas.
+**Decisiones relacionadas:** ADR-0004 (propiedad de datos) y ADR-0005 (llamadas directas `orders` → `catalog`) están aceptados. La aplicación de los deltas de datos en bases existentes sigue siendo una tarea operativa.
 
 ---
 
@@ -71,6 +71,8 @@ Documento central de reglas de negocio de **Perfumes GOLD**. Consolida y normali
 ---
 
 ## 4. Cuenta y contraseñas (CU-05, CU-06, CU-24)
+
+> CU-06 (edición de perfil) y CU-24 (cambio de contraseña) describen reglas de negocio, pero sus handlers aún no están implementados. No forman parte de las rutas disponibles del contrato actual; consultar [`api/README.md`](api/README.md).
 
 | ID | Regla | Fuente |
 |---|---|---|

@@ -78,7 +78,7 @@ Enlaces a documentos, casos de uso o diagramas.
 | [ADR-0002](0002-fastify-workspaces.md) | Fastify 5 y npm workspaces | Aceptado | 2026-11-10 |
 | [ADR-0003](0003-jwt-rs256.md) | Entrega de la clave pública JWT | Aceptado | 2026-11-10 |
 | [ADR-0004](0004-propiedad-datos.md) | Propiedad de datos y contrato backend–BD | Aceptado (Opción C) | 2026-12-02 |
-| [ADR-0005](0005-comunicacion-interna.md) | Comunicación interna `orders` → `catalog` | Propuesto | 2026-11-10 |
+| [ADR-0005](0005-comunicacion-interna.md) | Comunicación interna `orders` → `catalog` | Aceptado | 2026-12-13 |
 | [ADR-0006](0006-errores-paginacion-idempotencia.md) | Errores, paginación e idempotencia | Aceptado | 2026-11-10 |
 | [ADR-0007](0007-carrito-hibrido.md) | Carrito híbrido | Aceptado | 2026-11-10 |
 | [ADR-0008](0008-modulos-typescript.md) | Estrategia de módulos TypeScript | Aceptado | 2026-11-10 |
@@ -90,18 +90,16 @@ Enlaces a documentos, casos de uso o diagramas.
 
 ---
 
-## 5. Decisiones que aún bloquean la programación
+## 5. Decisiones pendientes
 
-| ADR | Qué bloquea |
-|---|---|
-| ADR-0005 | Llamadas internas de `orders` a `catalog`. |
+No hay ADR pendientes que bloqueen la comunicación interna de `orders` con `catalog`. ADR-0005 acepta llamadas directas por la red privada con secreto compartido y timeout.
 
 > ADR-0004 quedó aceptado con la Opción C y su contrato vive en [`data-contracts.md`](../data-contracts.md); los deltas de base de datos son trabajo de implementación, no un bloqueo documental.
 >
-> Los ADR de autenticación (0003, 0006, 0009, 0010 y 0011) ya están aceptados. El siguiente bloqueo de autenticación es de implementación: faltan `security.openapi.yaml` y las pruebas E2E contra PostgreSQL real; los endpoints de sesión ya existen.
+> Los ADR de autenticación (0003, 0006, 0009, 0010 y 0011) ya están aceptados. Las rutas implementadas de seguridad están descritas en [`security.openapi.yaml`](../api/security.openapi.yaml); las pruebas E2E contra PostgreSQL real siguen pendientes.
 >
 > Los ADR-0012 y ADR-0013 no bloquean la beta: documentan automatización y utilidades **fuera del camino crítico** y su implementación requiere autorización. Ver [`automation.md`](../automation.md).
 
 ---
 
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-13

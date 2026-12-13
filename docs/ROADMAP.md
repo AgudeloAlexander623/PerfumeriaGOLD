@@ -26,7 +26,7 @@ Hecho:
 - Esqueleto técnico: los tres servicios compilan, arrancan y responden `/health`.
 - Dockerfile parametrizado, Docker Compose y `.env.example`.
 
-Pendiente:
+Pendiente al inicio de la ruta (2026-11-10):
 
 - ADR-0005 (comunicación interna) sigue propuesto; ADR-0004 quedó aceptado con la Opción C.
 - Contratos por servicio, esquemas Prisma y CI.
@@ -36,9 +36,9 @@ Pendiente:
 | # | Etapa | Objetivo | Depende de | Estado |
 |---|---|---|---|---|
 | 0 | Base | Workspace, dependencias y documentación | — | Hecho |
-| 1 | Decisiones | Cerrar los ADR que bloquean el código | 0 | En progreso |
+| 1 | Decisiones | Cerrar los ADR que bloquean el código | 0 | Hecho |
 | 2 | Esqueleto | *Walking skeleton*: servicios que arrancan y responden `/health` | 1 | Hecho |
-| 3 | Contratos | OpenAPI de los casos `Must` de catálogo y pedidos | 1 | Pendiente |
+| 3 | Contratos | Contratos OpenAPI alineados con las rutas implementadas | 1 | Hecho |
 | 4 | Catálogo | `catalog_db`, endpoints públicos y de administración | 2 y 3 | En progreso |
 | 5 | Pedidos | `orders_db`, carrito, direcciones, checkout y pedidos | 4 | En progreso |
 | 6 | Gateway y seguridad | Proxy, validación JWT, roles y controles de entrada | 2 y `security-service` | En progreso |
@@ -62,9 +62,9 @@ Cerrar lo que hoy impide escribir código:
 | [ADR-0010](adr/0010-revocacion-access-tokens.md) | Revocación de access tokens y privilegios | Vigencia de tokens y autorización | Aceptado |
 | [ADR-0011](adr/0011-politica-contrasenas.md) | Hashing y política de contraseñas | Registro y cambio de contraseña | Aceptado |
 | [ADR-0004](adr/0004-propiedad-datos.md) | Propiedad de datos y contrato backend–BD | Esquemas Prisma y `data-contracts.md` | Aceptado (Opción C) |
-| [ADR-0005](adr/0005-comunicacion-interna.md) | `orders` → `catalog` por red interna | Revalidación de precio y stock | Propuesto |
+| [ADR-0005](adr/0005-comunicacion-interna.md) | `orders` → `catalog` por red interna | Revalidación de precio y stock | Aceptado |
 
-**Puerta de salida:** ADR aceptados y `docs/data-contracts.md` redactado. ADR-0004 ya está aceptado; catálogo y pedidos siguen a la espera de ADR-0005 y de aplicar los deltas de `data-contracts.md`.
+**Puerta de salida:** ADR aceptados y contratos de datos documentados. ADR-0005 acepta llamadas directas; las bases existentes requieren aplicación explícita de los deltas de `data-contracts.md`.
 
 ### Etapa 2 — Esqueleto técnico
 
@@ -83,11 +83,11 @@ Cerrar lo que hoy impide escribir código:
 
 ### Etapa 3 — Contratos OpenAPI
 
-- `catalog.openapi.yaml`: productos, marcas, categorías, presentaciones, stock y rutas de administración.
-- `orders.openapi.yaml`: carrito, direcciones, checkout, pedidos y auditoría.
+- `gateway.openapi.yaml`, `security.openapi.yaml`, `catalog.openapi.yaml` y `orders.openapi.yaml` alineados con sus rutas implementadas.
+- Las rutas no implementadas se documentan como pendientes, no como operaciones disponibles.
 - Validar los archivos con una herramienta OpenAPI (por ejemplo, Redocly CLI).
 
-**Puerta de salida:** contratos revisados por frontend, backend y seguridad; ningún endpoint se implementa sin contrato.
+**Puerta de salida:** contratos aceptados y validados; ningún endpoint se implementa sin contrato. **Cumplida para las rutas existentes.**
 
 ### Etapa 4 — Catálogo
 
@@ -109,7 +109,8 @@ Cerrar lo que hoy impide escribir código:
 - Direcciones de envío.
 - Checkout idempotente con revalidación de precio y stock contra `catalog`.
 - Historial y detalle de pedidos.
-- Administración de pedidos y auditoría.
+- Administración de pedidos y registro local de auditoría.
+- La agregación pública de auditoría (CU-23) queda como tarea independiente.
 - Pruebas de flujo.
 
 **Casos de uso:** CU-11 a CU-19 y CU-21 a CU-23.
@@ -126,7 +127,7 @@ Cerrar lo que hoy impide escribir código:
 - Refresh token opaco, cookie `httpOnly`, rotación y detección de reutilización.
 - Validación de `Origin`/`Referer` en refresh y logout.
 - Respuestas `401` con `WWW-Authenticate` y `Cache-Control: no-store`.
-- Agregación de auditoría de `catalog` y `orders` (CU-23).
+- La agregación de auditoría de `catalog` y `orders` (CU-23) sigue pendiente y no forma parte del contrato implementado.
 - Integración con los tokens emitidos por `security-service`.
 
 **Puerta de salida:** un usuario se registra, inicia sesión, consume una ruta protegida, renueva el token y cierra sesión de punta a punta a través del gateway. Un cliente recibe `403` en rutas administrativas.
@@ -176,7 +177,7 @@ flowchart LR
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| ADR-0005 sin aprobar | No se puede cerrar la comunicación `orders` → `catalog` | Cerrarlo en la etapa 1 |
+| Agregación de auditoría (CU-23) | No existe ruta pública en gateway | Autorizar e implementar como tarea independiente |
 | `security-service` atrasado | Bloquea la etapa 6 | Acordar una clave/JWKS de prueba |
 | CI sin empezar | Retrasa la integración | Configurarla antes de la etapa 4 |
 | Alcance de 3 semanas | Se sacrifican casos `Should` | Priorizar solo los `Must` de la beta |
@@ -186,7 +187,7 @@ flowchart LR
 
 La Fase 0 de autenticación quedó cerrada: ADR-0003, ADR-0006, ADR-0009, ADR-0010 y ADR-0011 aceptados. El *walking skeleton* y el emisor JWT ya funcionan.
 
-El siguiente paso es escribir `docs/api/security.openapi.yaml` y documentar los contratos de catálogo y pedidos (etapa 3). Los endpoints de autenticación ya existen: faltan las pruebas E2E contra PostgreSQL real y la agregación de auditoría. En paralelo, catálogo y pedidos siguen pendientes de ADR-0005 y de aplicar los deltas de `data-contracts.md`.
+Los contratos de las rutas existentes y ADR-0005 quedaron cerrados el 2026-12-13. Los próximos trabajos independientes son las pruebas E2E contra PostgreSQL real y la agregación pública de auditoría (CU-23); las bases existentes también requieren aplicar los deltas de `data-contracts.md`.
 
 ## 9. Registro de avance
 
@@ -202,7 +203,8 @@ El siguiente paso es escribir `docs/api/security.openapi.yaml` y documentar los 
 | 2026-12-02 | 1. Decisiones | En progreso | ADR-0004 aceptado (Opción C); `data-contracts.md` aceptado con deltas pendientes |
 | 2026-12-05 | 3, 4 y 5. Contratos, catálogo y pedidos | En progreso | Rutas de negocio implementadas y 77 pruebas en verde; contratos OpenAPI y deltas de BD pendientes |
 | 2026-12-05 | 1. Decisiones | En progreso | Documentación global integrada; solo queda ADR-0005 |
+| 2026-12-13 | 1. Decisiones y 3. Contratos | Hecho | ADR-0005 aceptado; cuatro contratos alineados y validados para las rutas implementadas |
 
 ---
 
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-13

@@ -5,13 +5,13 @@ info:
   version: 0.1.0
   summary: Contrato de autenticación, sesiones y cuenta de security-service.
   description: |
-    Borrador del contrato de `security-service`. Este servicio es el único
-    emisor de tokens JWT RS256 y el propietario de `security_db`.
+    Contrato de las rutas implementadas de `security-service`. Este servicio es
+    el único emisor de tokens JWT RS256 y el propietario de `security_db`.
 
     Responsabilidades cubiertas por este contrato:
     - Registro, inicio de sesión, renovación de sesión y cierre de sesión.
-    - Consulta y edición del perfil propio.
-    - Cambio de contraseña.
+    - Consulta del perfil propio.
+    - Healthcheck y publicación del JWKS.
 
     Convenciones transversales:
     - Envelope de error y códigos HTTP según [ADR-0006](../adr/0006-errores-paginacion-idempotencia.md).
@@ -20,16 +20,13 @@ info:
     - Revocación y vigencia de access tokens según [ADR-0010](../adr/0010-revocacion-access-tokens.md).
     - Política de contraseñas según [ADR-0011](../adr/0011-politica-contrasenas.md).
 
-    El gateway enruta la superficie pública bajo `/api/v1`. Las operaciones
-    marcadas como técnicas pueden no exponerse a través del gateway.
+    El gateway enruta la superficie pública bajo `/api/v1`. Healthcheck y JWKS
+    son rutas del servicio y no se exponen a través del gateway.
   contact:
     name: Equipo Perfumes GOLD
-  license:
-    name: Proyecto académico
-
 servers:
   - url: http://localhost:8000
-    description: Servicio interno local (puerto propuesto, pendiente de confirmar)
+    description: Servicio local de seguridad
   - url: http://localhost:3000
     description: Acceso público vía gateway local
 
@@ -37,11 +34,38 @@ tags:
   - name: Auth
     description: Registro, login, refresh y logout.
   - name: Cuenta
-    description: Perfil y contraseña del usuario autenticado.
+    description: Consulta del perfil del usuario autenticado.
   - name: Técnico
     description: Operaciones técnicas del servicio (no expuestas por el gateway).
 
 paths:
+  /health:
+    get:
+      tags: [Técnico]
+      summary: Consultar el estado de security-service
+      operationId: getSecurityHealth
+      security: []
+      servers:
+        - url: http://localhost:8000
+          description: Servicio local de seguridad
+      x-service: security
+      x-internal: true
+      responses:
+        '200':
+          description: Servicio operativo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  service:
+                    type: string
+                    enum: [security-service]
+
   /api/v1/auth/register:
     post:
       tags: [Auth]
@@ -56,7 +80,7 @@ paths:
       security: []
       x-service: security
       x-cu: CU-01
-      x-status: draft
+      x-status: implemented
       requestBody:
         required: true
         content:
@@ -121,7 +145,7 @@ paths:
       security: []
       x-service: security
       x-cu: CU-02
-      x-status: draft
+      x-status: implemented
       requestBody:
         required: true
         content:
@@ -187,7 +211,7 @@ paths:
       x-service: security
       x-auth: refresh-cookie
       x-cu: CU-03
-      x-status: draft
+      x-status: implemented
       responses:
         '200':
           description: Access token renovado y refresh rotado.
@@ -228,19 +252,18 @@ paths:
 
         - `all=false` (por defecto): cierra la sesión actual identificada por la cookie.
         - `all=true`: revoca todas las sesiones del usuario autenticado; requiere
-          un access token Bearer válido.
+          un access token Bearer válido. La cookie es opcional.
+        - Sin cookie y con `all=false`, la operación limpia la cookie y responde
+          satisfactoriamente sin revocar una sesión.
 
         Seguridad CSRF: cualquier logout que use cookie valida `Origin`/`Referer`.
         En producción, si faltan ambos, se responde `403`.
       operationId: logoutSession
-      security:
-        - refreshCookieAuth: []
-        - bearerAuth: []
-          refreshCookieAuth: []
+      security: []
       x-service: security
       x-auth: refresh-cookie
       x-cu: CU-04
-      x-status: draft
+      x-status: implemented
       parameters:
         - $ref: '#/components/parameters/LogoutAll'
       responses:
@@ -270,7 +293,7 @@ paths:
         - bearerAuth: []
       x-service: security
       x-cu: CU-05
-      x-status: draft
+      x-status: implemented
       responses:
         '200':
           description: Perfil del usuario autenticado.
@@ -297,92 +320,6 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-    patch:
-      tags: [Cuenta]
-      summary: Editar el nombre del perfil propio (CU-06)
-      description: |
-        Actualiza únicamente los campos permitidos del usuario autenticado. En la
-        beta solo `name` es editable. Campos no permitidos enviados en el cuerpo
-        (`email`, `role`, `id`, `status`, etc.) se ignoran y no generan error.
-      operationId: updateMyProfile
-      security:
-        - bearerAuth: []
-      x-service: security
-      x-cu: CU-06
-      x-status: draft
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateProfileRequest'
-            examples:
-              updateName:
-                value:
-                  name: Ana María Pérez
-      responses:
-        '200':
-          description: Perfil actualizado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPublic'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '500':
-          $ref: '#/components/responses/InternalError'
-
-  /api/v1/users/me/password:
-    patch:
-      tags: [Cuenta]
-      summary: Cambiar la contraseña propia (CU-24)
-      description: |
-        Verifica la contraseña actual, valida la nueva según ADR-0011, actualiza
-        el hash y revoca todas las sesiones del usuario. El cliente debe forzar un
-        nuevo inicio de sesión.
-      operationId: changeMyPassword
-      security:
-        - bearerAuth: []
-      x-service: security
-      x-cu: CU-24
-      x-status: draft
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ChangePasswordRequest'
-            examples:
-              valid:
-                value:
-                  currentPassword: contraseña-larga-segura
-                  newPassword: nueva-contraseña-larga-segura
-      responses:
-        '204':
-          description: Contraseña actualizada y sesiones revocadas.
-          headers:
-            Cache-Control:
-              $ref: '#/components/headers/CacheControlNoStore'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-        '500':
-          $ref: '#/components/responses/InternalError'
 
   /.well-known/jwks.json:
     get:
@@ -395,10 +332,13 @@ paths:
         durante una ventana de rotación, la clave anterior.
       operationId: getJwks
       security: []
+      servers:
+        - url: http://localhost:8000
+          description: Servicio local de seguridad
       x-service: security
       x-internal: true
       x-cu: null
-      x-status: draft
+      x-status: implemented
       responses:
         '200':
           description: Conjunto de claves públicas.
@@ -454,7 +394,7 @@ components:
       required: false
       description: |
         Si es `true`, revoca todas las sesiones del usuario autenticado. Requiere
-        access token Bearer válido además de la cookie de refresh.
+        access token Bearer válido; la cookie de refresh es opcional.
       schema:
         type: boolean
         default: false
@@ -635,39 +575,6 @@ components:
       type: string
       enum: [active, disabled]
 
-    UpdateProfileRequest:
-      type: object
-      description: |
-        Solo `name` es editable en la beta. Cualquier otro campo enviado se ignora.
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 120
-          description: Nuevo nombre visible.
-          example: Ana María Pérez
-      minProperties: 1
-      additionalProperties: true
-
-    ChangePasswordRequest:
-      type: object
-      additionalProperties: false
-      required: [currentPassword, newPassword]
-      properties:
-        currentPassword:
-          type: string
-          minLength: 1
-          maxLength: 128
-          format: password
-          description: Contraseña actual del usuario.
-        newPassword:
-          type: string
-          minLength: 12
-          maxLength: 128
-          format: password
-          description: |
-            Nueva contraseña. Debe cumplir ADR-0011 y no puede ser igual a la actual.
-
     Jwks:
       type: object
       required: [keys]
@@ -708,7 +615,7 @@ components:
       properties:
         error:
           type: object
-          required: [code, message]
+          required: [code, message, requestId]
           properties:
             code:
               type: string

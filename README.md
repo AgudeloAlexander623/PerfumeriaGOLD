@@ -4,7 +4,7 @@ Tienda online de perfumes creada como proyecto académico. La experiencia está 
 
 > **Importante:** es un simulador académico. No cobra dinero real, no emite facturas electrónicas y no envía productos reales.
 
-**Estado actual:** el proyecto ya dejó la fase de solo planeación. Hoy existen la **landing page funcional** (Frontend), los **esquemas SQL completos de las tres bases de datos** con sus diagramas ER, **25 casos de uso** redactados, **8 diagramas** de arquitectura y flujos, el **backend funcional** (`gateway`, `catalog` y `orders` con rutas de negocio, 77 pruebas en verde) y el **servicio de seguridad** con emisor JWT/JWKS, migraciones y endpoints de autenticación. Los contratos OpenAPI siguen en borrador y faltan aplicar los deltas de base de datos. La **automatización está documentada con plantillas/workflows base (A-01..A-05, inactivos), pendiente de validación/E2E**. Véase [Estado actual del proyecto](#3-estado-actual-del-proyecto).
+**Estado actual:** el proyecto ya dejó la fase de solo planeación. Cuenta con la **landing page funcional**, los esquemas SQL de las tres bases, **25 casos de uso**, **8 diagramas**, backend con rutas de negocio y servicio de seguridad con JWT/JWKS. Los cuatro contratos OpenAPI están alineados con las rutas implementadas y ADR-0005 acepta comunicación directa de `orders` a `catalog` por red privada. Las funciones aún sin handler y la agregación de auditoría se registran como pendientes; las bases existentes requieren aplicar explícitamente los deltas de datos. La **automatización está documentada con plantillas/workflows base inactivos, pendiente de validación/E2E**. Véase [Estado actual del proyecto](#3-estado-actual-del-proyecto).
 
 ---
 
@@ -90,11 +90,11 @@ Resumen de qué existe **hoy** en el repositorio (el backend se desarrolla en la
 | Bases de datos | ✅ Esquemas completos | Scripts SQL de creación de `security_db`, `catalog_db` y `orders_db`, seed de roles y diagramas ER en Draw.io ([`Databases/`](Databases/)) |
 | Casos de uso | ✅ Redactados | 25 casos (CU-01 a CU-25) priorizados con MoSCoW: 18 Must, 6 Should, 1 Could ([`docs/use-cases/`](docs/use-cases/)) |
 | Diagramas | ✅ SVG publicados | 8 diagramas en SVG: contexto, contenedores, autenticación, catálogo, carrito, checkout, pedidos y administración; las fuentes Mermaid no están versionadas ([`docs/diagrams/`](docs/diagrams/)) |
-| Backend | ✅ Funcional | Rama `Alex_Backend_development`: workspace npm con `gateway`, `catalog` y `orders`; Fastify 5 + TypeScript 7 + Zod; rutas de catálogo, carrito, direcciones y pedidos implementadas; 77 pruebas en verde (2026-12-05); contratos OpenAPI en borrador |
-| Servicio de seguridad | 🔨 En implementación | Python + FastAPI con emisor RS256, JWKS, modelo `users`/`sessions`, migraciones y endpoints de registro, login, refresh, logout y perfil; faltan contratos OpenAPI y pruebas E2E |
+| Backend | ✅ Funcional | Workspace npm con `gateway`, `catalog` y `orders`; Fastify 5 + TypeScript 7 + Zod; rutas implementadas y contratos OpenAPI alineados; agregación pública de auditoría pendiente |
+| Servicio de seguridad | ✅ Rutas implementadas | Python + FastAPI con emisor RS256, JWKS, modelo `users`/`sessions`, migraciones y endpoints de registro, login, refresh, logout, perfil de solo lectura y healthcheck; contrato OpenAPI alineado, faltan pruebas E2E |
 | Automatización | 🔨 Base documentada | n8n + validador FastAPI + utilidades C++ aisladas; **solo lectura** y fuera del camino crítico. Existen plantillas y workflows A-01..A-05 (inactivos); pendiente validación/credenciales y operación E2E ([`docs/automation.md`](docs/automation.md)) |
 | App móvil | 📋 Planeada | Consumirá la misma API a través del gateway; fuera de la beta |
-| Infraestructura | 🔨 Parcial | Docker Compose del backend con PostgreSQL para `security_db` y JWKS configurado; `infra/n8n` con n8n aislado (plantillas/workflows base, inactivos) |
+| Infraestructura | 🔨 Disponible local | Compose raíz para frontend, gateway, servicios y las tres bases; `infra/n8n` con n8n aislado (plantillas/workflows base, inactivos) |
 | CI/CD | ⏳ Pendiente | `.github/workflows/` creado pero vacío |
 
 > El pago siempre es **simulado** (`pagos.metodo = 'simulado'`, `estado = 'aprobado_simulado'`): no se integra ninguna pasarela real.

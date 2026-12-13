@@ -2,7 +2,7 @@
 
 Documento de convenciones y contratos de la API pública de **Perfumes GOLD**. El gateway es el único punto de entrada; los servicios internos implementan los contratos que aquí se describen.
 
-> **Estado:** borrador. Los contratos del gateway, de seguridad, de catálogo y de pedidos existen a nivel de borrador. [ADR-0004](../adr/0004-propiedad-datos.md) quedó aceptado con la Opción C (SQL propiedad de la BD) y el envelope de errores está aceptado en [ADR-0006](../adr/0006-errores-paginacion-idempotencia.md).
+> **Estado:** contratos alineados y aceptados para las rutas implementadas (2026-12-13). Las rutas que aún no existen se identifican como pendientes, no como parte de la API disponible. [ADR-0004](../adr/0004-propiedad-datos.md) está aceptado con la Opción C y [ADR-0005](../adr/0005-comunicacion-interna.md) con llamadas directas por la red privada.
 
 ---
 
@@ -10,10 +10,10 @@ Documento de convenciones y contratos de la API pública de **Perfumes GOLD**. E
 
 | Archivo | Servicio | Estado |
 |---|---|---|
-| [`gateway.openapi.yaml`](gateway.openapi.yaml) | Gateway | Borrador |
-| [`security.openapi.yaml`](security.openapi.yaml) | `security-service` | Borrador (Fase 1) |
-| [`catalog.openapi.yaml`](catalog.openapi.yaml) | `catalog-service` | Borrador |
-| [`orders.openapi.yaml`](orders.openapi.yaml) | `order-service` | Borrador |
+| [`gateway.openapi.yaml`](gateway.openapi.yaml) | Gateway | Aceptado |
+| [`security.openapi.yaml`](security.openapi.yaml) | `security-service` | Aceptado |
+| [`catalog.openapi.yaml`](catalog.openapi.yaml) | `catalog-service` | Aceptado |
+| [`orders.openapi.yaml`](orders.openapi.yaml) | `order-service` | Aceptado |
 
 La fuente de verdad de cada contrato es el archivo OpenAPI del servicio. El gateway solo documenta la superficie pública y el enrutamiento.
 
@@ -45,8 +45,8 @@ La fuente de verdad de cada contrato es el archivo OpenAPI del servicio. El gate
 - El refresh token no se envía en el cuerpo ni en la URL; viaja en cookie `httpOnly`.
 - El `user_id` y el rol salen del token; nunca del cuerpo ni de la URL.
 - Las rutas de administración requieren rol `admin` validado en gateway y servicio.
-- `POST /api/v1/auth/refresh` y `POST /api/v1/auth/logout` validan `Origin`/`Referer`.
-- El contrato de autenticación y cuenta se define en [`security.openapi.yaml`](security.openapi.yaml) (borrador, Fase 1).
+- `POST /api/v1/auth/refresh` y `POST /api/v1/auth/logout` validan `Origin`/`Referer` cuando usan cookie.
+- El contrato de autenticación y consulta del perfil se define en [`security.openapi.yaml`](security.openapi.yaml).
 
 **Decisiones:** claves en [ADR-0003](../adr/0003-jwt-rs256.md), sesiones y cookies en [ADR-0009](../adr/0009-sesiones-refresh-cookies.md), revocación en [ADR-0010](../adr/0010-revocacion-access-tokens.md) y contraseñas en [ADR-0011](../adr/0011-politica-contrasenas.md).
 
@@ -130,7 +130,7 @@ Respuesta:
 |---|---|---|---|
 | `/health` | Gateway | — | Pública |
 | `/api/v1/auth/*` | `security-service` | CU-01 a CU-04 | Pública / cookie |
-| `/api/v1/users/me`, `/api/v1/users/me/password` | `security-service` | CU-05, CU-06, CU-24 | Bearer |
+| `/api/v1/users/me` | `security-service` | CU-05 | Bearer |
 | `/api/v1/products*` | `catalog-service` | CU-07 a CU-09 | Pública |
 | `/api/v1/brands`, `/api/v1/categories` | `catalog-service` | CU-07, CU-08, CU-25 | Pública (lectura) |
 | `/api/v1/cart*` | `order-service` | CU-11 a CU-15 | Bearer |
@@ -139,9 +139,10 @@ Respuesta:
 | `/api/v1/admin/products*` | `catalog-service` | CU-20 | Bearer + `admin` |
 | `/api/v1/admin/brands*`, `/api/v1/admin/categories*` | `catalog-service` | CU-25 | Bearer + `admin` |
 | `/api/v1/admin/orders*` | `order-service` | CU-21, CU-22 | Bearer + `admin` |
-| `/api/v1/admin/audit` | `catalog` + `orders` | CU-23 | Bearer + `admin` |
 
 > **CU-10** (página de mayoristas) es una página estática del frontend. No genera endpoints en la beta.
+>
+> **Pendientes fuera del contrato disponible:** edición del perfil (CU-06), cambio de contraseña (CU-24) y agregación de auditoría en el gateway (CU-23) no tienen handlers/ruta pública. `catalog-service` sí expone su auditoría en `/internal/v1/audit`, protegida por token interno **y** Bearer admin; no es una ruta del gateway.
 
 ---
 
@@ -150,7 +151,8 @@ Respuesta:
 ### `security-service`
 
 - Registro, login, refresh y logout.
-- Perfil propio y cambio de contraseña.
+- Consulta del perfil propio; la edición no está implementada.
+- Healthcheck y publicación del JWKS.
 - Emisión y rotación de tokens.
 - No gestiona catálogo, carrito, direcciones ni pedidos.
 
@@ -176,7 +178,7 @@ Respuesta:
 - Enrutamiento de `/api/v1/*`.
 - Validación de JWT y rol.
 - CORS, Helmet, rate limit y `requestId`.
-- Agregación de auditoría de `catalog` y `orders` (CU-23).
+- No agrega auditoría todavía; CU-23 queda pendiente.
 
 ---
 
@@ -201,13 +203,9 @@ Reglas:
 
 ## 10. Validación
 
-Comandos sugeridos cuando exista la herramienta instalada:
-
 ```bash
-npx @redocly/cli lint docs/api/gateway.openapi.yaml
+npx --yes @redocly/cli lint docs/api/gateway.openapi.yaml docs/api/security.openapi.yaml docs/api/catalog.openapi.yaml docs/api/orders.openapi.yaml
 ```
-
-No se instala ninguna dependencia en esta fase; el comando es una referencia para cuando se autorice.
 
 ---
 
@@ -221,5 +219,5 @@ No se instala ninguna dependencia en esta fase; el comando es una referencia par
 
 ---
 
-**Última actualización:** 2026-12-02
-**Estado:** `security.openapi.yaml`, `catalog.openapi.yaml` y `orders.openapi.yaml` redactados en borrador; el contrato de datos vive en [`docs/data-contracts.md`](../data-contracts.md).
+**Última actualización:** 2026-12-13
+**Estado:** los cuatro contratos describen rutas implementadas; el contrato de datos vive en [`data-contracts.md`](../data-contracts.md).

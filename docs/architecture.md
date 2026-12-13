@@ -2,7 +2,7 @@
 
 Documento de diseño de **Perfumes GOLD**. Explica cómo se compone el sistema, qué responsabilidad tiene cada servicio, quién es dueño de cada dato y cómo se comunican las piezas.
 
-> **Alcance:** beta académica de 3 semanas y 4 personas. Ya existe código de aplicación en el backend y `security_db` tiene modelo y migración versionada; los endpoints de autenticación, catálogo, carrito y pedidos están implementados, mientras los contratos OpenAPI siguen en borrador. La **automatización está diseñada pero no implementada** ([`automation.md`](automation.md)). Este documento describe el diseño acordado y las decisiones aún abiertas; no reemplaza los [casos de uso](use-cases/README.md) ni los [contratos OpenAPI](api/README.md).
+> **Alcance:** beta académica de 3 semanas y 4 personas. Ya existe código de aplicación en el backend y `security_db` tiene modelo y migración versionada. Los cuatro contratos OpenAPI están alineados con las rutas implementadas; las funciones pendientes están identificadas en [`api/README.md`](api/README.md). La comunicación directa `orders` → `catalog` está aceptada en ADR-0005. La **automatización está diseñada pero no implementada** ([`automation.md`](automation.md)).
 
 ---
 
@@ -79,7 +79,7 @@ flowchart LR
 - Validar el access token JWT (RS256) y el rol cuando aplique.
 - Aplicar CORS con lista de orígenes permitidos, Helmet y rate limit.
 - Propagar un identificador de petición para trazabilidad.
-- Agregar en paralelo los eventos de auditoría de `catalog` y `orders` (CU-23).
+- No agrega auditoría todavía; CU-23 permanece pendiente.
 - No posee base de datos ni lógica de negocio propia.
 
 #### security-service
@@ -150,8 +150,7 @@ Reglas:
 | Gateway | `security-service` | HTTP interno | Red privada | Proxy de `/api/v1/auth/*` y `/api/v1/users/*`. |
 | Gateway | `catalog-service` | HTTP interno | Red privada | Proxy de catálogo y administración. |
 | Gateway | `order-service` | HTTP interno | Red privada | Proxy de carrito, direcciones, pedidos y administración. |
-| Gateway | `catalog` + `orders` | HTTP interno | Red privada | Consulta paralela de auditoría (CU-23). |
-| `order-service` | `catalog-service` | HTTP interno | Por definir (ADR-0005) | Revalidar precio/stock y descontar stock. |
+| `order-service` | `catalog-service` | HTTP interno sobre red privada `app` | `x-internal-token` | Timeout de 3000 ms por defecto; sin reintentos automáticos; revalida y reserva/libera stock. |
 | Servicio | Su base de datos | TCP 5432 | Credenciales por servicio | Sin acceso cruzado. |
 | n8n (planeado) | Validador FastAPI | HTTP interno | Red privada | Solo consultas de automatización. |
 | n8n (planeado) | Gateway / APIs | HTTP interno | Token de servicio | Solo lectura. |
@@ -161,10 +160,10 @@ Reglas:
 
 - El gateway **no** es un bus de negocio: solo enruta, valida y agrega cuando el caso lo exige.
 - `order-service` **no** lee `catalog_db`; consulta a `catalog-service`.
+- Las llamadas directas de `orders` a `catalog` siguen ADR-0005; la comunicación por gateway fue descartada.
 - `catalog-service` **no** conoce carritos ni pedidos.
 - `security-service` **no** conoce catálogo ni pedidos.
-- Las llamadas internas deben tener **timeout**, **reintento controlado** y **manejo de error**; no se reintenta una operación no idempotente sin clave de idempotencia.
-- La comunicación interna directa frente al paso por el gateway está pendiente en [ADR-0005](adr/0005-comunicacion-interna.md).
+- Las llamadas internas tienen **timeout** y manejo explícito de errores; no se hacen reintentos automáticos. Una futura política de reintentos requiere idempotencia.
 
 ### Contratos
 
@@ -257,7 +256,7 @@ Reglas:
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Deltas backend–BD sin aplicar | Catálogo y pedidos pueden fallar contra PostgreSQL real | [ADR-0004](adr/0004-propiedad-datos.md) aceptado y deltas en [`data-contracts.md`](data-contracts.md) §5. |
-| Comunicación interna `orders` → `catalog` | Afecta latencia, red y seguridad | [ADR-0005](adr/0005-comunicacion-interna.md) sigue propuesto. |
+| Agregación de auditoría en gateway (CU-23) | Requiere endpoint público y consulta de auditoría de ambos servicios | Pendiente; no forma parte del contrato implementado. |
 | Autenticación sin contrato ni pruebas E2E | Retrasa la integración con frontend y demo | Endpoints implementados; falta `security.openapi.yaml` y suite E2E de [ADR-0009](adr/0009-sesiones-refresh-cookies.md). |
 | Rotación de claves JWT | Puede invalidar sesiones activas | Ventana de solape de [ADR-0003](adr/0003-jwt-rs256.md). |
 | Tiempo de la beta | Recorta alcance | Priorizar los 18 casos `Must`. |
@@ -279,4 +278,4 @@ Reglas:
 ---
 
 **Última actualización:** 2026-12-05
-**Estado:** decisiones de autenticación cerradas; catálogo y pedidos siguen sujetos a ADR-0005 y a los deltas de `data-contracts.md`. Automatización documentada y no implementada.
+**Estado:** ADR-0005 está aceptado; los cuatro contratos describen rutas implementadas. Las bases existentes requieren aplicar explícitamente los deltas de [`data-contracts.md`](data-contracts.md). Automatización documentada y no implementada.

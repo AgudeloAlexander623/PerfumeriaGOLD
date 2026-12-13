@@ -1,6 +1,6 @@
 # Despliegue — Perfumes GOLD
 
-> **Estado:** redactado (2026-12-05). Describe el despliegue previsto y las limitaciones actuales del repositorio.
+> **Estado:** actualizado (2026-12-13). Describe el Compose local canónico y las limitaciones actuales del repositorio.
 > **Alcance:** Docker Compose local, variables, secretos, bases de datos y checklist previo a la demo.
 > **Relacionados:** [`getting-started.md`](getting-started.md), [`architecture.md`](architecture.md), [`security.md`](security.md), [`automation.md`](automation.md).
 
@@ -11,7 +11,7 @@
 | Entorno | Uso | Estado |
 |---|---|---|
 | Local sin Docker | Desarrollo diario con Node, Python y PostgreSQL local. | Disponible |
-| Docker Compose | Reproducir el backend y `security_db`. | Parcial: ver limitaciones |
+| Docker Compose | Levantar frontend, gateway, servicios y las tres bases. | Disponible para desarrollo local |
 | Demo / producción | Proveedor por definir, HTTPS y secretos reales. | Pendiente |
 
 La beta se puede demostrar en local. El despliegue público no es un requisito de aceptación.
@@ -22,37 +22,35 @@ La beta se puede demostrar en local. El despliegue público no es un requisito d
 
 | Componente | Imagen / build | Puerto | Expuesto |
 |---|---|---|---|
-| `gateway` | `Backend/Dockerfile` con `SERVICE=gateway` | 3000 | Sí, único punto público |
-| `catalog` | `Backend/Dockerfile` con `SERVICE=catalog` | 3001 | No, red interna |
-| `orders` | `Backend/Dockerfile` con `SERVICE=orders` | 3002 | No, red interna |
-| `security` | `microservices/security/security-service/Dockerfile` | 8000 | No, red interna |
-| `security-db` | `postgres:16-alpine` | 5432 | No, red interna |
-| Frontend | Aún sin contenedor | 5173 en desarrollo | N/A |
+| `gateway` | `Backend/Dockerfile` con `SERVICE=gateway` | 3000 | Sí, punto de entrada público |
+| `catalog` | `Backend/Dockerfile` con `SERVICE=catalog` | 3001 | No; red privada `app` |
+| `orders` | `Backend/Dockerfile` con `SERVICE=orders` | 3002 | No; red privada `app` |
+| `security` | `microservices/security/security-service/Dockerfile` | 8000 | Mapeado al host para desarrollo; no publicar en producción |
+| PostgreSQL | `postgres:16-alpine` | 5432 | No, red privada `app` |
+| Frontend | `Frontend/Dockerfile` | 5173 (host) | Sí, desarrollo local |
 | n8n | Instalación local de evaluación | — | No |
 
 ---
 
 ## 3. Docker Compose
 
-El archivo es [`Backend/docker-compose.yml`](../Backend/docker-compose.yml).
+El Compose de stack completo y canónico es [`docker-compose.yml`](../docker-compose.yml), desde la raíz del repositorio.
 
 ```bash
-cd Backend
 cp .env.example .env
-# Define las variables obligatorias (ver sección 4)
+# Define JWT_PRIVATE_KEY y reemplaza los secretos de desarrollo.
 docker compose up --build
 ```
 
-Servicios definidos: `security-db`, `security`, `gateway`, `catalog` y `orders`. Solo el gateway publica un puerto al host.
+Los servicios comparten la red privada `app`. `orders` llama a `catalog` directamente en `http://catalog:3001`, con `x-internal-token` y timeout predeterminado de 3000 ms; no se hacen reintentos automáticos. `catalog` y `orders` no publican puertos al host. El gateway es el único punto de entrada previsto para clientes; el puerto local de `security` existe para desarrollo y no debe exponerse en producción.
 
 ### Limitaciones conocidas
 
-1. **Contexto de build de `security`:** el compose usa `context: ../security/security-service`, pero el servicio vive en `microservices/security/security-service`. Mientras esa ruta no se corrija en el código, el build de `security` falla.
-2. **Bases de catálogo y pedidos:** el compose solo crea `security_db`. `catalog_db` y `orders_db` deben existir en un PostgreSQL accesible mediante `CATALOG_DATABASE_URL` y `ORDERS_DATABASE_URL`.
-3. **Deltas de datos:** hasta aplicar [`data-contracts.md`](data-contracts.md) §5, las rutas reales de catálogo y pedidos pueden fallar por columnas faltantes.
-4. **Frontend:** no tiene Dockerfile ni servicio en el compose; se ejecuta con Vite.
-5. **n8n:** no forma parte del despliegue. Su diseño está en [`automation.md`](automation.md) y su instalación local en `infra/n8n/`; no se publica.
-6. **CI/CD:** no hay workflow de despliegue; la propuesta está en [`testing.md`](testing.md) §6.
+1. **Compose backend-only:** [`Backend/docker-compose.yml`](../Backend/docker-compose.yml) es una alternativa parcial; para el stack completo usa el Compose raíz.
+2. **Volúmenes existentes:** los scripts de inicialización de PostgreSQL solo corren al crear un volumen nuevo. Aplica explícitamente los deltas de [`data-contracts.md`](data-contracts.md) en bases ya existentes.
+3. **Producción:** proveedor, HTTPS y publicación segura de servicios aún deben configurarse.
+4. **n8n:** no forma parte del despliegue. Su diseño está en [`automation.md`](automation.md) y su instalación local en `infra/n8n/`; no se publica.
+5. **CI/CD:** no hay workflow de despliegue; la propuesta está en [`testing.md`](testing.md) §6.
 
 > Estas limitaciones son de infraestructura. Corregirlas requiere cambios de código o del compose, fuera del alcance de la documentación.
 
@@ -62,22 +60,20 @@ Servicios definidos: `security-db`, `security`, `gateway`, `catalog` y `orders`.
 
 | Variable | Obligatoria en Compose | Para qué |
 |---|---|---|
-| `SECURITY_DB_PASSWORD` | Sí | Contraseña de `security_db`. |
+| `POSTGRES_PASSWORD` | No (valor local por defecto) | Contraseña del PostgreSQL local; reemplazar el valor de desarrollo. |
 | `JWT_PRIVATE_KEY` | Sí | Firmar tokens en `security`. |
-| `CATALOG_DATABASE_URL` | Sí | Conexión de catálogo. |
-| `ORDERS_DATABASE_URL` | Sí | Conexión de pedidos. |
-| `INTERNAL_SERVICE_TOKEN` | Sí | Rutas internas entre servicios. |
-| `JWT_ISSUER` | No (tiene valor) | Emisor esperado. |
-| `JWT_AUDIENCE` | No (tiene valor) | Audiencia esperada. |
-| `CORS_ORIGINS` | No (tiene valor) | Origen del frontend. |
-| `RATE_LIMIT_MAX` | No | Límite del gateway. |
-| `LOG_LEVEL` | No | Nivel de logs. |
+| `CATALOG_DATABASE_URL` | No (tiene valor local) | Conexión de catálogo. |
+| `ORDERS_DATABASE_URL` | No (tiene valor local) | Conexión de pedidos. |
+| `INTERNAL_SERVICE_TOKEN` | No (tiene valor de desarrollo) | Autenticación de llamadas internas; reemplazar antes de compartir el entorno. |
+| `JWT_ISSUER`, `JWT_AUDIENCE` | No (tienen valor) | Emisor y audiencia esperados. |
+| `CORS_ORIGINS` | No (tiene valor) | Origen permitido del frontend. |
+| `LOG_LEVEL` | No (tiene valor) | Nivel de logs. |
 
 Reglas:
 
-- Los `.env` **no se versionan**; solo `.env.example`.
+- Los `.env` **no se versionan**; solo [`.env.example`](../.env.example).
 - No se reutilizan credenciales entre servicios.
-- `JWT_PRIVATE_KEY` y `SECURITY_DB_PASSWORD` son secretos reales en demo.
+- `JWT_PRIVATE_KEY`, `POSTGRES_PASSWORD` e `INTERNAL_SERVICE_TOKEN` deben reemplazarse antes de una demo compartida.
 - No se imprimen tokens, contraseñas ni cuerpos completos en logs.
 
 ---
@@ -86,7 +82,7 @@ Reglas:
 
 | Base | Responsable | Cómo se crea |
 |---|---|---|
-| `security_db` | Equipo de seguridad | `security-db` en Compose + migraciones Alembic. |
+| `security_db` | Equipo de seguridad | Servicio `db` en el Compose raíz + migraciones Alembic. |
 | `catalog_db` | Equipo de datos | [`Databases/init/003_catalog_db.sql`](../Databases/init/003_catalog_db.sql) + deltas. |
 | `orders_db` | Equipo de datos | [`Databases/init/004_orders_db.sql`](../Databases/init/004_orders_db.sql) + deltas. |
 
@@ -113,7 +109,7 @@ Los seeds están en [`Databases/seeds/`](../Databases/seeds/). El esquema y las 
 - [ ] Frontend apunta al gateway correcto.
 - [ ] Logs sin secretos ni datos personales.
 - [ ] n8n no está expuesto.
-- [ ] Se conoce la limitación del contexto de build de `security`.
+- [ ] El puerto de `security` solo se publica en desarrollo local, no en producción.
 
 ---
 
@@ -153,8 +149,8 @@ El rollback de base de datos exige backup previo; no se improvisa sobre datos re
 - [`security.md`](security.md)
 - [`architecture.md`](architecture.md)
 - [`data-contracts.md`](data-contracts.md)
-- [`Backend/docker-compose.yml`](../Backend/docker-compose.yml)
-- [`Backend/.env.example`](../Backend/.env.example)
+- [`docker-compose.yml`](../docker-compose.yml)
+- [`.env.example`](../.env.example)
 - [`microservices/security/security-service/Dockerfile`](../microservices/security/security-service/Dockerfile)
 
 ---

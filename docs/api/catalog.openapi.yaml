@@ -5,18 +5,15 @@ info:
   version: 0.1.0
   summary: Catálogo público, administración e integración interna con pedidos.
   description: |
-    Contrato del `catalog-service`. El gateway expone las rutas públicas y de
-    administración; las rutas `/internal/*` solo son accesibles con el secreto
-    compartido `x-internal-token`.
+    Contrato de las rutas implementadas de `catalog-service`. El gateway expone
+    las rutas públicas y de administración; las rutas `/internal/*` solo son
+    accesibles desde la red de servicios con `x-internal-token`.
 
     Convenciones transversales: [`docs/api/README.md`](README.md),
     [ADR-0006](../adr/0006-errores-paginacion-idempotencia.md) y
     [`docs/data-contracts.md`](../data-contracts.md).
   contact:
     name: Equipo Perfumes GOLD
-  license:
-    name: Proyecto académico
-
 servers:
   - url: http://localhost:3001
     description: Servicio interno de catálogo
@@ -25,10 +22,38 @@ servers:
 
 tags:
   - name: Catálogo
+    description: Consulta pública del catálogo y sus filtros.
   - name: Administración
+    description: Operaciones protegidas de gestión del catálogo.
   - name: Interno
+    description: Healthcheck y operaciones de servicio a servicio.
 
 paths:
+  /health:
+    get:
+      tags: [Interno]
+      summary: Consultar el estado de catalog-service
+      operationId: getCatalogHealth
+      security: []
+      servers:
+        - url: http://localhost:3001
+          description: Servicio local de catálogo
+      responses:
+        '200':
+          description: Servicio operativo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  service:
+                    type: string
+                    enum: [catalog]
+
   /api/v1/products:
     get:
       tags: [Catálogo]
@@ -138,7 +163,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProductList'
+                $ref: '#/components/schemas/AdminProductList'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -396,6 +421,9 @@ paths:
           $ref: '#/components/responses/NotFound'
 
   /internal/v1/presentations:
+    servers:
+      - url: http://localhost:3001
+        description: Servicio local de catálogo; ruta solo para llamadas internas
     get:
       tags: [Interno]
       summary: Entregar presentaciones a order-service
@@ -422,10 +450,15 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/PresentationAvailability'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '403':
           $ref: '#/components/responses/Forbidden'
 
   /internal/v1/stock/reservations:
+    servers:
+      - url: http://localhost:3001
+        description: Servicio local de catálogo; ruta solo para llamadas internas
     post:
       tags: [Interno]
       summary: Reservar stock durante el checkout
@@ -441,6 +474,8 @@ paths:
       responses:
         '204':
           description: Stock reservado.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
@@ -453,6 +488,9 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
 
   /internal/v1/stock/releases:
+    servers:
+      - url: http://localhost:3001
+        description: Servicio local de catálogo; ruta solo para llamadas internas
     post:
       tags: [Interno]
       summary: Compensar una reserva cuando falla el pedido
@@ -468,19 +506,24 @@ paths:
       responses:
         '204':
           description: Stock liberado.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '403':
           $ref: '#/components/responses/Forbidden'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
   /internal/v1/audit:
+    servers:
+      - url: http://localhost:3001
+        description: Servicio local de catálogo; ruta solo para llamadas internas
     get:
       tags: [Interno]
       summary: Consultar la auditoría de catálogo (CU-23)
       operationId: internalListAudit
       security:
         - internalToken: []
-        - bearerAuth: []
+          bearerAuth: []
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
@@ -496,6 +539,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuditList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
 
@@ -659,7 +706,7 @@ components:
         id: { type: string, format: uuid }
         sku: { type: string }
         sizeMl: { type: integer, enum: [30, 50, 100] }
-        priceCop: { type: integer, minimum: 0 }
+        priceCop: { type: number, minimum: 0 }
         stock: { type: integer, minimum: 0 }
         active: { type: boolean }
 
@@ -701,7 +748,7 @@ components:
           properties:
             id: { type: string, format: uuid }
             name: { type: string }
-        minPriceCop: { type: integer, minimum: 0 }
+        minPriceCop: { type: number, minimum: 0 }
         stockTotal: { type: integer, minimum: 0 }
 
     ProductDetail:
@@ -716,6 +763,17 @@ components:
                 $ref: '#/components/schemas/Presentation'
 
     ProductList:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AdminProductList:
       type: object
       required: [data, pagination]
       properties:

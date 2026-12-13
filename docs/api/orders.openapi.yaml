@@ -14,9 +14,6 @@ info:
     [`docs/data-contracts.md`](../data-contracts.md).
   contact:
     name: Equipo Perfumes GOLD
-  license:
-    name: Proyecto académico
-
 servers:
   - url: http://localhost:3002
     description: Servicio interno de pedidos
@@ -24,12 +21,43 @@ servers:
     description: Gateway local
 
 tags:
+  - name: Sistema
+    description: Healthcheck del servicio.
   - name: Carrito
+    description: Carrito autenticado y fusión del carrito de invitado.
   - name: Direcciones
+    description: Direcciones propias del usuario.
   - name: Pedidos
+    description: Checkout e historial de pedidos.
   - name: Administración
+    description: Consulta y cambios administrativos de pedidos.
 
 paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Consultar el estado de order-service
+      operationId: getOrdersHealth
+      security: []
+      servers:
+        - url: http://localhost:3002
+          description: Servicio local de pedidos
+      responses:
+        '200':
+          description: Servicio operativo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  service:
+                    type: string
+                    enum: [orders]
+
   /api/v1/cart:
     get:
       tags: [Carrito]
@@ -559,8 +587,8 @@ components:
         brandName: { type: string }
         sku: { type: string }
         sizeMl: { type: integer }
-        unitPriceCop: { type: integer, minimum: 0 }
-        subtotalCop: { type: integer, minimum: 0 }
+        unitPriceCop: { type: number, minimum: 0 }
+        subtotalCop: { type: number, minimum: 0 }
         stock: { type: integer, minimum: 0 }
         available: { type: boolean }
 
@@ -572,8 +600,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CartLine'
-        subtotalCop: { type: integer, minimum: 0 }
-        totalCop: { type: integer, minimum: 0 }
+        subtotalCop: { type: number, minimum: 0 }
+        totalCop: { type: number, minimum: 0 }
         available: { type: boolean }
 
     AddCartItemInput:
@@ -646,7 +674,7 @@ components:
         number: { type: string, example: PPD-20261202-AB12CD }
         status:
           $ref: '#/components/schemas/OrderStatus'
-        totalCop: { type: integer, minimum: 0 }
+        totalCop: { type: number, minimum: 0 }
         itemCount: { type: integer, minimum: 0 }
         createdAt: { type: string, format: date-time }
         customerEmail:
@@ -681,9 +709,9 @@ components:
         productName: { type: string }
         brandName: { type: string }
         sizeMl: { type: integer }
-        unitPriceCop: { type: integer, minimum: 0 }
+        unitPriceCop: { type: number, minimum: 0 }
         quantity: { type: integer, minimum: 1 }
-        subtotalCop: { type: integer, minimum: 0 }
+        subtotalCop: { type: number, minimum: 0 }
 
     ShippingSnapshot:
       type: object
@@ -730,8 +758,8 @@ components:
                 $ref: '#/components/schemas/OrderItem'
             shipping:
               $ref: '#/components/schemas/ShippingSnapshot'
-            subtotalCop: { type: integer, minimum: 0 }
-            shippingCop: { type: integer, minimum: 0 }
+            subtotalCop: { type: number, minimum: 0 }
+            shippingCop: { type: number, minimum: 0 }
             payment:
               $ref: '#/components/schemas/Payment'
             statusHistory:
