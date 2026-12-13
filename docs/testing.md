@@ -76,6 +76,8 @@ Ejecutar las suites existentes y guardar fecha, rama/commit, comandos y resultad
 
 Los bloques pueden ejecutarse desde la raíz del repositorio. No instalar dependencias globalmente. Si algo falla, conservar el error completo y determinar si es fallo de código, configuración o entorno.
 
+**Línea base del backend (2026-12-13):** ejecutada sobre `eb34e7c`; `npm ci`, `lint`, `typecheck`, `build` y `test` en verde, con 7 archivos y 77 pruebas. Docker local validado con `hello-world`. Evidencia, decisiones y seguimiento en [`backend-tooling.md`](backend-tooling.md).
+
 **Salida:** reporte de línea base con fallos existentes y limitaciones conocidas. No marcar como regresión un fallo que ya estaba presente sin compararlo con la línea base.
 
 ### Fase 4 — Validar cambios por nivel

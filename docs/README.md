@@ -21,6 +21,7 @@ Punto de entrada a la documentación global de **Perfumes GOLD**. El [README ra�
 | [`scrum/technical-stories.md`](scrum/technical-stories.md) | Historias técnicas (habilitadoras) que sostienen las funcionales | Redactado | 2026-12-05 |
 | [`getting-started.md`](getting-started.md) | Cómo instalar, ejecutar y probar el proyecto en local | Redactado | 2026-12-05 |
 | [`testing.md`](testing.md) | Estrategia, herramientas y cobertura de pruebas | Redactado | 2026-12-05 |
+| [`backend-tooling.md`](backend-tooling.md) | Plan y seguimiento de Redis, Redocly, Testcontainers, Prisma y k6 | En progreso | 2026-12-13 |
 | [`deployment.md`](deployment.md) | Docker, entornos, CI/CD, secretos y despliegue | Redactado | 2026-12-05 |
 | [`data-contracts.md`](data-contracts.md) | Acuerdo de integración entre el backend y la base de datos | Aceptado con deltas | 2026-12-02 |
 | [`use-cases/`](use-cases/README.md) | Qué debe hacer el sistema: 25 casos de uso y sus prioridades | Redactado | 2026-12-05 |
