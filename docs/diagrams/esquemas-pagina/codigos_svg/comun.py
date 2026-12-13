@@ -157,7 +157,7 @@ def home(menu=False, sun=False, full=True):
     b += R(0, 65, W, 430, 'card', 0) + T(1240, 92, '[IMAGEN DE FONDO DEL HERO]', 'm', 'end')
     b += R(520, 150, 240, 28, 'outg', 14) + T(640, 169, 'TIENDA ONLINE DE PERFUMES', 'up', 'middle')
     b += T(640, 250, 'Explora, elige y compra', 'h1', 'middle') + TG(640, 310, 'tu ', 'próxima', '  fragancia', 'h1')
-    b += T(640, 356, 'Regístrate, arma tu carrito y simula tu compra en una', 'st', 'middle') + T(640, 380, 'experiencia inspirada en MercadoLibre.', 'st', 'middle')
+    b += T(640, 356, 'Si vienes por tu próximo perfume o solo a echar un vistazo, pasa adelante:', 'st', 'middle') + T(640, 380, 'aquí siempre hay un aroma esperando sorprenderte.', 'st', 'middle')
     b += BTN(470, 416, 170, 48, 'VER CATÁLOGO') + BTNO(660, 416, 170, 48, 'CREAR CUENTA')
     b += R(140, 520, 1000, 90, 'card', 14)
     for i, (a, c) in enumerate([('PRESENTACIONES', '30, 50 y 100 ml'), ('CARRITO PROPIO', 'Uno por cada usuario'), ('COMPRA SIMULADA', 'Sin cobros reales'), ('HISTORIAL', 'Todos tus pedidos')]):
