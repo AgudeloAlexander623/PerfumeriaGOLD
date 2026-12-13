@@ -87,7 +87,7 @@ Enlaces a documentos, casos de uso o diagramas.
 | [ADR-0011](0011-politica-contrasenas.md) | Hashing y política de contraseñas | Aceptado | 2026-11-14 |
 | [ADR-0012](0012-automatizacion-n8n.md) | Automatización operativa con n8n | Aceptado; implementación pendiente | 2026-12-05 |
 | [ADR-0013](0013-cpp-utilidades-aisladas.md) | C++ para parches y utilidades aisladas | Aceptado; implementación pendiente | 2026-12-05 |
-| [ADR-0014](0014-retiro-prisma-sql-parametrizado.md) | Retiro de Prisma y uso de SQL parametrizado | Propuesto | 2026-12-13 |
+| [ADR-0014](0014-retiro-prisma-sql-parametrizado.md) | Retiro de Prisma y uso de SQL parametrizado | Aceptado | 2026-12-13 |
 
 ---
 

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesto |
+| Estado | Aceptado |
 | Fecha | 2026-12-13 |
 | Decisores | Equipo |
 | Relacionados | [ADR-0004](0004-propiedad-datos.md), [ADR-0002](0002-fastify-workspaces.md), [`backend-tooling.md`](../backend-tooling.md), [`data-contracts.md`](../data-contracts.md) |
@@ -22,7 +22,7 @@ Retirar Prisma del backend:
 - conservar `pg` como único cliente de PostgreSQL;
 - regenerar `package-lock.json` y verificar `npm ci`, `lint`, `typecheck`, `build` y `test`.
 
-La decisión queda **propuesta** hasta la aprobación del equipo. No se modifica `package.json` mientras no se apruebe.
+La decisión fue aprobada el 2026-12-13. Su ejecución corresponde a la fase F2, en la rama `chore/backend-remove-prisma`.
 
 ## Alternativas consideradas
 
@@ -41,7 +41,6 @@ La decisión queda **propuesta** hasta la aprobación del equipo. No se modifica
 
 ## Pendientes
 
-- Aprobación del equipo.
 - Ejecutar el retiro en la rama `chore/backend-remove-prisma` (fase F2).
 - Verificar que no queden referencias a Prisma en código, lockfile ni documentación de stack.
 

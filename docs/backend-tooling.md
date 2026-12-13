@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | F0 ejecutado; decisiones D1–D7 pendientes de confirmación |
+| Estado | F0 completada; decisiones D1–D7 aprobadas |
 | Fecha | 2026-12-13 |
 | Rama | `docs/f0-baseline` |
 | Alcance | Redis, Redocly CLI, Testcontainers + PostgreSQL, Prisma y k6/Artillery |
@@ -84,15 +84,15 @@ Secuencia recomendada: **F0 → F1 → F2 → B0 → F3 → F4 → F5**. F1, F2 
 
 | ID | Decisión | Recomendación | Estado |
 |---|---|---|---|
-| D1 | Prisma | Retirarlo; el código usa `pg` con SQL parametrizado | Propuesta; ver [ADR-0014](adr/0014-retiro-prisma-sql-parametrizado.md) |
-| D2 | Herramienta de carga | k6 | Propuesta |
-| D3 | Redis | Posponerlo hasta tener más de una instancia del gateway | Propuesta |
-| D4 | Alcance de Testcontainers | Catálogo + pedidos + gateway con upstream falso | Propuesta |
-| D5 | Dueño del cambio `stock` | Equipo de base de datos | Propuesta |
-| D6 | CI: `typecheck` y `build` | Añadirlos al job de backend en F1/F2 | Propuesta |
-| D7 | Biome reproducible | Fijarlo como `devDependency` en una rama aparte | Propuesta |
+| D1 | Prisma | Retirarlo; el código usa `pg` con SQL parametrizado | Aprobada 2026-12-13; ver [ADR-0014](adr/0014-retiro-prisma-sql-parametrizado.md) |
+| D2 | Herramienta de carga | k6 | Aprobada 2026-12-13 |
+| D3 | Redis | Posponerlo hasta tener más de una instancia del gateway | Aprobada 2026-12-13 |
+| D4 | Alcance de Testcontainers | Catálogo + pedidos + gateway con upstream falso | Aprobada 2026-12-13 |
+| D5 | Dueño del cambio `stock` | Equipo de base de datos | Aprobada 2026-12-13 |
+| D6 | CI: `typecheck` y `build` | Añadirlos al job de backend en F1/F2 | Aprobada 2026-12-13 |
+| D7 | Biome reproducible | Fijarlo como `devDependency` en una rama aparte | Aprobada 2026-12-13 |
 
-Ninguna decisión se considera aceptada hasta que el responsable del proyecto las confirme. Los ADR aceptados no se editan: cualquier cambio de rumbo se registra en un ADR nuevo.
+Los ADR aceptados no se editan: cualquier cambio de rumbo se registra en un ADR nuevo.
 
 ---
 
@@ -140,9 +140,9 @@ Registrar siempre commit, fecha, entorno y resultado. No versionar logs, credenc
 
 ## 9. Próximos pasos
 
-1. Confirmar D1–D7.
-2. Ejecutar **F1** (Redocly) y **F2** (retiro de Prisma).
-3. Coordinar **B0** con el equipo de base de datos.
-4. Abrir la tarea de higiene del repositorio para dejar de versionar `node_modules` y `dist`.
+1. Ejecutar **F1** (Redocly + `typecheck`/`build` en CI) y **F2** (retiro de Prisma).
+2. Coordinar **B0** con el equipo de base de datos.
+3. Abrir la tarea de higiene del repositorio para dejar de versionar `node_modules` y `dist`.
+4. Abordar **F3**, **F4** y **F5** en el orden acordado.
 
 **Última actualización:** 2026-12-13
