@@ -1,171 +1,167 @@
-# Estrategia de pruebas — Perfumes GOLD
+# Plan de QA y pruebas — Perfumes GOLD
 
-> **Estado:** redactado (2026-12-05). Los comandos del backend están verificados; la suite de seguridad requiere instalar las dependencias del proyecto.
-> **Alcance:** pruebas unitarias, de contrato y de integración de frontend, backend, servicio de seguridad y bases de datos.
-> **Relacionados:** [`getting-started.md`](getting-started.md), [`beta-criteria.md`](beta-criteria.md), [`architecture.md`](architecture.md), [`api/README.md`](api/README.md).
+> **Propósito:** organizar el trabajo de QA desde cada cambio hasta la aceptación de la beta.
+> **Alcance:** frontend, backend, servicio de seguridad, contratos y recorridos funcionales de la beta.
+> **Fuente funcional:** [`use-cases/`](use-cases/README.md) y [`beta-criteria.md`](beta-criteria.md).
+> **Regla de seguridad:** ejecutar pruebas destructivas o de seguridad únicamente en entornos locales o de staging autorizados, nunca contra producción sin autorización explícita.
 
----
+## 1. Objetivo y prioridades
 
-## 1. Qué se prueba y con qué
+El trabajo de QA debe demostrar que los casos de uso funcionan, que los errores se manejan de forma segura y que otra persona puede repetir las pruebas. No se busca acumular casos ni perseguir un porcentaje de cobertura aislado.
 
-| Nivel | Herramienta | Alcance |
+Priorizar en este orden:
+
+1. **Autenticación y autorización:** registro, sesión, roles, revocación y acceso a recursos ajenos.
+2. **Compra:** carrito, fusión, stock, precio, idempotencia y creación del pedido.
+3. **Datos y privacidad:** propiedad de pedidos/direcciones, exposición de información y secretos.
+4. **Catálogo y administración:** consulta, filtros, disponibilidad y restricciones de rol.
+5. **Experiencia transversal:** responsive, errores, carga y accesibilidad básica.
+
+La aceptación de la beta se decide con los criterios de [`beta-criteria.md`](beta-criteria.md), no solo con el resultado de las pruebas automáticas.
+
+## 2. Estado actual del proyecto
+
+La CI existente está en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml):
+
+| Componente | Base disponible | Comandos locales |
 |---|---|---|
-| Unitario backend | Vitest 5 | Servicios, validaciones y rutas del backend. |
-| Contrato backend | TypeScript | Tipos compartidos y contratos internos. |
-| Unitario seguridad | pytest | Tokens, contraseñas, configuración, modelos y rutas de autenticación. |
-| Contrato JWT | pytest | Compatibilidad de tokens entre Python y Node. |
-| Frontend | Vitest / Playwright (propuesto) | Componentes y flujos de navegador; aún no configurado. |
-| Integración | Docker Compose + PostgreSQL | Servicios reales y bases; limitado por los deltas pendientes. |
+| Backend | Vitest, pruebas en paquetes y servicios, Biome en CI | `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` desde `Backend/` |
+| Frontend | Vitest y pruebas de componentes/páginas; lint, pruebas y build en CI | `npm run test`, `npm run lint`, `npm run build` desde `Frontend/` |
+| Servicio de seguridad | pytest y Ruff en CI | `pytest -q`, `ruff check app tests` desde `microservices/security/security-service/` |
+| Recorridos completos | Hay criterios de aceptación; Playwright no está configurado | Ejecución manual documentada hasta automatizar los flujos prioritarios |
 
-La beta prioriza los **18 casos `Must`**. Una prueba que no protege un caso de uso o un control de seguridad no es prioritaria.
+La CI del backend actualmente ejecuta lint y pruebas, pero **no** ejecuta `npm run typecheck` ni `npm run build`. La CI del frontend sí ejecuta lint, pruebas y build. La ejecución real contra bases de datos depende de tener un entorno de prueba y de resolver los deltas documentados en [`data-contracts.md`](data-contracts.md).
 
----
+## 3. Plan de trabajo
 
-## 2. Backend
+Realizar las fases en orden. Cada fase deja un resultado que permite empezar la siguiente y evita abrir trabajo de automatización antes de saber qué comportamiento se debe validar.
 
-```bash
-cd Backend
-npm install
-npm test
-```
+### Fase 1 — Preparar la matriz de pruebas
 
-Resultado verificado el **2026-12-05**:
+1. Tomar los 18 casos de uso **Must** como alcance mínimo y revisar los criterios B, S, Q e I de `beta-criteria.md`.
+2. Dar a cada escenario un identificador estable (por ejemplo, `CU-17-PRE-PRICE-CHANGED`) y anotar:
+   - precondiciones y datos necesarios;
+   - pasos reproducibles y resultado esperado;
+   - prioridad/riesgo;
+   - nivel de prueba (unitaria, componente, integración, contrato o manual/E2E);
+   - estado, evidencia y enlace a defecto si falla.
+3. Cubrir primero los riesgos altos de autenticación, permisos, IDOR, stock, precio e idempotencia.
 
-```text
-Test Files  7 passed (7)
-Tests       77 passed (77)
-```
+**Salida:** matriz trazable entre caso de uso, criterio de aceptación, prueba y evidencia. No duplicar reglas: enlazar al caso de uso que sea su fuente de verdad.
 
-Otros comandos útiles:
+### Fase 2 — Preparar un entorno repetible y seguro
 
-```bash
-npm run test:watch          # modo interactivo
-npm run typecheck           # TypeScript + contratos
-npm run typecheck:contracts # solo contratos
-npm run build               # compilación completa
-npx vitest run --coverage   # cobertura (opcional)
-```
+1. Seguir [`getting-started.md`](getting-started.md) para levantar el entorno local.
+2. Usar cuentas y datos ficticios; no copiar datos personales ni secretos de producción.
+3. Confirmar qué servicios, bases y migraciones están activos antes de planear pruebas de integración.
+4. Registrar bloqueos del entorno (por ejemplo, deltas de esquema pendientes) como bloqueos, no como defectos del producto.
+5. Definir cómo se crean y limpian datos de prueba sin borrar datos compartidos ni ejecutar operaciones sobre producción.
 
-| Suite | Archivo |
-|---|---|
-| Gateway | `Backend/services/gateway/tests/gateway.test.ts` |
-| Catálogo | `Backend/services/catalog/tests/catalog.test.ts` |
-| Pedidos | `Backend/services/orders/tests/orders.test.ts` y `orders-routes.test.ts` |
-| Compartido | `Backend/packages/shared/tests/*.test.ts` |
-| Integración | `Backend/tests/services.test.ts` |
+**Salida:** instrucciones verificadas para iniciar el entorno, usuarios de prueba y datos de prueba reiniciables.
 
-> Las pruebas usan repositorios y clientes falsos cuando los deltas de [`data-contracts.md`](data-contracts.md) §5 aún no están aplicados en PostgreSQL. Un checkout real contra la base fallará hasta que el equipo de datos aplique esos cambios.
+### Fase 3 — Establecer una línea base automatizada
 
----
-
-## 3. Servicio de seguridad
+Ejecutar las suites existentes y guardar fecha, rama/commit, comandos y resultado:
 
 ```bash
-cd microservices/security/security-service
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e '.[dev]'
-python -m pytest -q
+(cd Backend && npm ci && npm run lint && npm run typecheck && npm test && npm run build)
+(cd Frontend && npm ci && npm run lint && npm test && npm run build)
+(
+  cd microservices/security/security-service &&
+    python -m pip install -e '.[dev]' &&
+    ruff check app tests &&
+    pytest -q
+)
 ```
 
-Última cifra reportada en una auditoría previa: **61 passed, 4 skipped**. No se reprodujo en este entorno porque el `.venv` raíz no tiene las dependencias del servicio; instálalas con `pip install -e '.[dev]'` antes de citar una cifra nueva.
+Los bloques pueden ejecutarse desde la raíz del repositorio. No instalar dependencias globalmente. Si algo falla, conservar el error completo y determinar si es fallo de código, configuración o entorno.
 
-> En el entorno local actual, el `.venv` de la raíz no tiene `cryptography`. Si `pytest` falla al cargar `conftest.py`, instala las dependencias del proyecto con `pip install -e '.[dev]'`; no instales paquetes globales.
+**Salida:** reporte de línea base con fallos existentes y limitaciones conocidas. No marcar como regresión un fallo que ya estaba presente sin compararlo con la línea base.
 
-| Suite | Qué cubre |
-|---|---|
-| `test_access_tokens.py` | Claims, expiración y firma. |
-| `test_auth_api.py` | Registro, login, refresh, logout y perfil. |
-| `test_config.py` | Validación de variables y entornos. |
-| `test_db_contract.py` | Contrato con `security_db`. |
-| `test_jwks.py` | Publicación de la clave pública. |
-| `test_jwt_node_contract.py` | Compatibilidad Python ↔ Node. |
-| `test_models.py` | Modelos `users` y `sessions`. |
-| `test_passwords.py` | Argon2id y política de contraseñas. |
-| `test_tokens.py` | Emisión y rotación de tokens. |
+### Fase 4 — Validar cambios por nivel
 
----
+Para cada historia o pull request:
 
-## 4. Frontend
+1. **Unitarias:** reglas de negocio, validaciones y casos límite del módulo modificado.
+2. **Componentes UI:** estados visibles, interacciones, validación y errores; usar pruebas de frontend existentes.
+3. **Integración:** interacción entre rutas, servicios, repositorios y base de datos en un entorno de prueba.
+4. **Contrato:** validar estructuras, códigos de error y compatibilidad entre consumidores y servicios; actualizar OpenAPI y las pruebas relacionadas cuando cambie una API.
+5. **Manual/E2E:** recorrer el flujo completo desde la interfaz para cambios que afecten un caso de uso crítico.
 
-```bash
-cd Frontend
-npm install
-npm run build
-npm run lint
-```
+No sustituir pruebas de integración con mocks cuando el riesgo dependa de transacciones, restricciones de base de datos o concurrencia. Si aún no hay entorno real disponible, documentar explícitamente esa limitación.
 
-Hoy **no hay suite de pruebas unitarias** en el frontend. Se propone añadir Vitest para componentes y Playwright para los flujos críticos (registro, login, catálogo, carrito y checkout) antes de la demo.
+**Salida:** pruebas asociadas al cambio y evidencia de los niveles que sí se pudieron ejecutar.
 
----
+### Fase 5 — Ejecutar regresión funcional y exploratoria
 
-## 5. Contratos y datos
+Recorrer los casos Must con datos limpios, siguiendo la matriz. En cada flujo, incluir según corresponda:
 
-```bash
-cd Backend
-npm run typecheck:contracts
-```
+- entrada válida, inválida, vacía y en límites;
+- usuario visitante, cliente autenticado y administrador;
+- carga, respuesta vacía, error de servicio y reintento;
+- doble envío, cambio de precio/stock y acceso a un recurso ajeno;
+- vista móvil y escritorio para los flujos visibles en frontend.
 
-Los contratos OpenAPI viven en [`docs/api/`](api/README.md). Un cambio de contrato debe actualizar, en el mismo pull request:
+Usar [`beta-criteria.md`](beta-criteria.md) como lista de aceptación y registrar resultados criterio por criterio. Las pruebas de seguridad activas y el escaneo de despliegue deben hacerse solo en un entorno autorizado.
 
-1. El archivo OpenAPI.
-2. Los tipos o validaciones que lo consumen.
-3. Las pruebas de contrato.
-4. La documentación del caso de uso afectado.
+**Salida:** criterios aprobados/reprobados/bloqueados y evidencia reproducible para los fallos.
 
----
+### Fase 6 — Reportar, corregir y verificar defectos
 
-## 6. Integración continua (propuesta)
+Para cada defecto, registrar:
 
-Aún no hay workflow de CI. La propuesta mínima para GitHub Actions:
+- título claro, ambiente, versión/commit y precondiciones;
+- pasos mínimos para reproducir;
+- resultado esperado y resultado observado;
+- severidad, prioridad y criterio/caso de uso afectado;
+- evidencia sanitizada (captura, respuesta o log sin tokens, contraseñas ni datos personales).
 
-```text
-1. npm ci en Backend + npm run typecheck + npm test + npm run build
-2. npm ci en Frontend + npm run build + npm run lint
-3. pip install -e '.[dev]' en security-service + pytest
-4. Validación de enlaces relativos de documentación
-```
+Después de corregir: repetir el caso que falló, ejecutar regresión cercana y comprobar que la prueba automatizada correspondiente evita que reaparezca. Un caso no ejecutable por dependencia externa queda **bloqueado**, no aprobado.
 
-El gate debe bloquear el merge si falla cualquiera de los pasos. No se ejecutan migraciones ni se usan credenciales reales en CI.
+**Salida:** defectos reproducibles y estado actualizado de su verificación.
 
----
+### Fase 7 — Decidir la salida de beta
 
-## 7. Cobertura y criterios
+Dar **GO** solo si se cumplen los criterios de [`beta-criteria.md`](beta-criteria.md): los Must pasan, no quedan hallazgos críticos/altos abiertos, el despliegue y el entorno requerido funcionan, y el recorrido de demo se completa. Para cada resultado, guardar:
 
-| Área | Criterio propuesto | Estado |
+- identificador del criterio y estado;
+- fecha, commit y ambiente;
+- comando o pasos ejecutados;
+- resultado y evidencia;
+- limitaciones o defectos aceptados, con responsable.
+
+**Salida:** reporte de aceptación y decisión GO/NO-GO. Cualquier excepción debe quedar aprobada y documentada; no cambiar el estado a aprobado por falta de tiempo.
+
+## 4. Rutina recomendada
+
+| Momento | Trabajo de QA | Criterio de salida |
 |---|---|---|
-| Backend | Build, typecheck y 77 pruebas en verde | Verificado 2026-12-05 |
-| Seguridad | Suite completa en verde | Requiere dependencias |
-| Frontend | Build y lint sin errores | Verificado 2026-12-05 |
-| Contratos | Typecheck de contratos | Disponible |
-| Cobertura | ≥ 70 % backend y ≥ 80 % seguridad | Propuesto, no configurado |
+| Al iniciar una historia | Revisar caso de uso, criterios, riesgos y datos necesarios | Escenarios claros y comprobables |
+| Durante el desarrollo | Acordar ejemplos y casos límite con desarrollo; reportar bloqueos temprano | Comportamiento esperado sin ambigüedad |
+| En cada pull request | Revisar pruebas del cambio y estado de CI; probar manualmente si afecta un flujo crítico | CI verde y sin regresiones conocidas |
+| Al cerrar un sprint | Regresión de Must modificados y revisión de defectos abiertos | Evidencia actualizada en la matriz |
+| Antes de demo/release | Regresión de aceptación en staging y revisión de seguridad autorizada | Decisión GO/NO-GO documentada |
 
-La cobertura es una guía, no un sustituto de pruebas de los casos `Must` y de los controles de [`security.md`](security.md).
+## 5. Mejoras propuestas al proceso automatizado
 
----
+Estas son tareas planificadas, no capacidades que se deban dar por terminadas:
 
-## 8. Evidencia
+1. Añadir `npm run typecheck` y `npm run build` al job de backend en CI.
+2. Confirmar que todas las suites de CI ejecutan al abrir pull requests hacia las ramas de integración relevantes, no únicamente `main`.
+3. Preparar una base de datos aislada y datos de prueba para validar integración, transacciones, migraciones y restricciones.
+4. Elegir y configurar Playwright cuando los recorridos críticos de frontend estén estables; empezar por registro/login, catálogo, carrito y checkout simulado.
+5. Publicar cobertura como información para encontrar áreas sin pruebas; acordar umbrales después de medir una línea base y priorizar riesgos, no antes.
 
-Para cada entrega se registra:
+## 6. Registro mínimo de resultados
 
-- Comando ejecutado y fecha.
-- Resultado (pruebas, build, lint).
-- Enlace al workflow o captura.
-- Limitaciones conocidas.
+Mantener la matriz en el tablero o herramienta de QA del equipo; no crear una copia divergente de los casos de uso. Usar como mínimo estas columnas:
 
-La tabla de evidencia de la beta está en [`beta-criteria.md`](beta-criteria.md) §8.
+| ID | Caso/criterio | Prioridad | Tipo | Resultado | Commit/ambiente | Evidencia/defecto |
+|---|---|---|---|---|---|---|
+| `CU-xx-...` | Enlace a caso y criterio | Alta/Media/Baja | Unit/Componente/Integración/Contrato/Manual | Pendiente/Pasa/Falla/Bloqueado | SHA + ambiente | Enlace |
 
----
-
-## 9. Problemas comunes
-
-| Síntoma | Causa | Solución |
-|---|---|---|
-| `cryptography` ausente | Dependencias no instaladas | `pip install -e '.[dev]'` en `security-service`. |
-| Pruebas de checkout fallan | Deltas de base de datos sin aplicar | Aplicar [`data-contracts.md`](data-contracts.md) §5. |
-| `npm test` sin pruebas | Directorio incorrecto | Ejecutar desde `Backend/`. |
-| Frontend sin tests | Suite no configurada | Usar `build` y `lint`; agregar Vitest/Playwright. |
+La evidencia debe poder compartirse sin revelar secretos. Nunca guardar tokens, contraseñas, llaves privadas ni datos personales en capturas, fixtures, logs o reportes.
 
 ---
 
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-11
