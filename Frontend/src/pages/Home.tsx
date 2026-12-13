@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { MainLayout } from '../layouts/MainLayout'
 import { Hero } from '../components/Hero'
 import { HowItWorks } from '../components/HowItWorks'
@@ -11,8 +12,10 @@ const benefits = [
 ]
 
 export const Home = () => {
+  const [searchTerm, setSearchTerm] = useState('')
+
   return (
-    <MainLayout>
+    <MainLayout onSearch={setSearchTerm}>
       <Hero />
 
       <div className="max-w-6xl mx-auto px-8 py-12 flex flex-col gap-16">
@@ -33,7 +36,7 @@ export const Home = () => {
         </section>
 
         <HowItWorks />
-        <FeaturedCatalog />
+        <FeaturedCatalog searchTerm={searchTerm} />
 
         <section className="bg-surface-container-low border border-outline-variant rounded-lg py-12 px-8 text-center flex flex-col items-center gap-1">
           <span className="font-label text-[11px] font-semibold text-primary uppercase tracking-widest">VENTAS AL POR MAYOR</span>

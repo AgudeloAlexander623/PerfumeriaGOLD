@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Aceptado con deltas pendientes |
+| Estado | Aceptado; migraciones PostgreSQL 007 y 008 preparadas |
 | Fecha | 2026-12-02 |
 | Decisión | [ADR-0004](adr/0004-propiedad-datos.md), Opción C |
 | Dueño del esquema | Equipo de base de datos |
@@ -40,8 +40,8 @@ Operaciones: listar activas, listar todas (admin), crear, editar y desactivar. N
 |---|---|---|---|
 | `id` | `UUID` | PK | — |
 | `nombre` | `VARCHAR(80)` | NOT NULL, UNIQUE | — |
-| `slug` | `VARCHAR(120)` | NOT NULL, UNIQUE | **Requerido** |
-| `activa` | `BOOLEAN` | NOT NULL, DEFAULT TRUE | **Requerido** |
+| `slug` | `VARCHAR(120)` | NOT NULL, UNIQUE | Migración 007 |
+| `activa` | `BOOLEAN` | NOT NULL, DEFAULT TRUE | Migración 007 |
 
 Se exponen públicamente como `categories`. El backend ya lee y escribe `slug` y `activa`; sin el delta, las consultas de categorías fallan.
 
@@ -72,14 +72,14 @@ La API usa `female`, `male`, `unisex`; el repositorio traduce a `mujer`, `hombre
 | `sku` | `VARCHAR(50)` | NOT NULL, UNIQUE | — |
 | `tamano_ml` | `INT` | CHECK `> 0` | — |
 | `precio_cop` | `NUMERIC(12,2)` | CHECK `>= 0` | — |
-| `stock` | `INT` | CHECK `>= 0` | **Requerido** |
+| `stock` | `INT` | NOT NULL, DEFAULT `0`, CHECK `>= 0` | Migración 007 |
 | `activa` | `BOOLEAN` | NOT NULL, DEFAULT TRUE | — |
 
 Restricción: `UNIQUE (producto_id, tamano_ml)`.
 
 Sin `stock`, el carrito no puede validar disponibilidad ni el checkout puede reservar. El delta debe incluir `stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0)`.
 
-### 2.5 `audit_events` (delta en `catalog_db`)
+### 2.5 `audit_events` en `catalog_db`
 
 | Columna | Tipo | Regla |
 |---|---|---|
@@ -128,9 +128,9 @@ El carrito guarda solo presentación y cantidad; el precio y el stock se recalcu
 |---|---|---|---|
 | `id` | `UUID` | PK | — |
 | `usuario_id` | `UUID` | NOT NULL, referencia lógica | — |
-| `numero_pedido` | `VARCHAR(40)` | NOT NULL, UNIQUE | **Requerido** |
-| `cliente_email` | `VARCHAR(254)` | NULL | **Requerido** |
-| `estado` | `VARCHAR(20)` | CHECK de estados | **Ampliar** |
+| `numero_pedido` | `VARCHAR(40)` | NOT NULL, UNIQUE | Migración 008 |
+| `cliente_email` | `VARCHAR(255)` | NULL | Migración 008 |
+| `estado` | `VARCHAR(20)` | CHECK de estados | Migración 008 |
 | `total_cop` | `NUMERIC(12,2)` | CHECK `>= 0` | — |
 | `envio_nombre_destinatario` | `VARCHAR(150)` | NOT NULL | — |
 | `envio_telefono` | `VARCHAR(20)` | NOT NULL | — |
@@ -144,11 +144,11 @@ CHECK de estado requerido:
 
 ```sql
 CHECK (estado IN (
-  'pagado_simulado', 'preparing', 'shipped', 'delivered', 'cancelado'
+  'paid', 'preparing', 'shipped', 'delivered', 'cancelled'
 ))
 ```
 
-El contrato público expone `paid`, `preparing`, `shipped`, `delivered` y `cancelled`; `paid` se escribe como `pagado_simulado` y `cancelled` como `cancelado` mientras se mantenga la compatibilidad.
+Los estados almacenados y expuestos por el backend son `paid`, `preparing`, `shipped`, `delivered` y `cancelled`.
 
 ### 3.4 `items_pedido`
 
@@ -178,9 +178,9 @@ El pago es simulado en la beta; no hay integración con pasarela.
 | Columna | Tipo | Regla |
 |---|---|---|
 | `id` | `UUID` | PK |
-| `scope` | `VARCHAR(80)` | NOT NULL |
-| `key` | `UUID` | NOT NULL |
-| `body_hash` | `CHAR(64)` | NOT NULL |
+| `scope` | `VARCHAR(120)` | NOT NULL |
+| `key` | `VARCHAR(120)` | NOT NULL; UUID validado por la API |
+| `body_hash` | `VARCHAR(64)` | NOT NULL |
 | `status` | `VARCHAR(20)` | NOT NULL, `pending` o `completed` |
 | `response_json` | `JSONB` | NULL |
 | `created_at` | `TIMESTAMPTZ` | NOT NULL, DEFAULT `now()` |
@@ -202,7 +202,7 @@ Semántica:
 5. Un reintento con estado `completed` devuelve `response_json` sin repetir la acción.
 6. Si la transacción falla, la fila `pending` se revierte con ella.
 
-### 3.8 `audit_events` (delta en `orders_db`)
+### 3.8 `audit_events` en `orders_db`
 
 Misma forma que en `catalog_db`, sin `ip`/`user_agent` en la versión actual del repositorio:
 
@@ -241,20 +241,31 @@ Acciones registradas: `ADDRESS_CREATED`, `ADDRESS_UPDATED`, `ORDER_CREATED`, `OR
 
 El stock se descuenta en `catalog_db` mediante las rutas internas. Si la transacción de `orders_db` falla después de reservar, el backend llama a la compensación `POST /internal/v1/stock/releases`; un fallo de compensación se registra en logs y requiere revisión operativa.
 
-## 5. Deltas requeridos antes de usar PostgreSQL real
+## 5. Deltas cubiertos por las migraciones 007/008
+
+Las migraciones 007 y 008 alinean bases existentes con el backend. Los objetos de pedidos
+ya estaban presentes en la instalación nueva (`init/004_orders_db.sql`) y en la migración
+histórica 006; la 008 los reconcilia sin depender de que esa migración se haya ejecutado.
+Para pedidos heredados sin historial, la 008 registra su estado actual con la fecha original
+de creación como evento inicial.
+El inventario preexistente se inicializa conservadoramente en cero: no se inventan
+existencias para datos ya cargados. El seed de demostración asigna 20 unidades por
+presentación únicamente cuando crea una fila nueva.
 
 | # | Base | Objeto | Cambio |
 |---|---|---|---|
-| 1 | `catalog_db` | `presentaciones` | Agregar `stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0)`. |
-| 2 | `catalog_db` | `familias_olfativas` | Agregar `slug VARCHAR(120) NOT NULL UNIQUE` y `activa BOOLEAN NOT NULL DEFAULT TRUE`. |
-| 3 | `catalog_db` | `audit_events` | Crear tabla e índices de auditoría. |
-| 4 | `orders_db` | `pedidos` | Agregar `numero_pedido VARCHAR(40) NOT NULL UNIQUE` y `cliente_email VARCHAR(254)`. |
-| 5 | `orders_db` | `pedidos` | Ampliar el CHECK de `estado` a `pagado_simulado`, `preparing`, `shipped`, `delivered`, `cancelado`. |
-| 6 | `orders_db` | `order_status_history` | Crear tabla e índice `(pedido_id, creado_en)`. |
-| 7 | `orders_db` | `idempotency_keys` | Crear tabla, `UNIQUE (scope, key)` e índice de purga. |
-| 8 | `orders_db` | `audit_events` | Crear tabla e índices de auditoría. |
+| 1 | `catalog_db` | `presentaciones` | `stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0)`. |
+| 2 | `catalog_db` | `familias_olfativas` | `slug VARCHAR(120) NOT NULL UNIQUE` y `activa BOOLEAN NOT NULL DEFAULT TRUE`; slug de respaldo sin colisiones. |
+| 3 | `catalog_db` | `audit_events` | Tabla e índices para auditoría del catálogo. |
+| 4 | `orders_db` | `pedidos` | `numero_pedido VARCHAR(40) NOT NULL UNIQUE` y `cliente_email VARCHAR(255)`. |
+| 5 | `orders_db` | `pedidos` | CHECK con estados canónicos en inglés; normaliza estados históricos equivalentes. |
+| 6 | `orders_db` | `order_status_history` | Tabla, CHECK e índice `(pedido_id, creado_en)`. |
+| 7 | `orders_db` | `idempotency_keys` | Tabla, `UNIQUE (scope, key)`, CHECK e índice de purga. |
+| 8 | `orders_db` | `audit_events` | Tabla e índices para auditoría de pedidos. |
 
-Mientras los deltas no se apliquen, `npm test` y el tipado funcionan con repositorios falsos, pero un checkout real contra PostgreSQL fallará en las columnas o tablas faltantes.
+`infra/docker/initdb/00-init.sh` ejecuta estas migraciones en nuevas instalaciones. Para una
+base ya inicializada, deben aplicarse explícitamente según `Databases/migrations/README.md`.
+La validación de estructura y seed está en `Databases/tests/validate_backend_contract.sql`.
 
 ## 6. Reglas de seguridad y consistencia
 

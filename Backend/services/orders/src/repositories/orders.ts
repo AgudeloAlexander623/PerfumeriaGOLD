@@ -334,23 +334,21 @@ async function loadOrder(
     return null;
   }
 
-  const [items, payment, history] = await Promise.all([
-    db.query<OrderItemRow>(
-      `SELECT id, presentacion_id, nombre_producto, nombre_marca, tamano_ml,
-              precio_unitario_cop, cantidad
-         FROM items_pedido WHERE pedido_id = $1 ORDER BY nombre_producto`,
-      [orderId],
-    ),
-    db.query<PaymentRow>(
-      `SELECT metodo, estado FROM pagos WHERE pedido_id = $1`,
-      [orderId],
-    ),
-    db.query<StatusRow>(
-      `SELECT estado, creado_en FROM order_status_history
-        WHERE pedido_id = $1 ORDER BY creado_en ASC`,
-      [orderId],
-    ),
-  ]);
+  const items = await db.query<OrderItemRow>(
+    `SELECT id, presentacion_id, nombre_producto, nombre_marca, tamano_ml,
+            precio_unitario_cop, cantidad
+       FROM items_pedido WHERE pedido_id = $1 ORDER BY nombre_producto`,
+    [orderId],
+  );
+  const payment = await db.query<PaymentRow>(
+    `SELECT metodo, estado FROM pagos WHERE pedido_id = $1`,
+    [orderId],
+  );
+  const history = await db.query<StatusRow>(
+    `SELECT estado, creado_en FROM order_status_history
+      WHERE pedido_id = $1 ORDER BY creado_en ASC`,
+    [orderId],
+  );
 
   const statusChanges: StatusChange[] = history.rows.map((entry) => ({
     status: fromDbStatus(entry.estado),

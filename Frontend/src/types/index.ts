@@ -1,1 +1,1 @@
-export type { FeaturedProduct } from './catalog'
+export type { ProductListResponse, ProductSummary } from './catalog'

@@ -1,9 +1,15 @@
+import { useState } from 'react'
 import { useHeaderSearch, useTheme, useUserMenu } from '../hooks'
 
-export const Navbar = () => {
+type Props = {
+  onSearch?: (searchTerm: string) => void
+}
+
+export const Navbar = ({ onSearch }: Props) => {
   const { isLight, toggle } = useTheme()
   const { open: searchOpen, setOpen: setSearchOpen, wrapperRef: searchWrapperRef, inputRef: searchInputRef } = useHeaderSearch()
   const { open: menuOpen, setOpen: setMenuOpen, wrapperRef: menuWrapperRef } = useUserMenu()
+  const [searchTerm, setSearchTerm] = useState('')
 
   return (
     <header className="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
@@ -38,7 +44,9 @@ export const Navbar = () => {
                 className="flex items-center"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  // CONECTAR CON BACKEND: GET /api/products/search?q=
+                  onSearch?.(searchTerm.trim())
+                  setSearchOpen(false)
+                  document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })
                 }}
               >
                 <input
@@ -48,6 +56,8 @@ export const Navbar = () => {
                   type="search"
                   placeholder="Buscar perfume o marca..."
                   aria-label="Buscar perfume o marca"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
                   className="w-56 bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded-full px-4 py-1 text-xs focus:border-primary focus:ring-0 focus:outline-none"
                 />
               </form>

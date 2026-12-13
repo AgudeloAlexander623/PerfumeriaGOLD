@@ -12,8 +12,13 @@ INSERT INTO marcas (nombre, slug) VALUES
     ('Aromas Lumbre',     'aromas-lumbre')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO familias_olfativas (nombre) VALUES
-    ('Citrica'), ('Floral'), ('Amaderada'), ('Oriental'), ('Acuatica'), ('Aromatica')
+INSERT INTO familias_olfativas (nombre, slug) VALUES
+    ('Citrica', 'citrica'),
+    ('Floral', 'floral'),
+    ('Amaderada', 'amaderada'),
+    ('Oriental', 'oriental'),
+    ('Acuatica', 'acuatica'),
+    ('Aromatica', 'aromatica')
 ON CONFLICT DO NOTHING;
 
 -- =====================================================
@@ -76,7 +81,7 @@ ON CONFLICT DO NOTHING;
 -- =====================================================
 -- Presentaciones: 30, 50 y 100 ml por producto (precios de referencia en COP)
 -- =====================================================
-INSERT INTO presentaciones (producto_id, sku, tamano_ml, precio_cop)
+INSERT INTO presentaciones (producto_id, sku, tamano_ml, precio_cop, stock)
 SELECT p.id,
        'PP-' || c.codigo || '-' || t.ml,
        t.ml,
@@ -84,7 +89,8 @@ SELECT p.id,
            WHEN 30  THEN c.precio_30
            WHEN 50  THEN round(c.precio_30 * 1.6, -3)
            ELSE          round(c.precio_30 * 2.7, -3)
-       END
+       END,
+       20
 FROM tmp_catalogo c
 JOIN productos p ON p.slug = c.slug
 CROSS JOIN (VALUES (30), (50), (100)) AS t(ml)

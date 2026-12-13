@@ -33,7 +33,9 @@ services:
       # Inicializa security_db, catalog_db y orders_db (solo la primera vez que se crea el volumen)
       - ./infra/docker/initdb/00-init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro
       - ./Databases/init:/opt/db/init:ro
+      - ./Databases/migrations:/opt/db/migrations:ro
       - ./Databases/seeds:/opt/db/seeds:ro
+      - ./Databases/tests:/opt/db/tests:ro
     # Exponer al host solo si necesitas inspeccionar la DB (opcional):
     # ports:
     #   - "${DB_PORT:-5432}:5432"

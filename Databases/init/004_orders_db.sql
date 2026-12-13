@@ -35,7 +35,7 @@ CREATE TABLE items_carrito (
 CREATE TABLE pedidos (
     id                        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     usuario_id                UUID          NOT NULL,
-    numero_pedido             VARCHAR(30)   NOT NULL UNIQUE,
+    numero_pedido             VARCHAR(40)   NOT NULL UNIQUE,
     estado                    VARCHAR(20)   NOT NULL DEFAULT 'paid'
                               CHECK (estado IN ('paid', 'preparing', 'shipped', 'delivered', 'cancelled')),
     total_cop                 NUMERIC(12,2) NOT NULL CHECK (total_cop >= 0),

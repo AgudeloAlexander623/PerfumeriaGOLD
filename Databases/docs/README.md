@@ -1,6 +1,6 @@
 # Bases de datos — Perfumes GOLD
 
-> **Estado:** esquemas completos; deltas de integración pendientes de aplicar en PostgreSQL.
+> **Estado:** migraciones 007/008 preparadas para alinear los esquemas con el backend.
 > **Dueño del esquema:** equipo de base de datos.
 > **Relacionados:** [`docs/data-contracts.md`](../../docs/data-contracts.md), [ADR-0004](../../docs/adr/0004-propiedad-datos.md), [`docs/architecture.md`](../../docs/architecture.md).
 >
@@ -30,6 +30,8 @@ No hay tablas ni joins compartidos entre bases.
 | [`init/002_security_db.sql`](../init/002_security_db.sql) | Esquema de seguridad. |
 | [`init/003_catalog_db.sql`](../init/003_catalog_db.sql) | Esquema de catálogo. |
 | [`init/004_orders_db.sql`](../init/004_orders_db.sql) | Esquema de pedidos. |
+| [`migrations/007_catalog_backend_contract.sql`](../migrations/007_catalog_backend_contract.sql) | Contrato de catálogo: stock, familias y auditoría. |
+| [`migrations/008_orders_backend_contract.sql`](../migrations/008_orders_backend_contract.sql) | Contrato de pedidos: estados, historial, idempotencia y auditoría. |
 | [`migrations/001_agregar_manager_y_permisos.sql`](../migrations/001_agregar_manager_y_permisos.sql) | Rol manager y permisos. |
 | [`seeds/001_roles.sql`](../seeds/001_roles.sql) | Roles `cliente` y `admin`. |
 | [`seeds/002_catalogo.sql`](../seeds/002_catalogo.sql) | Catálogo de ejemplo. |
@@ -41,8 +43,10 @@ No hay tablas ni joins compartidos entre bases.
 2. `init/002_security_db.sql`.
 3. `init/003_catalog_db.sql`.
 4. `init/004_orders_db.sql`.
-5. `migrations/001_agregar_manager_y_permisos.sql`.
-6. Seeds `001`, `002` y `003`.
+5. `migrations/001_agregar_manager_y_permisos.sql` solo si se usa el camino manual de seguridad; coordinarlo con Alembic.
+6. Migraciones `007` y `008` (Docker las aplica automáticamente).
+7. Seeds `001`, `002` y `003`.
+8. Validación en una base desechable: `tests/validate_backend_contract.sql`.
 
 `security_db` también se crea desde Docker Compose y se migra con Alembic. No mezclar ambos caminos sin revisar el estado de la base.
 
@@ -54,18 +58,18 @@ Los diagramas están en [`docs/diagrams/`](../../docs/diagrams/):
 - [`er-catalog_db.drawio`](../../docs/diagrams/er-catalog_db.drawio)
 - [`er-orders_db.drawio`](../../docs/diagrams/er-orders_db.drawio)
 
-## 6. Estado y deltas pendientes
+## 6. Estado de integración
 
-Los esquemas están completos, pero [`data-contracts.md`](../../docs/data-contracts.md) §5 registra los cambios que la base debe aplicar antes de operar contra PostgreSQL real:
+Las migraciones 007/008 completan los deltas descritos en [`data-contracts.md`](../../docs/data-contracts.md) §5:
 
 - `stock` en presentaciones.
 - `slug` y `activa` en familias olfativas.
-- Columnas de pedidos (`numero_pedido`, `cliente_email`).
-- Historial de estados.
-- Idempotencia.
-- Auditoría.
+- Número/email de pedido y estados canónicos.
+- Historial de estados, idempotencia y auditoría.
 
-Mientras esos deltas no se apliquen, las pruebas unitarias usan repositorios falsos y un checkout real puede fallar.
+Docker solo aplica automáticamente los scripts cuando inicializa un volumen nuevo. Las bases
+ya existentes requieren aplicar explícitamente 007 y 008; sus datos se preservan y el stock
+histórico se inicializa en cero porque no hay inventario previo confiable.
 
 ## 7. Reglas
 
