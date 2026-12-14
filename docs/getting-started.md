@@ -1,6 +1,6 @@
 # Guía de inicio — Perfumes GOLD
 
-> **Estado:** redactado y verificado contra el repositorio (2026-12-05).
+> **Estado:** redactado y verificado contra el repositorio (2026-12-13).
 > **Alcance:** entorno local para frontend, backend, servicio de seguridad y bases de datos.
 > **Relacionados:** [`README.md`](../README.md), [`architecture.md`](architecture.md), [`data-contracts.md`](data-contracts.md), [`testing.md`](testing.md), [`deployment.md`](deployment.md).
 
@@ -14,7 +14,7 @@
 | npm | ≥ 10 | Workspaces y dependencias. |
 | Python | ≥ 3.12 | `security-service`. |
 | PostgreSQL | 16 | Bases `security_db`, `catalog_db` y `orders_db`. |
-| Docker + Docker Compose | Reciente | Alternativa para `security_db` y despliegue local. |
+| Docker + Docker Compose | Reciente | Entorno local completo recomendado. |
 | Git | Reciente | Clonar y versionar. |
 
 No se instalan paquetes globales. Todo va en `node_modules` o en un entorno virtual del proyecto.
@@ -108,50 +108,66 @@ uvicorn app.main:create_app --factory --reload --port 8000
 
 ---
 
-## 6. PostgreSQL
+## 6. PostgreSQL y datos locales
 
-### Opción A — PostgreSQL local
+El Compose de la raíz provisiona PostgreSQL 16 y las bases `security_db`, `catalog_db` y `orders_db`. En un volumen nuevo, el entrypoint ejecuta los esquemas, las migraciones 006/007 y los seeds seleccionados. En un volumen existente, PostgreSQL no vuelve a ejecutar esos scripts automáticamente.
 
-1. Crea las bases y ejecuta los scripts en orden:
-   [`Databases/init/001_crear_bases_de_datos.sql`](../Databases/init/001_crear_bases_de_datos.sql),
-   [`002_security_db.sql`](../Databases/init/002_security_db.sql),
-   [`003_catalog_db.sql`](../Databases/init/003_catalog_db.sql) y
-   [`004_orders_db.sql`](../Databases/init/004_orders_db.sql).
-2. Carga los seeds: [`001_roles.sql`](../Databases/seeds/001_roles.sql), [`002_catalogo.sql`](../Databases/seeds/002_catalogo.sql) y [`003_permisos.sql`](../Databases/seeds/003_permisos.sql).
-3. Aplica los deltas pendientes de [`data-contracts.md`](data-contracts.md) §5 antes de probar checkout real.
-
-### Opción B — Solo `security_db` con Docker Compose
+Antes de cambiar una base existente, respáldala y valida el archivo:
 
 ```bash
-cd Backend
-cp .env.example .env
-# Define SECURITY_DB_PASSWORD en .env
-docker compose up security-db
+set -e
+mkdir -p "$HOME/backups/perfumesgold"
+backup="$HOME/backups/perfumesgold/catalog_db_pre_migration_$(date +%Y%m%d_%H%M%S).dump"
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d catalog_db -Fc' > "$backup"
+pg_restore --list < "$backup" >/dev/null
 ```
 
-El compose del backend **solo provisiona `security_db`**. `catalog_db` y `orders_db` deben existir en un PostgreSQL accesible.
+Aplica la migración de catálogo sin borrar ni recrear el volumen:
+
+```bash
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f -' \
+  < Databases/migrations/007_catalogo_backend.sql
+```
+
+El seed [`002_catalogo.sql`](../Databases/seeds/002_catalogo.sql) usa `ON CONFLICT DO NOTHING`; repetirlo no duplica productos ni presentaciones y no restablece el stock existente:
+
+```bash
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f -' \
+  < Databases/seeds/002_catalogo.sql
+```
+
+Comprueba los conteos con las consultas de [docker-runbook.md](docker-runbook.md). Para ejecutar PostgreSQL fuera de Compose, crea las tres bases y aplica en orden los scripts de [`Databases/init/`](../Databases/init/), las migraciones requeridas y los seeds.
 
 ---
 
-## 7. Docker Compose completo
+## 7. Docker Compose completo (recomendado)
+
+Ejecuta estos comandos desde la raíz del repositorio. Usa el Compose raíz, no `Backend/docker-compose.yml`, que es una configuración parcial con otro contrato de variables.
 
 ```bash
-cd Backend
 cp .env.example .env
-# Define: SECURITY_DB_PASSWORD, JWT_PRIVATE_KEY,
-# CATALOG_DATABASE_URL, ORDERS_DATABASE_URL e INTERNAL_SERVICE_TOKEN
-docker compose up --build
+cd Backend && npm install && npm run jwt:keys && cd ..
 ```
 
-| Servicio | Puerto publicado | Nota |
-|---|---|---|
-| Gateway | 3000 | Único punto público. |
-| Security | Interno 8000 | Sin puerto al host. |
-| Catálogo | Interno 3001 | Sin puerto al host. |
-| Pedidos | Interno 3002 | Sin puerto al host. |
-| `security-db` | Interno 5432 | Volumen `security-db-data`. |
+Pega la clave privada de desarrollo generada en `JWT_PRIVATE_KEY` dentro del `.env` raíz y levanta el stack:
 
-> **Limitación conocida:** el compose usa `context: ../security/security-service`, pero el servicio vive en `microservices/security/security-service`. Mientras esa ruta no se corrija en el código, `docker compose up --build` falla al construir `security`. La corrección es un cambio de infraestructura, no de documentación.
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+| Servicio | URL/puerto local | Exposición |
+|---|---|---|
+| Frontend | `http://localhost:5173` | Host |
+| Gateway | `http://localhost:3000` | Host |
+| Security / JWKS | `http://localhost:8000` | Host |
+| Catálogo | `catalog:3001` | Solo red Docker |
+| Pedidos | `orders:3002` | Solo red Docker |
+| PostgreSQL | `db:5432` | Solo red Docker |
+
+La guía operativa, las comprobaciones y el procedimiento de actualización de volúmenes existentes están en [docker-runbook.md](docker-runbook.md).
 
 ---
 

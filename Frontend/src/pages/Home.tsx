@@ -1,7 +1,10 @@
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { MainLayout } from '../layouts/MainLayout'
 import { Hero } from '../components/Hero'
 import { HowItWorks } from '../components/HowItWorks'
 import { FeaturedCatalog } from '../components/FeaturedCatalog'
+import type { CatalogFilters } from '../types/catalog'
 
 const benefits = [
   { icon: 'water_drop', title: 'PRESENTACIONES', desc: '30, 50 y 100 ml' },
@@ -10,9 +13,26 @@ const benefits = [
   { icon: 'receipt_long', title: 'HISTORIAL', desc: 'Todos tus pedidos' },
 ]
 
+/** Mantiene filtros y búsqueda en un único estado para compartirlos con la navegación. */
 export const Home = () => {
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState<CatalogFilters>(() => ({
+    page: 1,
+    pageSize: 9,
+    sort: 'relevance',
+    q: searchParams.get('q') || undefined,
+  }))
+
+  const updateSearch = (query: string) => {
+    setFilters((current) => ({ ...current, q: query || undefined, page: 1 }))
+  }
+
+  const updateFilters = (updates: Partial<CatalogFilters>) => {
+    setFilters((current) => ({ ...current, ...updates, page: 1 }))
+  }
+
   return (
-    <MainLayout>
+    <MainLayout onSearch={updateSearch}>
       <Hero />
 
       <div className="max-w-6xl mx-auto px-8 py-12 flex flex-col gap-16">
@@ -33,7 +53,7 @@ export const Home = () => {
         </section>
 
         <HowItWorks />
-        <FeaturedCatalog />
+        <FeaturedCatalog filters={filters} onFilterChange={updateFilters} />
 
         <section className="bg-surface-container-low border border-outline-variant rounded-lg py-12 px-8 text-center flex flex-col items-center gap-1">
           <span className="font-label text-[11px] font-semibold text-primary uppercase tracking-widest">VENTAS AL POR MAYOR</span>

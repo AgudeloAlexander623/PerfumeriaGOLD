@@ -147,7 +147,7 @@ El profesor probará estos puntos sobre la versión desplegada (README, sección
 | Q-03 | Las fechas usan ISO 8601 UTC y los precios COP con IVA incluido. | Revisión |
 | Q-04 | Los identificadores son UUID. | Revisión |
 | Q-05 | La documentación de cada componente está actualizada. | Enlaces en `docs/` |
-| Q-06 | La integración continua pasa (lint y pruebas). | Estado del pipeline |
+| Q-06 | La integración continua pasa (lint, typecheck, build, pruebas y contratos). | Ejecución verde del workflow de GitHub Actions |
 
 ---
 
@@ -155,9 +155,9 @@ El profesor probará estos puntos sobre la versión desplegada (README, sección
 
 | ID | Criterio | Evidencia |
 |---|---|---|
-| I-01 | La beta está en una **URL pública con HTTPS**. | Enlace funcionando |
-| I-02 | `docker-compose` levanta servicios y bases de datos con un solo comando. | Guía reproducible |
-| I-03 | El *seed* carga los 25 a 30 productos de forma idempotente. | Ejecución doble |
+| I-01 | La beta está en una **URL pública con HTTPS**. | Enlace funcionando y certificado válido |
+| I-02 | `docker-compose` levanta servicios y bases de datos con un solo comando. | Guía reproducible y smoke test de CI |
+| I-03 | El *seed* carga los 25 a 30 productos de forma idempotente. | Conteo antes y después de repetir el seed |
 | I-04 | Solo el gateway es accesible desde internet; los servicios internos y PostgreSQL no. | Revisión |
 | I-05 | Los contenedores se ejecutan con un usuario sin privilegios. | Revisión |
 
@@ -175,6 +175,8 @@ Cada criterio se cierra adjuntando su evidencia en la tarjeta del tablero. Tabla
 | Infraestructura (I-01 a I-05) | 5 | | |
 
 > La evidencia puede ser un video corto, una captura, la respuesta de la API o una prueba automática. Sin evidencia, el criterio no se marca.
+>
+> La ejecución local del 2026-12-13 pasó lint, typecheck, build y pruebas frontend/backend, y validó los cuatro contratos OpenAPI sin errores. Esto no cierra Q-06 hasta tener una ejecución verde de GitHub Actions. I-01 sigue pendiente: faltan proveedor de hosting y dominio.
 
 ---
 

@@ -1,6 +1,6 @@
 # Despliegue — Perfumes GOLD
 
-> **Estado:** actualizado (2026-12-13). Describe el Compose local canónico y las limitaciones actuales del repositorio.
+> **Estado:** actualizado (2026-12-13). Describe el Compose local canónico, las verificaciones de CI y los requisitos aún pendientes para la demo pública.
 > **Alcance:** Docker Compose local, variables, secretos, bases de datos y checklist previo a la demo.
 > **Relacionados:** [`getting-started.md`](getting-started.md), [`architecture.md`](architecture.md), [`security.md`](security.md), [`automation.md`](automation.md).
 
@@ -12,9 +12,9 @@
 |---|---|---|
 | Local sin Docker | Desarrollo diario con Node, Python y PostgreSQL local. | Disponible |
 | Docker Compose | Levantar frontend, gateway, servicios y las tres bases. | Disponible para desarrollo local |
-| Demo / producción | Proveedor por definir, HTTPS y secretos reales. | Pendiente |
+| Demo / producción | URL pública HTTPS, proveedor y dominio por definir. | Requerido para cumplir I-01; pendiente |
 
-La beta se puede demostrar en local. El despliegue público no es un requisito de aceptación.
+El stack puede verificarse localmente; la beta no cumple el criterio I-01 hasta que exista una URL pública HTTPS.
 
 ---
 
@@ -48,9 +48,9 @@ Los servicios comparten la red privada `app`. `orders` llama a `catalog` directa
 
 1. **Compose backend-only:** [`Backend/docker-compose.yml`](../Backend/docker-compose.yml) es una alternativa parcial; para el stack completo usa el Compose raíz.
 2. **Volúmenes existentes:** los scripts de inicialización de PostgreSQL solo corren al crear un volumen nuevo. Aplica explícitamente los deltas de [`data-contracts.md`](data-contracts.md) en bases ya existentes.
-3. **Producción:** proveedor, HTTPS y publicación segura de servicios aún deben configurarse.
+3. **Demo pública:** proveedor, dominio, HTTPS y publicación segura de servicios aún deben configurarse. El Compose raíz es para desarrollo/CI, no debe publicarse directamente.
 4. **n8n:** no forma parte del despliegue. Su diseño está en [`automation.md`](automation.md) y su instalación local en `infra/n8n/`; no se publica.
-5. **CI/CD:** no hay workflow de despliegue; la propuesta está en [`testing.md`](testing.md) §6.
+5. **CI/CD:** [`ci.yml`](../.github/workflows/ci.yml) valida código, OpenAPI y arranque del Compose; no hay workflow de despliegue continuo.
 
 > Estas limitaciones son de infraestructura. Corregirlas requiere cambios de código o del compose, fuera del alcance de la documentación.
 
@@ -83,8 +83,10 @@ Reglas:
 | Base | Responsable | Cómo se crea |
 |---|---|---|
 | `security_db` | Equipo de seguridad | Servicio `db` en el Compose raíz + migraciones Alembic. |
-| `catalog_db` | Equipo de datos | [`Databases/init/003_catalog_db.sql`](../Databases/init/003_catalog_db.sql) + deltas. |
-| `orders_db` | Equipo de datos | [`Databases/init/004_orders_db.sql`](../Databases/init/004_orders_db.sql) + deltas. |
+| `catalog_db` | Equipo de datos | [`Databases/init/003_catalog_db.sql`](../Databases/init/003_catalog_db.sql) + [`007_catalogo_backend.sql`](../Databases/migrations/007_catalogo_backend.sql). |
+| `orders_db` | Equipo de datos | [`Databases/init/004_orders_db.sql`](../Databases/init/004_orders_db.sql) + [`006_orders_codigo_schema.sql`](../Databases/migrations/006_orders_codigo_schema.sql). |
+
+El Compose raíz aplica esos dos deltas en una base nueva antes de cargar el catálogo de demostración. En volúmenes existentes, respaldar las bases y ejecutar los scripts de migración explícitamente; el init de PostgreSQL no se repite sobre un volumen ya creado.
 
 Migraciones de seguridad:
 
@@ -100,6 +102,7 @@ Los seeds están en [`Databases/seeds/`](../Databases/seeds/). El esquema y las 
 ## 6. Checklist previo a la demo
 
 - [ ] Variables obligatorias definidas en `.env`.
+- [ ] Workflow CI en verde, incluido el smoke test del Compose y la repetibilidad del seed.
 - [ ] `security_db` creada y migrada.
 - [ ] `catalog_db` y `orders_db` creadas con los deltas aplicados.
 - [ ] Gateway responde `/health`.
@@ -108,6 +111,7 @@ Los seeds están en [`Databases/seeds/`](../Databases/seeds/). El esquema y las 
 - [ ] Login y refresh funcionan contra la base real.
 - [ ] Frontend apunta al gateway correcto.
 - [ ] Logs sin secretos ni datos personales.
+- [ ] Demo pública responde por HTTPS con certificado válido y URL documentada.
 - [ ] n8n no está expuesto.
 - [ ] El puerto de `security` solo se publica en desarrollo local, no en producción.
 
@@ -155,4 +159,4 @@ El rollback de base de datos exige backup previo; no se improvisa sobre datos re
 
 ---
 
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-13

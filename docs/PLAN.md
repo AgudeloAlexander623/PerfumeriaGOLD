@@ -111,7 +111,7 @@ Cuando se elija el framework se instalarán sus plugins en cada servicio, no en 
 
 ## 8. Próximos pasos
 
-1. Continuar con pruebas E2E contra PostgreSQL real.
+1. Ejecutar por fases el [plan de integración PostgreSQL, E2E y auditoría](testing.md). Los E2E de negocio dependen de completar primero los flujos frontend.
 2. Autorizar e implementar CU-06, CU-24 y la agregación pública de auditoría CU-23 como tareas independientes si se requieren.
 3. Continuar con el endurecimiento del gateway y CI.
 

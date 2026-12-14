@@ -7,6 +7,6 @@ describe('Hero', () => {
     render(<Hero />)
     expect(screen.getByText(/Explora, elige y compra tu/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'VER CATÁLOGO' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'CREAR CUENTA' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'CREAR CUENTA' })).toHaveAttribute('href', '/register')
   })
 })

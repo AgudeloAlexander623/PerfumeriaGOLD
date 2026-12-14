@@ -377,9 +377,32 @@ URLs:
 
 Conexión front ↔ back: el navegador usa `VITE_API_URL` (por defecto `http://localhost:3000`, gateway). Gateway y security permiten el origen del front con `CORS_ORIGINS` (por defecto `http://localhost:5173`). Si cambias puertos/orígenes, actualiza ambas variables y reconstruye el frontend (`docker compose build frontend`).
 
-Detener: `docker compose down` (agrega `-v` para borrar el volumen de Postgres).
+Detener sin perder datos: `docker compose down`. No agregues `-v`: elimina el volumen de PostgreSQL.
 
-> Nota: `catalog_db` y `orders_db` se inicializan con `Databases/init/` + seeds seleccionados (ver `infra/docker/initdb/00-init.sh`). El servicio de seguridad ejecuta `alembic upgrade head` al iniciar. Si el backend requiere deltas de esquema pendientes, algunas rutas pueden fallar hasta aplicarlos (ver `docs/data-contracts.md`). Guía: [`docs/docker-runbook.md`](docs/docker-runbook.md).
+> `docker compose down` conserva los datos. No uses `docker compose down -v` para actualizar el esquema: ese comando elimina el volumen.
+
+En un volumen existente, el entrypoint no vuelve a ejecutar migraciones ni seeds. Antes de cambiar `catalog_db`, crea y valida un respaldo:
+
+```bash
+set -e
+mkdir -p "$HOME/backups/perfumesgold"
+backup="$HOME/backups/perfumesgold/catalog_db_pre_migration_$(date +%Y%m%d_%H%M%S).dump"
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d catalog_db -Fc' > "$backup"
+pg_restore --list < "$backup" >/dev/null
+```
+
+Aplica la migración de catálogo y el seed de forma controlada, sin borrar volúmenes:
+
+```bash
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f -' \
+  < Databases/migrations/007_catalogo_backend.sql
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f -' \
+  < Databases/seeds/002_catalogo.sql
+```
+
+Repetir el seed es seguro: usa `ON CONFLICT DO NOTHING`. Verifica productos, marcas y categorías con `curl --fail` contra `http://localhost:3000/api/v1/products`, `/brands` y `/categories`. La guía detallada de respaldo, migración y conteos está en [`docs/docker-runbook.md`](docs/docker-runbook.md).
 
 ### 8.2 Frontend (modo local sin Docker)
 

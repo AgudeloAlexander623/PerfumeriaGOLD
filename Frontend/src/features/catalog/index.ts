@@ -1,1 +1,6 @@
-export { featuredProducts } from './featuredProducts'
+export {
+  fetchBrands,
+  fetchCategories,
+  fetchProduct,
+  fetchProducts,
+} from './catalogApi'

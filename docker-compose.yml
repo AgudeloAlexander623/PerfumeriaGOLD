@@ -33,16 +33,39 @@ services:
       # Inicializa security_db, catalog_db y orders_db (solo la primera vez que se crea el volumen)
       - ./infra/docker/initdb/00-init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro
       - ./Databases/init:/opt/db/init:ro
+      - ./Databases/migrations:/opt/db/migrations:ro
       - ./Databases/seeds:/opt/db/seeds:ro
     # Exponer al host solo si necesitas inspeccionar la DB (opcional):
     # ports:
     #   - "${DB_PORT:-5432}:5432"
+    # Verifica columnas de catálogo y pedidos antes de iniciar los servicios que dependen de PostgreSQL.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-perfumesgold} -d postgres"]
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -U ${POSTGRES_USER:-perfumesgold} -d postgres &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d catalog_db -Atqc
+          "SELECT (SELECT count(*) FROM productos) > 0
+          AND (SELECT count(*) FROM presentaciones) >= 90
+          AND EXISTS (SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'presentaciones' AND column_name = 'stock')"
+          | grep -qx t &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d catalog_db -Atqc
+          "SELECT EXISTS (SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'familias_olfativas' AND column_name = 'slug')
+          AND EXISTS (SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'familias_olfativas' AND column_name = 'activa')"
+          | grep -qx t &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d orders_db -Atqc
+          "SELECT to_regclass('public.idempotency_keys') IS NOT NULL
+          AND to_regclass('public.order_status_history') IS NOT NULL"
+          | grep -qx t &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d security_db -Atqc
+          'SELECT 1' | grep -qx 1
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 10s
+      start_period: 15s
 
   security:
     build:

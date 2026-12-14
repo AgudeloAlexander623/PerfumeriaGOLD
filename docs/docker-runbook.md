@@ -80,7 +80,7 @@ Detener (conserva datos):
 docker compose down
 ```
 
-Reset completo (borra volumen Postgres; **destruye datos locales**):
+Reset completo (borra el volumen Postgres y **destruye datos locales**; no usar para aplicar migraciones):
 
 ```bash
 docker compose down -v
@@ -91,13 +91,59 @@ docker compose down -v
 En el primer arranque (volumen vacío) `db` ejecuta:
 - `infra/docker/initdb/00-init.sh`
 - `Databases/init/001-004` (crea `security_db`, `catalog_db`, `orders_db` y esquemas)
+- `Databases/migrations/006_orders_codigo_schema.sql` y `007_catalogo_backend.sql` (alinea los esquemas de pedidos y catálogo)
 - Seeds: `Databases/seeds/002_catalogo.sql` (y `001/003` si existen/no comentados)
 
 `security` ejecuta `alembic upgrade head` al iniciar (requiere `JWT_PRIVATE_KEY` y `SECURITY_DATABASE_URL` válidos en `.env`).
 
-> Importante: los esquemas init actuales pueden no incluir todos los deltas que espera el backend (ver `docs/data-contracts.md` y `Databases/migrations/`). Para orders existe `Databases/migrations/006_orders_codigo_schema.sql` para DBs existentes; el init `004_orders_db.sql` ya está alineado para DB fresca. Si un endpoint falla por columna/tabla faltante, aplicar la migración correspondiente antes de reintentar.
+> El healthcheck de `db` no queda verde hasta comprobar los esquemas migrados y las presentaciones del seed. Así `security`, `catalog` y `orders` no arrancan mientras el entrypoint de PostgreSQL todavía inicializa las bases.
+>
+> En volúmenes existentes, el entrypoint no vuelve a ejecutarse. No uses `docker compose down -v` para actualizar el esquema: conserva el volumen, respalda la base y aplica explícitamente las migraciones faltantes.
 
-## 7) Compose alternativo (solo backend) — NO mezclar
+### Actualizar catálogo en un volumen existente
+
+Desde la raíz del repositorio, respalda primero `catalog_db` y valida el dump:
+
+```bash
+set -e
+mkdir -p "$HOME/backups/perfumesgold"
+backup="$HOME/backups/perfumesgold/catalog_db_pre_migration_$(date +%Y%m%d_%H%M%S).dump"
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d catalog_db -Fc' > "$backup"
+pg_restore --list < "$backup" >/dev/null
+```
+
+Aplica el delta de catálogo y ejecuta el seed. La entrada estándar evita depender de que un contenedor ya creado tenga montado el directorio de migraciones:
+
+```bash
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f -' \
+  < Databases/migrations/007_catalogo_backend.sql
+
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f -' \
+  < Databases/seeds/002_catalogo.sql
+```
+
+La migración 007 es repetible. El seed usa `ON CONFLICT DO NOTHING`; se puede ejecutar otra vez para verificar que no duplica registros. Comprueba los datos:
+
+```bash
+docker compose exec -T db sh -c \
+  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d catalog_db -c "SELECT (SELECT count(*) FROM productos) AS productos, (SELECT count(*) FROM presentaciones) AS presentaciones, (SELECT count(*) FROM marcas) AS marcas, (SELECT count(*) FROM familias_olfativas) AS familias;"'
+```
+
+Para el seed de demostración se esperan 30 productos, 90 presentaciones, 6 marcas y 6 familias. El stock existente se conserva al repetir el seed.
+
+Valida las rutas públicas del catálogo a través del gateway:
+
+```bash
+for endpoint in products brands categories; do
+  curl --fail --silent --show-error \
+    --output /dev/null --write-out "$endpoint: %{http_code}\n" \
+    "http://localhost:3000/api/v1/$endpoint"
+done
+```
+
+## 8) Compose alternativo (solo backend) — NO mezclar
 
 `Backend/docker-compose.yml` es **parcial/aislado**: levanta `security-db + security + gateway + catalog + orders` (SIN frontend y SIN DBs de catalog/orders). Usa **otro contrato de variables** (`SECURITY_DB_PASSWORD`, y `CATALOG_DATABASE_URL/ORDERS_DATABASE_URL` deben apuntar a DBs ya existentes).
 

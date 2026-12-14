@@ -204,8 +204,10 @@ Reglas:
 ## 10. Validación
 
 ```bash
-npx --yes @redocly/cli lint docs/api/gateway.openapi.yaml docs/api/security.openapi.yaml docs/api/catalog.openapi.yaml docs/api/orders.openapi.yaml
+npx --yes @redocly/cli@2.91.0 lint docs/api/gateway.openapi.yaml docs/api/security.openapi.yaml docs/api/catalog.openapi.yaml docs/api/orders.openapi.yaml
 ```
+
+La misma versión se ejecuta en el workflow de CI para validar los cuatro contratos en cada pull request y push a `main`.
 
 ---
 

@@ -11,6 +11,10 @@ psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/init/002_secu
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/init/003_catalog_db.sql
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/init/004_orders_db.sql
 
+# Alinea catálogo y pedidos con el contrato que consumen los servicios.
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/006_orders_codigo_schema.sql
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/007_catalogo_backend.sql
+
 # Seeds (opcionales). 001/003 están comentados; 002 carga catálogo.
 # NOTA: NO ejecutar seeds 004/005 (inventario/calidades): dependen de migraciones
 # alternativas incompatibles con el backend actual (catálogo usa presentaciones.stock).

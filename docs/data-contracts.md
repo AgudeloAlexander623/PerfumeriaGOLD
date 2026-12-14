@@ -254,7 +254,9 @@ El stock se descuenta en `catalog_db` mediante las rutas internas. Si la transac
 | 7 | `orders_db` | `idempotency_keys` | Crear tabla, `UNIQUE (scope, key)` e índice de purga. |
 | 8 | `orders_db` | `audit_events` | Crear tabla e índices de auditoría. |
 
-Mientras los deltas no se apliquen, `npm test` y el tipado funcionan con repositorios falsos, pero un checkout real contra PostgreSQL fallará en las columnas o tablas faltantes.
+Para bases nuevas, el Compose raíz aplica los deltas de pedidos y catálogo durante la inicialización, antes del seed. En bases existentes, los scripts deben aplicarse explícitamente y con backup previo: `Databases/migrations/006_orders_codigo_schema.sql` y `Databases/migrations/007_catalogo_backend.sql`. `Databases/migrations/007_catalogo_backend.sql` es transaccional e idempotente para reejecución.
+
+La suite unitaria sigue usando repositorios falsos. El smoke test de Compose comprueba el catálogo con PostgreSQL real; no sustituye pruebas de integración de checkout, transacciones ni permisos de negocio.
 
 ## 6. Reglas de seguridad y consistencia
 
