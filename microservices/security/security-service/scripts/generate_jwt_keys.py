@@ -25,7 +25,7 @@ def main() -> None:
     )
 
     print("# Par de claves RS256 para desarrollo. No lo uses en producción.")
-    print("# Pega JWT_PRIVATE_KEY en security/security-service/.env.")
+    print("# Pega JWT_PRIVATE_KEY en microservices/security/security-service/.env.")
     print("# Los servicios Node pueden usar JWT_PUBLIC_KEY o el JWKS del servicio.")
     print(f"JWT_PRIVATE_KEY={to_base64(private_pem)}")
     print(f"JWT_PUBLIC_KEY={to_base64(public_pem)}")

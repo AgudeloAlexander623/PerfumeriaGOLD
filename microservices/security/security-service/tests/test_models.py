@@ -9,7 +9,11 @@ def test_users_table_contract() -> None:
     assert set(table.columns.keys()) >= {
         "id",
         "name",
+        "username",
         "email",
+        "phone_number",
+        "avatar_url",
+        "addresses",
         "password_hash",
         "role",
         "status",
@@ -18,6 +22,12 @@ def test_users_table_contract() -> None:
         "last_login_at",
         "failed_login_attempts",
         "locked_until",
+        "password_change_failed_attempts",
+        "password_change_locked_until",
+        "username_changed_at",
+        "email_changed_at",
+        "phone_number_changed_at",
+        "addresses_changed_at",
     }
 
     constraint_names = {constraint.name for constraint in table.constraints}

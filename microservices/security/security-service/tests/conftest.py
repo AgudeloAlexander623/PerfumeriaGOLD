@@ -86,6 +86,8 @@ def api_settings(
         jwt_private_key=private_pem,
         jwt_public_key=public_pem,
         cors_origins="http://localhost:5173",
+        smtp_host="smtp.test",
+        smtp_from_email="support@example.com",
     )
 
 

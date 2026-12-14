@@ -208,7 +208,7 @@ Los `.env` no se versionan; solo se versionan los `.env.example`.
 | `ModuleNotFoundError: cryptography` | Faltan dependencias del servicio | `pip install -e '.[dev]'` dentro de `security-service`. |
 | `ECONNREFUSED` a PostgreSQL | Base apagada o URL incorrecta | Revisar `DATABASE_URL` y el contenedor. |
 | Puerto ocupado | Otro proceso en 3000–3002 u 8000 | Cambiar `PORT` o detener el proceso. |
-| Compose falla al construir `security` | Contexto `../security/...` inexistente | Usar modo local o corregir la ruta en el compose. |
+| Compose falla al construir `security` | Ruta o configuración incorrecta | Confirmar `context: ./microservices/security/security-service` en el Compose raíz. |
 | Token inválido en el gateway | Clave pública distinta | Regenerar claves y alinear `JWT_PUBLIC_KEY`/JWKS. |
 
 ---

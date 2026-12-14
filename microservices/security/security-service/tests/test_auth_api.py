@@ -9,7 +9,8 @@ from fastapi.testclient import TestClient
 from tests.constants import AUDIENCE, ISSUER
 
 DEVELOPMENT_COOKIE = "ppd_refresh"
-STRONG_PASSWORD = "frase-secreta-larga-2026"
+# Frase de prueba larga que sigue la política de longitud de ADR-0011.
+STRONG_PASSWORD = "mi frase secreta larga 2026"
 
 
 # Crea una cuenta válida y devuelve el cuerpo 201 para reutilizarlo en pruebas.
@@ -108,7 +109,7 @@ def test_register_rejects_duplicate_email_case_insensitively(
         json={
             "name": "Otra Ana",
             "email": "ANA@example.com",
-            "password": "otra-frase-larga-2026",
+            "password": "otra frase privada y larga 2026",
         },
     )
 
@@ -199,7 +200,7 @@ def test_login_locks_account_after_failed_attempts(
     for _ in range(5):
         response = api_client.post(
             "/api/v1/auth/login",
-            json={"email": "ana@example.com", "password": "incorrecta-2026"},
+            json={"email": "ana@example.com", "password": "incorrecta segura 2026"},
         )
         assert response.status_code == 401
         assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"

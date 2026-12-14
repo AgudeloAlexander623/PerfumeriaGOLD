@@ -68,7 +68,14 @@ La lista de contraseñas comunes vive en `security-service` como recurso local, 
 6. Responder `204`.
 7. Exigir un nuevo inicio de sesión.
 
-### 5. Límites y abuso
+### 5. Recuperación
+
+- Solicitar recuperación siempre responde de forma genérica para evitar enumerar cuentas.
+- El token es aleatorio, de un solo uso, tiene expiración y se almacena solo como hash.
+- La entrega se realiza por SMTP cifrado; nunca se registra el token en logs.
+- Restablecer la contraseña invalida todas las sesiones del usuario.
+
+### 6. Límites y abuso
 
 - Login y cambio de contraseña tienen rate limit por IP y por cuenta.
 - Los intentos fallidos se cuentan por cuenta y por IP; un login exitoso reinicia el contador.
@@ -77,7 +84,7 @@ La lista de contraseñas comunes vive en `security-service` como recurso local, 
 - Umbral inicial confirmado para la beta: 5 intentos fallidos por cuenta/IP y bloqueo de 15 minutos, configurable con `LOGIN_MAX_FAILED_ATTEMPTS` y `LOGIN_LOCKOUT_MINUTES`.
 - Los intentos fallidos se registran sin contraseña, sin hash y sin token.
 
-### 6. Datos y pruebas
+### 7. Datos y pruebas
 
 - `users.password_hash` es `text not null`; nunca se selecciona en las respuestas.
 - Las pruebas deben cubrir: hash distinto por sal, verificación correcta, contraseña incorrecta, contraseña débil, contraseña común, contraseña igual al correo, rehash y cambio con revocación de sesiones.
@@ -102,17 +109,14 @@ La lista de contraseñas comunes vive en `security-service` como recurso local, 
 
 ## Pendientes
 
-- Agregar `argon2-cffi` a `pyproject.toml`.
-- Crear el validador compartido y la lista de contraseñas comunes.
-- Implementar el rehash al iniciar sesión.
-- Añadir las pruebas de la sección 6.
+- Configurar SMTP en cada entorno que habilite recuperación.
 - Medir memoria y latencia con 10 logins concurrentes.
 
 ## Referencias
 
 - [CU-01 — Registro](../use-cases/cu-01-registro.md)
 - [CU-02 — Inicio de sesión](../use-cases/cu-02-inicio-sesion.md)
-- [CU-24 — Cambiar contraseña](../use-cases/cu-24-cambiar-contrasena.md)
+- [CU-24 — Cambiar y recuperar contraseña](../use-cases/cu-24-cambiar-contrasena.md)
 - [ADR-0009 — Sesiones, refresh tokens y cookies](0009-sesiones-refresh-cookies.md)
 - [`security.md`](../security.md)
 - [NIST SP 800-63B — Digital Identity Guidelines](https://pages.nist.gov/800-63-3/sp800-63b.html)

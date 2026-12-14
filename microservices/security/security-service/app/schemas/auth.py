@@ -54,3 +54,31 @@ class LoginResponse(AccessTokenResponse):
     """Access token y datos mínimos del usuario autenticado."""
 
     user: AuthUser
+
+
+class ChangePasswordRequest(RequestSchema):
+    """Cambio de contraseña autenticado validando la contraseña actual (CU-24)."""
+
+    current_password: str = Field(min_length=1, max_length=128, repr=False)
+    new_password: str = Field(min_length=12, max_length=128, repr=False)
+
+
+class ForgotPasswordRequest(RequestSchema):
+    """Solicita recuperación por correo; la respuesta no revela existencia de cuenta."""
+
+    email: EmailStr = Field(max_length=254)
+
+
+class ResetPasswordRequest(RequestSchema):
+    """Restablece contraseña con token temporal de un solo uso (CU-24)."""
+
+    token: str = Field(min_length=20, max_length=512, repr=False)
+    new_password: str = Field(min_length=12, max_length=128, repr=False)
+
+
+class MessageResponse(BaseModel):
+    """Respuesta simple para operaciones que no devuelven entidad."""
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+    message: str

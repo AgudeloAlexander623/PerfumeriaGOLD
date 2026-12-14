@@ -2,7 +2,7 @@ from datetime import datetime
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import EmailStr, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +29,20 @@ class DatabaseSettings(BaseSettings):
     login_max_failed_attempts: int = Field(default=5, ge=1, le=20)
     login_lockout_minutes: int = Field(default=15, ge=1, le=1440)
 
+    # Límite de intentos para cambio y recuperación de contraseña (CU-24).
+    password_action_max_failed_attempts: int = Field(default=5, ge=1, le=20)
+    password_action_lockout_minutes: int = Field(default=15, ge=1, le=1440)
+    # Tiempo de vida del token de recuperación de contraseña de un solo uso.
+    password_reset_ttl_minutes: int = Field(default=30, ge=5, le=120)
+    # Servidor SMTP usado para entregar tokens de recuperación fuera de los logs.
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "ssl"] = "starttls"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_from_email: EmailStr | None = None
+    smtp_timeout_seconds: int = Field(default=10, ge=1, le=60)
+
     @field_validator("database_url")
     @classmethod
     def database_url_not_blank(cls, value: str) -> str:
@@ -43,6 +57,15 @@ class DatabaseSettings(BaseSettings):
             raise ValueError(
                 "SESSION_ABSOLUTE_TTL_DAYS debe ser mayor o igual que REFRESH_TTL_DAYS."
             )
+        return self
+
+    # Evita iniciar producción con recuperación expuesta pero sin transporte seguro.
+    @model_validator(mode="after")
+    def smtp_settings_are_consistent(self) -> Self:
+        if bool(self.smtp_username) != bool(self.smtp_password):
+            raise ValueError("SMTP_USERNAME y SMTP_PASSWORD deben configurarse juntos.")
+        if self.is_production and (not self.smtp_host or not self.smtp_from_email):
+            raise ValueError("Producción requiere SMTP_HOST y SMTP_FROM_EMAIL.")
         return self
 
 

@@ -2,7 +2,7 @@
 
 Punto de entrada a la documentación global de **Perfumes GOLD**. El [README raíz](../README.md) explica el producto, el equipo, la estructura y el alcance; este índice organiza los documentos que desarrollan esos temas.
 
-> **Estado del proyecto:** el backend ya tiene su esqueleto técnico y la validación JWT RS256 compartida (verificación de firma, claims y roles). `security-service` cuenta con emisor JWT/JWKS, modelo de `users`/`sessions`, migración versionada y rutas de registro, login, refresh, logout, perfil de solo lectura y healthcheck; catálogo y pedidos tienen rutas implementadas. Los cuatro contratos OpenAPI están alineados con las rutas actuales y ADR-0005 acepta llamadas directas de `orders` a `catalog` por red privada. La **automatización está documentada en [`automation.md`](automation.md), pero no implementada**.
+> **Estado del proyecto:** el backend tiene validación JWT RS256 compartida. `security-service` incluye registro, login, refresh, logout, cambio/recuperación de contraseña y edición del nombre de perfil; catálogo y pedidos tienen rutas implementadas. La recuperación requiere configurar SMTP. Los cuatro contratos OpenAPI están alineados con las rutas actuales y ADR-0005 acepta llamadas directas de `orders` a `catalog` por red privada. La **automatización está documentada en [`automation.md`](automation.md), pero no implementada**.
 
 ---
 
@@ -147,7 +147,7 @@ Estas decisiones están documentadas y afectan total o parcialmente otros docume
 
 ### Prioridad alta
 
-- Implementar, si se autoriza, los handlers pendientes de CU-06 y CU-24 y la agregación pública de auditoría de CU-23.
+- Verificar la integración frontend de CU-06 y CU-24 y completar la agregación pública de auditoría de CU-23.
 - Enlace y README del tablero de GitHub Projects.
 - `data-contracts.md`: no falta el documento (ya está aceptado); falta aplicar sus deltas en PostgreSQL.
 

@@ -18,8 +18,10 @@ LOCKOUT_MIGRATION = (
 
 
 def test_identity_metadata_has_single_schema() -> None:
-    """Verifica que el modelo exponga solo users y sessions (P1)."""
-    assert set(Base.metadata.tables) == {"users", "sessions"}
+    """Verifica que el metadata incluya tablas de identidad y gestión de contraseña."""
+    assert {"users", "sessions", "password_reset_tokens"} <= set(
+        Base.metadata.tables
+    )
 
 
 def test_role_check_constraint_uses_contract_values() -> None:

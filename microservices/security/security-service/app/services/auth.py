@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import logging
 import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -11,12 +12,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.security import JwtIssuer
-from app.db.models import User, UserSession
-from app.db.repositories import SessionRepository, UserRepository
+from app.db.models import PasswordResetToken, User, UserSession
+from app.db.repositories import PasswordResetTokenRepository, SessionRepository, UserRepository
 from app.domain.errors import AuthError
 from app.domain.passwords import PasswordService
 from app.domain.users import UserRole, UserStatus
 from app.schemas.auth import LoginRequest, RegisterRequest
+from app.services.email import EmailDeliveryError, PasswordResetMailer
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +60,16 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+# Genera hash SHA-256 para tokens opacos sin almacenar el valor original.
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+# Calcula segundos restantes de bloqueo para devolver Retry-After consistente.
+def _retry_after_seconds(locked_until: datetime, now: datetime) -> int:
+    return max(1, ceil((_as_utc(locked_until) - now).total_seconds()))
+
+
 class AuthService:
     """Orquesta registro, login, rotación de refresh y logout sobre security_db."""
 
@@ -67,13 +81,16 @@ class AuthService:
         settings: Settings,
         issuer: JwtIssuer,
         passwords: PasswordService,
+        password_reset_mailer: PasswordResetMailer,
     ) -> None:
         self._session = session
         self._settings = settings
         self._issuer = issuer
         self._passwords = passwords
+        self._password_reset_mailer = password_reset_mailer
         self._users = UserRepository(session)
         self._sessions = SessionRepository(session)
+        self._reset_tokens = PasswordResetTokenRepository(session)
 
     # Crea un customer activo sin iniciar sesión automáticamente (CU-01).
     async def register(self, data: RegisterRequest) -> User:
@@ -283,6 +300,135 @@ class AuthService:
     async def get_user(self, user_id: UUID) -> User | None:
         return await self._users.get_by_id(user_id)
 
+    # Cambia contraseña autenticada validando la actual y manteniendo refresh tokens.
+    async def change_password(
+        self, *, user_id: UUID, current_password: str, new_password: str
+    ) -> None:
+        user = await self._users.get_by_id(user_id)
+        if user is None:
+            raise AuthError.user_not_found()
+        if user.status != UserStatus.ACTIVE.value:
+            raise AuthError.account_disabled()
+
+        now = _utcnow()
+        if user.password_change_locked_until is not None:
+            locked_until = _as_utc(user.password_change_locked_until)
+            if locked_until > now:
+                raise AuthError.rate_limited(_retry_after_seconds(locked_until, now))
+            user.password_change_failed_attempts = 0
+            user.password_change_locked_until = None
+
+        matches = await asyncio.to_thread(
+            self._passwords.verify,
+            user.password_hash,
+            current_password,
+        )
+        if not matches:
+            await self._register_password_change_failure(user, now)
+            raise AuthError.invalid_current_password()
+
+        if await asyncio.to_thread(
+            self._passwords.verify,
+            user.password_hash,
+            new_password,
+        ):
+            raise AuthError.password_reused()
+
+        self._passwords.validate_policy(
+            new_password, email=user.email, name=user.name, username=user.username
+        )
+
+        user.password_hash = await asyncio.to_thread(self._passwords.hash_password, new_password)
+        user.password_change_failed_attempts = 0
+        user.password_change_locked_until = None
+        await self._sessions.revoke_all_for_user(user.id, now)
+        await self._session.commit()
+
+    # Solicita recuperación por SMTP y conserva respuesta genérica para cualquier correo.
+    async def forgot_password(self, email: str) -> None:
+        if not self._password_reset_mailer.is_configured:
+            raise AuthError.email_delivery_unavailable()
+
+        normalized = email.casefold()
+        user = await self._users.get_by_email(normalized)
+        if user is None or user.status != UserStatus.ACTIVE.value:
+            return
+
+        now = _utcnow()
+        await self._reset_tokens.invalidate_active_for_user(user.id, now)
+        raw_token = secrets.token_urlsafe(48)
+        token = PasswordResetToken(
+            id=uuid4(),
+            user_id=user.id,
+            token_hash=_hash_token(raw_token),
+            expires_at=now + timedelta(minutes=self._settings.password_reset_ttl_minutes),
+        )
+        self._reset_tokens.add(token)
+        await self._session.commit()
+        try:
+            await asyncio.to_thread(
+                self._password_reset_mailer.send_password_reset,
+                normalized,
+                raw_token,
+                self._settings.password_reset_ttl_minutes,
+            )
+        except EmailDeliveryError as exc:
+            token.used_at = _utcnow()
+            await self._session.commit()
+            logger.error(
+                "password_reset_email_delivery_failed user_id=%s error_type=%s",
+                user.id,
+                type(exc).__name__,
+            )
+
+    # Restablece contraseña con token de un solo uso y bloqueo por intentos fallidos.
+    async def reset_password(self, *, token: str, new_password: str) -> None:
+        token_hash = _hash_token(token)
+        reset = await self._reset_tokens.get_by_hash(token_hash, for_update=True)
+        now = _utcnow()
+        if reset is None:
+            raise AuthError.invalid_password_reset_token()
+
+        if reset.locked_until is not None and _as_utc(reset.locked_until) > now:
+            raise AuthError.rate_limited(_retry_after_seconds(reset.locked_until, now))
+        if reset.used_at is not None or _as_utc(reset.expires_at) <= now:
+            await self._register_reset_failure(reset, now)
+            raise AuthError.invalid_password_reset_token()
+
+        user = await self._users.get_by_id(reset.user_id)
+        if user is None or user.status != UserStatus.ACTIVE.value:
+            await self._register_reset_failure(reset, now)
+            raise AuthError.invalid_password_reset_token()
+
+        if await asyncio.to_thread(
+            self._passwords.verify,
+            user.password_hash,
+            new_password,
+        ):
+            raise AuthError.password_reused()
+
+        # Valida política antes de consumir token; errores de política no queman el token.
+        self._passwords.validate_policy(
+            new_password, email=user.email, name=user.name, username=user.username
+        )
+        user.password_hash = await asyncio.to_thread(self._passwords.hash_password, new_password)
+        user.password_change_failed_attempts = 0
+        user.password_change_locked_until = None
+        reset.used_at = now
+        reset.failed_attempts = 0
+        reset.locked_until = None
+        await self._sessions.revoke_all_for_user(user.id, now)
+        await self._session.commit()
+
+    # Registra intento fallido de verificación de token de recuperación (máx 5).
+    async def _register_reset_failure(self, reset: PasswordResetToken, now: datetime) -> None:
+        reset.failed_attempts += 1
+        if reset.failed_attempts >= self._settings.password_action_max_failed_attempts:
+            reset.locked_until = now + timedelta(
+                minutes=self._settings.password_action_lockout_minutes
+            )
+        await self._session.commit()
+
     # Emite access token y crea la sesión inicial con su family_id.
     def _issue_session_tokens(
         self,
@@ -324,9 +470,9 @@ class AuthService:
             user_session,
         )
 
-    # Incrementa el contador y fija el bloqueo al alcanzar el umbral configurado.
+    # Incrementa intentos fallidos y bloquea temporalmente al alcanzar el umbral.
     async def _register_failed_attempt(self, user: User, now: datetime) -> None:
-        user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
+        user.failed_login_attempts += 1
 
         if user.failed_login_attempts >= self._settings.login_max_failed_attempts:
             user.locked_until = now + timedelta(
@@ -335,10 +481,24 @@ class AuthService:
 
         await self._session.commit()
 
-    # Genera 32 bytes con CSPRNG y los codifica en base64url (43 caracteres).
-    def _generate_refresh_token(self) -> str:
-        return secrets.token_urlsafe(32)
+    # Incrementa fallos de cambio de contraseña y bloquea al llegar al máximo permitido.
+    async def _register_password_change_failure(self, user: User, now: datetime) -> None:
+        user.password_change_failed_attempts += 1
+        if (
+            user.password_change_failed_attempts
+            >= self._settings.password_action_max_failed_attempts
+        ):
+            user.password_change_locked_until = now + timedelta(
+                minutes=self._settings.password_action_lockout_minutes
+            )
+        await self._session.commit()
 
-    # Guarda solo el SHA-256 hexadecimal del refresh, nunca el valor original.
-    def _hash_refresh_token(self, token: str) -> str:
-        return hashlib.sha256(token.encode("utf-8")).hexdigest()
+    # Genera un refresh opaco; la base solo guarda su hash SHA-256.
+    @staticmethod
+    def _generate_refresh_token() -> str:
+        return secrets.token_urlsafe(64)
+
+    # Calcula el hash SHA-256 que se almacena en security_db.
+    @staticmethod
+    def _hash_refresh_token(token: str) -> str:
+        return hashlib.sha256(token.encode()).hexdigest()

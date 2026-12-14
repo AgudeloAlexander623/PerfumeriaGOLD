@@ -91,7 +91,7 @@ Resumen de qué existe **hoy** en el repositorio (el backend se desarrolla en la
 | Casos de uso | ✅ Redactados | 25 casos (CU-01 a CU-25) priorizados con MoSCoW: 18 Must, 6 Should, 1 Could ([`docs/use-cases/`](docs/use-cases/)) |
 | Diagramas | ✅ SVG publicados | 8 diagramas en SVG: contexto, contenedores, autenticación, catálogo, carrito, checkout, pedidos y administración; las fuentes Mermaid no están versionadas ([`docs/diagrams/`](docs/diagrams/)) |
 | Backend | ✅ Funcional | Workspace npm con `gateway`, `catalog` y `orders`; Fastify 5 + TypeScript 7 + Zod; rutas implementadas y contratos OpenAPI alineados; agregación pública de auditoría pendiente |
-| Servicio de seguridad | ✅ Rutas implementadas | Python + FastAPI con emisor RS256, JWKS, modelo `users`/`sessions`, migraciones y endpoints de registro, login, refresh, logout, perfil de solo lectura y healthcheck; contrato OpenAPI alineado, faltan pruebas E2E |
+| Servicio de seguridad | ✅ Rutas implementadas | Python + FastAPI con emisor RS256/JWKS, registro, login, refresh/logout, cambio y recuperación de contraseña, perfil editable y migraciones; cubierto por pruebas de API, faltan E2E de navegador |
 | Automatización | 🔨 Base documentada | n8n + validador FastAPI + utilidades C++ aisladas; **solo lectura** y fuera del camino crítico. Existen plantillas y workflows A-01..A-05 (inactivos); pendiente validación/credenciales y operación E2E ([`docs/automation.md`](docs/automation.md)) |
 | App móvil | 📋 Planeada | Consumirá la misma API a través del gateway; fuera de la beta |
 | Infraestructura | 🔨 Disponible local | Compose raíz para frontend, gateway, servicios y las tres bases; `infra/n8n` con n8n aislado (plantillas/workflows base, inactivos) |
@@ -136,16 +136,17 @@ PerfumesGOLD/
 │   │   └── index.css                 # Tailwind CSS 4
 │   ├── docs/                         # Documentación del frontend
 │   └── tests/
-├── security/
-│   ├── security-service/             # Autenticación, roles y tokens (Python + FastAPI)
-│   │   ├── alembic.ini               # Configuración de migraciones
-│   │   ├── migrations/               # Migraciones versionadas de security_db
-│   │   └── app/                      # api/, core/, db/, domain/ y servicios
-│   └── docs/                         # Documentación de seguridad
+├── microservices/
+│   └── security/
+│       ├── docs/                     # Documentación del servicio de seguridad
+│       └── security-service/
+│           ├── alembic.ini           # Configuración de migraciones
+│           ├── migrations/           # Migraciones versionadas de security_db
+│           └── app/                  # API, dominio, persistencia y servicios
 ├── Databases/
 │   ├── init/                         # 001-004: creación de BDs y tablas (SQL)
 │   ├── seeds/                        # 001_roles.sql: roles 'cliente' y 'admin'
-│   ├── migrations/                   # Cambios globales vacíos; security-service tiene los suyos
+│   ├── migrations/                   # Cambios globales; security-service mantiene las suyas en Alembic
 │   └── docs/                         # README + diagramas ER Draw.io de las 3 BDs
 ├── movil/                            # Futura aplicación móvil
 │   ├── src/
@@ -238,7 +239,7 @@ Ese archivo **no es código**: solo indica "esta carpeta debe conservarse". Cuan
 La automatización está **documentada** y tiene **plantillas/workflows A-01..A-05 base (inactivos)**; falta validación, credenciales reales y operación E2E. No es requisito de la beta y no interviene en la búsqueda, el carrito ni el checkout.
 
 - **n8n:** orquesta flujos internos de solo lectura y avisos al equipo.
-- **Validador FastAPI:** valida y normaliza las consultas antes de llamar a las APIs; es un servicio nuevo, distinto de `security-service`.
+- **Validador FastAPI:** valida y normaliza las consultas antes de llamar a las APIs; es un servicio nuevo, distinto de `microservices/security/security-service`.
 - **C++ aislado:** se usará solo para parches y utilidades fuera de línea, nunca dentro de la API.
 - **PostgreSQL de solo lectura:** rol separado para reportes agregados.
 
@@ -306,7 +307,7 @@ erDiagram
     users ||--o{ sessions : renueva
 ```
 
-> La implementación operativa sigue el modelo de [ADR-0009](docs/adr/0009-sesiones-refresh-cookies.md) y vive en [`security-service/migrations/versions/0001_create_identity_tables.py`](microservices/security/security-service/migrations/versions/0001_create_identity_tables.py). El script [`Databases/init/002_security_db.sql`](Databases/init/002_security_db.sql) conserva el diseño SQL original (`usuarios`, `tokens_refresco`, etc.) y debe conciliarse con el ADR antes de usarse en un despliegue.
+> La implementación operativa sigue el modelo de [ADR-0009](docs/adr/0009-sesiones-refresh-cookies.md) y vive en [`microservices/security/security-service/migrations/versions/0001_create_identity_tables.py`](microservices/security/security-service/migrations/versions/0001_create_identity_tables.py). El script [`Databases/init/002_security_db.sql`](Databases/init/002_security_db.sql) conserva el diseño SQL original (`usuarios`, `tokens_refresco`, etc.) y debe conciliarse con el ADR antes de usarse en un despliegue.
 
 ### 7.2 `catalog_db` — productos y precios
 
@@ -456,7 +457,7 @@ uvicorn app.main:create_app --factory --reload --port 8000
 
 Requiere `security_db` existente y `JWT_PRIVATE_KEY` válida (RS256). En Docker (compose raíz) las migraciones se ejecutan automáticamente al iniciar `security`.
 
-Ver [`microservices/security/docs/README.md`](microservices/security/docs/README.md) y [`docs/adr/0003-jwt-rs256.md`](docs/adr/0003-jwt-rs256.md).
+Ver [`microservices/security/docs/README.md`](microservices/security/docs/README.md) y [`docs/adr/0003-jwt-rs256.md`](docs/adr/0003-jwt-rs256.md). CU-24 permite cambiar y recuperar la contraseña; la recuperación requiere SMTP configurado, usa un token de un solo uso y revoca las sesiones al completarse. `/api/v1/users/me` solo permite editar el nombre, según CU-06.
 
 ### 8.6 Docker Compose alternativo (solo backend, `Backend/docker-compose.yml`)
 

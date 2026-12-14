@@ -9,6 +9,7 @@ from app.core.config import Settings, get_settings
 from app.core.security import JwtIssuer
 from app.db import create_database
 from app.domain.passwords import PasswordService
+from app.services.email import PasswordResetMailer
 
 
 @asynccontextmanager
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = resolved_settings
     app.state.jwt_issuer = issuer
     app.state.passwords = PasswordService()
+    app.state.password_reset_mailer = PasswordResetMailer(resolved_settings)
 
     register_error_handlers(app)
     app.include_router(health.router)

@@ -16,9 +16,21 @@ def test_production_flag() -> None:
         _env_file=None,
         environment="production",
         jwt_private_key="clave-de-prueba",
+        smtp_host="smtp.example.com",
+        smtp_from_email="support@example.com",
     )
 
     assert settings.is_production is True
+
+
+# Impide habilitar recuperación en producción sin un transporte SMTP.
+def test_production_requires_smtp_configuration() -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="production",
+            jwt_private_key="clave-de-prueba",
+        )
 
 
 def test_defaults_match_the_node_contract() -> None:
@@ -64,6 +76,8 @@ def test_cookie_properties_follow_the_environment() -> None:
         environment="production",
         jwt_private_key="clave-de-prueba",
         cors_origins="https://app.example.com, https://admin.example.com/",
+        smtp_host="smtp.example.com",
+        smtp_from_email="support@example.com",
     )
 
     assert development.refresh_cookie_name == "ppd_refresh"

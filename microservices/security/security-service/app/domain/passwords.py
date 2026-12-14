@@ -5,6 +5,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 
 from app.domain.errors import AuthError
 
+# Política de contraseña común para registro y cambios, según ADR-0011.
 PASSWORD_MIN_LENGTH = 12
 PASSWORD_MAX_LENGTH = 128
 
@@ -36,7 +37,7 @@ COMMON_PASSWORDS = _load_common_passwords()
 
 
 class PasswordService:
-    """Centraliza hashing Argon2id y la política de contraseñas de ADR-0011."""
+    """Centraliza hashing Argon2id y la política de contraseñas de ADR-0011/CU-24."""
 
     # Permite inyectar hasher y lista en pruebas sin tocar el estado global.
     def __init__(
@@ -75,19 +76,56 @@ class PasswordService:
     def verify_dummy(self, password: str) -> None:
         self.verify(DUMMY_PASSWORD_HASH, password)
 
-    # Aplica longitud, espacios, correo/nombre y lista de contraseñas comunes.
-    def validate_policy(self, password: str, *, email: str, name: str) -> None:
+    # Aplica longitud, complejidad, espacios, identidad y lista de contraseñas comunes.
+    def validate_policy(
+        self,
+        password: str,
+        *,
+        email: str,
+        name: str,
+        username: str | None = None,
+    ) -> None:
+        details: list[dict[str, str]] = []
+
         if not PASSWORD_MIN_LENGTH <= len(password) <= PASSWORD_MAX_LENGTH:
-            raise AuthError.validation(
-                "La contraseña debe tener entre 12 y 128 caracteres."
+            details.append(
+                {
+                    "field": "password",
+                    "code": "INVALID_LENGTH",
+                    "message": "La contraseña debe tener entre 12 y 128 caracteres.",
+                }
             )
 
-        if not password.strip():
-            raise AuthError.weak_password()
+        if not password.strip() or password.strip() != password:
+            details.append(
+                {
+                    "field": "password",
+                    "code": "INVALID_WHITESPACE",
+                    "message": "La contraseña no debe tener espacios al inicio o al final.",
+                }
+            )
 
         normalized = password.casefold()
-        if normalized in {email.casefold(), name.casefold()}:
-            raise AuthError.weak_password()
+        forbidden = {email.casefold(), name.casefold()}
+        if username:
+            forbidden.add(username.casefold())
+        if normalized in forbidden:
+            details.append(
+                {
+                    "field": "password",
+                    "code": "CONTAINS_IDENTITY",
+                    "message": "La contraseña no debe ser igual a tus datos de identidad.",
+                }
+            )
 
         if normalized in self._common_passwords:
-            raise AuthError.weak_password()
+            details.append(
+                {
+                    "field": "password",
+                    "code": "TOO_COMMON",
+                    "message": "Usa una contraseña más difícil de adivinar.",
+                }
+            )
+
+        if details:
+            raise AuthError.weak_password(details)

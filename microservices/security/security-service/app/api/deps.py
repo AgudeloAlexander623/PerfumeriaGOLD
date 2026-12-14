@@ -10,6 +10,8 @@ from app.db import get_session
 from app.domain.errors import AuthError
 from app.domain.passwords import PasswordService
 from app.services.auth import AuthService, ClientContext
+from app.services.email import PasswordResetMailer
+from app.services.profile import ProfileService
 
 
 # Expone la configuración ya validada que vive en el estado de la aplicación.
@@ -25,6 +27,11 @@ def get_jwt_issuer(request: Request) -> JwtIssuer:
 # Expone el servicio de contraseñas para no recrear Argon2 en cada petición.
 def get_password_service(request: Request) -> PasswordService:
     return request.app.state.passwords
+
+
+# Expone el transporte SMTP configurado para enviar enlaces de recuperación.
+def get_password_reset_mailer(request: Request) -> PasswordResetMailer:
+    return request.app.state.password_reset_mailer
 
 
 # Extrae y valida el Bearer; cualquier fallo se traduce a un 401 uniforme.
@@ -79,10 +86,20 @@ def get_auth_service(
         settings=get_settings_from_app(request),
         issuer=get_jwt_issuer(request),
         passwords=get_password_service(request),
+        password_reset_mailer=get_password_reset_mailer(request),
     )
+
+
+# Construye el servicio de perfil para consultas/actualizaciones de /users/me.
+def get_profile_service(
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> ProfileService:
+    return ProfileService(session=session)
 
 
 SettingsDep = Annotated[Settings, Depends(get_settings_from_app)]
 AccessClaimsDep = Annotated[AccessClaims, Depends(get_access_claims)]
 LogoutClaimsDep = Annotated[AccessClaims | None, Depends(get_logout_claims)]
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+ProfileServiceDep = Annotated[ProfileService, Depends(get_profile_service)]

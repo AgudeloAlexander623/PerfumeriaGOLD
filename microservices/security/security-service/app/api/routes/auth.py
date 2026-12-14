@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Request, Response
 from app.api.cookies import clear_refresh_cookie, set_refresh_cookie
 from app.api.csrf import validate_csrf_origin
 from app.api.deps import (
+    AccessClaimsDep,
     AuthServiceDep,
     LogoutClaimsDep,
     SettingsDep,
@@ -12,9 +13,13 @@ from app.api.deps import (
 )
 from app.schemas.auth import (
     AccessTokenResponse,
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     LoginResponse,
+    MessageResponse,
     RegisterRequest,
+    ResetPasswordRequest,
 )
 from app.schemas.users import AuthUser, UserPublic
 
@@ -103,3 +108,51 @@ async def logout(
     clear_refresh_cookie(response, settings)
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+# Cambia la contraseña, revoca sesiones y limpia la cookie para exigir nuevo login.
+@router.post("/password/change", status_code=204)
+async def change_password(
+    payload: ChangePasswordRequest,
+    response: Response,
+    claims: AccessClaimsDep,
+    service: AuthServiceDep,
+    settings: SettingsDep,
+) -> Response:
+    await service.change_password(
+        user_id=claims.subject,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+    )
+    clear_refresh_cookie(response, settings)
+    response.headers["Cache-Control"] = "no-store"
+    response.status_code = 204
+    return response
+
+
+# Solicita recuperación de contraseña sin revelar si el correo existe (CU-24).
+@router.post("/password/forgot", response_model=MessageResponse, status_code=202)
+async def forgot_password(
+    payload: ForgotPasswordRequest,
+    response: Response,
+    service: AuthServiceDep,
+) -> MessageResponse:
+    await service.forgot_password(str(payload.email))
+    response.headers["Cache-Control"] = "no-store"
+    return MessageResponse(
+        message="Si el correo existe, se enviarán instrucciones de recuperación."
+    )
+
+
+# Restablece contraseña con token temporal de un solo uso (CU-24).
+@router.post("/password/reset", response_model=MessageResponse)
+async def reset_password(
+    payload: ResetPasswordRequest,
+    response: Response,
+    service: AuthServiceDep,
+    settings: SettingsDep,
+) -> MessageResponse:
+    await service.reset_password(token=payload.token, new_password=payload.new_password)
+    clear_refresh_cookie(response, settings)
+    response.headers["Cache-Control"] = "no-store"
+    return MessageResponse(message="Contraseña restablecida correctamente.")

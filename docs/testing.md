@@ -66,23 +66,27 @@ cd microservices/security/security-service
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e '.[dev]'
+ruff check app tests
 python -m pytest -q
 ```
 
-Última cifra reportada en una auditoría previa: **61 passed, 4 skipped**. No se volvió a ejecutar en esta validación local; CI instala las dependencias del servicio y debe confirmar el resultado.
+Las pruebas usan SQLite temporal; el envío de recuperación se sustituye por un transporte SMTP falso. Para probar recuperación manualmente, configura SMTP en `.env`; nunca se expone el token en logs.
 
 > En el entorno local actual, el `.venv` de la raíz no tiene `cryptography`. Si `pytest` falla al cargar `conftest.py`, instala las dependencias del proyecto con `pip install -e '.[dev]'`; no instales paquetes globales.
 
 | Suite | Qué cubre |
 |---|---|
 | `test_access_tokens.py` | Claims, expiración y firma. |
-| `test_auth_api.py` | Registro, login, refresh, logout y perfil. |
+| `test_auth_api.py` | Registro, login, refresh y logout. |
 | `test_config.py` | Validación de variables y entornos. |
 | `test_db_contract.py` | Contrato con `security_db`. |
+| `test_email.py` | Entrega SMTP cifrada del token de recuperación. |
 | `test_jwks.py` | Publicación de la clave pública. |
 | `test_jwt_node_contract.py` | Compatibilidad Python ↔ Node. |
-| `test_models.py` | Modelos `users` y `sessions`. |
+| `test_models.py` | Modelos de usuarios, sesiones y recuperación. |
 | `test_passwords.py` | Argon2id y política de contraseñas. |
+| `test_password_reset_api.py` | Cambio, recuperación, expiración y revocación de sesiones. |
+| `test_profile_api.py` | Edición exclusiva del nombre del perfil. |
 | `test_tokens.py` | Emisión y rotación de tokens. |
 
 ---

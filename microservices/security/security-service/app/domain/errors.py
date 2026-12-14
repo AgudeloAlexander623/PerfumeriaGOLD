@@ -31,14 +31,15 @@ class AuthError(Exception):
     ) -> "AuthError":
         return cls(400, "VALIDATION_ERROR", message, details=details)
 
-    # Regla de negocio: la contraseña no cumple ADR-0011.
+    # Regla de negocio: la contraseña no cumple la política de seguridad.
     @classmethod
-    def weak_password(cls) -> "AuthError":
+    def weak_password(cls, details: list[dict[str, Any]] | None = None) -> "AuthError":
         return cls(
             422,
             "WEAK_PASSWORD",
             "La contraseña no cumple la política de seguridad.",
-            details=[
+            details=details
+            or [
                 {
                     "field": "password",
                     "code": "TOO_WEAK",
@@ -118,4 +119,41 @@ class AuthError(Exception):
             404,
             "USER_NOT_FOUND",
             "El recurso solicitado no existe.",
+        )
+
+    # Contraseña actual incorrecta al intentar cambiarla (CU-24).
+    @classmethod
+    def invalid_current_password(cls) -> "AuthError":
+        return cls(
+            401,
+            "INVALID_CREDENTIALS",
+            "Credenciales inválidas.",
+        )
+
+    # Rechaza reutilizar la contraseña actual durante el cambio solicitado.
+    @classmethod
+    def password_reused(cls) -> "AuthError":
+        return cls(
+            400,
+            "PASSWORD_REUSED",
+            "La nueva contraseña debe ser diferente de la actual.",
+        )
+
+    # Token de recuperación inválido, vencido, usado o bloqueado (CU-24).
+    @classmethod
+    def invalid_password_reset_token(cls) -> "AuthError":
+        return cls(
+            400,
+            "INVALID_PASSWORD_RESET_TOKEN",
+            "El token de recuperación no es válido o ha expirado.",
+        )
+
+
+    # El correo requerido para recuperar la contraseña no está configurado.
+    @classmethod
+    def email_delivery_unavailable(cls) -> "AuthError":
+        return cls(
+            503,
+            "EMAIL_DELIVERY_UNAVAILABLE",
+            "El servicio de recuperación no está disponible temporalmente.",
         )
