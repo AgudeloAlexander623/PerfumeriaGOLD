@@ -125,6 +125,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
   
+    /* === INICIO CSS REUTILIZABLE: Animación de despliegue y cascada del menú de usuario === */
+    .user-dropdown-panel {
+      transform-origin: top right;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+                  transform 220ms cubic-bezier(0.2, 0, 0, 1),
+                  visibility 220ms;
+    }
+    .user-dropdown-panel.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .user-dropdown-item {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 200ms ease-out, transform 220ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease-out, color 150ms ease-out;
+    }
+    .user-dropdown-panel.is-open .user-dropdown-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(1) { transition-delay: 40ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(2) { transition-delay: 85ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(3) { transition-delay: 130ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(4) { transition-delay: 175ms; }
+    /* === FIN CSS REUTILIZABLE: Menú de usuario === */
+
+    .btn-interactive {
+      transition: transform 160ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 160ms ease-out,
+                  border-color 160ms ease-out,
+                  color 160ms ease-out;
+    }
+    .btn-interactive:hover {
+      transform: translateY(-1px);
+    }
+    .btn-interactive:active {
+      transform: scale(0.97);
+    }
+
     /* === Tema claro (activado al presionar el icono de luna) === */
     html.theme-light body,
     html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
@@ -140,6 +185,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
     html.theme-light input, html.theme-light select { background-color: #FFFFFF !important; color: #111318 !important; }
     html.theme-light input::placeholder { color: #64748B !important; }
+    html.theme-light .text-error { color: #B91C1C !important; }
+    html.theme-light .text-success { color: #047857 !important; }
 
     /* === Animación suave de desplazamiento para la barra de búsqueda en cabecera === */
     .header-search-panel {
@@ -166,15 +213,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Header compartido -->
   <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
     <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-      <a href="#inicio" class="flex items-center gap-gutter-sm text-on-surface">
+      <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm text-on-surface">
         <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
         <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
       </a>
 
       <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
-        <a href="#inicio" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
-        <a href="#catalogo" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
-        <a href="#mis-pedidos" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
+        <a href="../inicio/Inicio.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
+        <a href="../catalogo/Catalogo.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
+        <a href="../mis-pedidos/MisPedidos.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
       </nav>
 
       <div class="flex items-center gap-gutter-sm">
@@ -193,15 +240,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
           </button>
         </div>
-        <button type="button" aria-label="Mis favoritos" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+        <a href="../favoritos/Favoritos.html" aria-label="Mis favoritos" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
-        </button>
-        <button id="header-cart-btn" type="button" aria-label="Carrito de compras" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
-        </button>
-        <button type="button" aria-label="Mi cuenta" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
-        </button>
+        </a>
+        <!-- Botón de carrito resaltado en amarillo (vista actual: Carrito de compras) -->
+        <a href="Carrito.html" id="header-cart-btn" aria-label="Carrito de compras" aria-current="page" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-primary text-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shopping_bag</span>
+        </a>
+
+        <!-- ===================================================================== -->
+        <!-- INICIO COMPONENTE REUTILIZABLE: Menú desplegable de perfil de usuario -->
+        <!-- ===================================================================== -->
+        <div id="user-menu-wrapper" class="relative">
+          <button id="user-menu-trigger" type="button" aria-label="Mi cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu-dropdown" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          </button>
+
+          <div id="user-menu-dropdown" role="menu" aria-labelledby="user-menu-trigger" class="user-dropdown-panel absolute right-0 mt-gutter-sm w-60 bg-surface-container-low border border-outline-variant rounded-md z-50 overflow-hidden">
+            <!-- CONECTAR CON BACKEND: Estado 1 - Usuario autenticado -->
+            <div id="user-menu-auth" class="hidden">
+              <div class="user-dropdown-item px-gutter-md py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-xs">
+                <p class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                  Hola, <span id="dropdown-user-name" data-backend-field="user.firstName">{{usuario.nombre}}</span>
+                </p>
+                <span id="dropdown-user-role" data-backend-field="user.role" class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm border border-primary text-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">{{usuario.rol}}</span>
+              </div>
+
+              <div class="py-gutter-xs flex flex-col">
+                <a href="../mi-cuenta/MiCuenta.html" role="menuitem" class="user-dropdown-item px-gutter-md py-gutter-sm text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-design-text-token="body-md">Mi perfil</a>
+                <a href="../mis-pedidos/MisPedidos.html" role="menuitem" class="user-dropdown-item px-gutter-md py-gutter-sm text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-design-text-token="body-md">Mis pedidos</a>
+                <button id="dropdown-logout-btn" type="button" role="menuitem" data-action="logout" class="user-dropdown-item w-full text-left px-gutter-md py-gutter-sm text-body-md text-error hover:bg-surface-container" data-design-text-token="body-md">Cerrar sesión</button>
+              </div>
+            </div>
+
+            <!-- CONECTAR CON BACKEND: Estado 2 - Usuario NO autenticado -->
+            <div id="user-menu-guest" class="p-gutter-md flex flex-col gap-gutter-md">
+              <p class="user-dropdown-item text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Por favor inicie sesión o cree una cuenta para ver su perfil
+              </p>
+              <a href="../login/IniciarSesion.html" role="menuitem" class="user-dropdown-item btn-interactive w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-md py-gutter-sm rounded font-label text-label-md uppercase tracking-wider" data-design-text-token="label-md">Iniciar Sesión</a>
+            </div>
+          </div>
+        </div>
+        <!-- ===================================================================== -->
+        <!-- FIN COMPONENTE REUTILIZABLE: Menú desplegable de perfil de usuario    -->
+        <!-- ===================================================================== -->
       </div>
     </div>
   </header>
@@ -355,7 +438,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="relative z-10" data-design-text-token="label-lg">Continuar al proceso de Pago</span>
           </button>
 
-          <a href="#catalogo" class="w-full inline-flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg uppercase tracking-wider">
+          <a href="../catalogo/Catalogo.html" class="w-full inline-flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change px-gutter-md py-gutter-sm rounded font-label text-label-lg uppercase tracking-wider">
             <span data-design-text-token="label-lg">SEGUIR COMPRANDO</span>
           </a>
         </div>
@@ -377,13 +460,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Navegación</h2>
         <ul class="flex flex-col gap-gutter-xs">
           <li>
-            <a href="#inicio" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Inicio</a>
+            <a href="../inicio/Inicio.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Inicio</a>
           </li>
           <li>
-            <a href="#catalogo" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Catálogo</a>
+            <a href="../catalogo/Catalogo.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Catálogo</a>
           </li>
           <li>
-            <a href="#mis-pedidos" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+            <a href="../mis-pedidos/MisPedidos.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
           </li>
         </ul>
       </div>
@@ -392,13 +475,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Atención al cliente</h2>
         <ul class="flex flex-col gap-gutter-xs">
           <li>
-            <a href="#mi-cuenta" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mi cuenta</a>
+            <a href="../mi-cuenta/MiCuenta.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mi cuenta</a>
           </li>
           <li>
-            <a href="#mis-pedidos" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+            <a href="../mis-pedidos/MisPedidos.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
           </li>
           <li>
-            <a href="#carrito" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Carrito de compras</a>
+            <a href="Carrito.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Carrito de compras</a>
           </li>
         </ul>
       </div>
@@ -420,11 +503,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           checkoutBtn.classList.add('is-loading');
           checkoutBtn.setAttribute('aria-busy', 'true');
 
-          // CONECTAR CON BACKEND: Redirigir al checkout o iniciar sesión de pago simulado
-          // (ej. POST /api/checkout/session) al finalizar la animación de carga.
+          // CONECTAR CON BACKEND: Redirigir a Pagar en línea tras finalizar la animación de carga
           setTimeout(function () {
             checkoutBtn.classList.remove('is-loading');
             checkoutBtn.removeAttribute('aria-busy');
+            window.location.href = '../pagar-en-linea/PagarEnLinea.html';
           }, 1100);
         });
       }
@@ -508,6 +591,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (!query) return;
           // IMPLEMENTAR EN BACKEND: fetch('/api/products/search?q=' + encodeURIComponent(query))
           // o redirigir a Catalogo.html?q=' + encodeURIComponent(query)
+        });
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================= -->
+  <!-- INICIO SCRIPT REUTILIZABLE: Controlador del menú desplegable de usuario   -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      var wrapper = document.getElementById('user-menu-wrapper');
+      var trigger = document.getElementById('user-menu-trigger');
+      var dropdown = document.getElementById('user-menu-dropdown');
+      var logoutBtn = document.getElementById('dropdown-logout-btn');
+
+      if (!wrapper || !trigger || !dropdown) return;
+
+      /*
+       * =======================================================================
+       * VALIDACIÓN MANUAL DE SESIÓN (IMPLEMENTAR CON TU PROPIO SISTEMA/BACKEND)
+       * =======================================================================
+       * // SECCIÓN 1: Mostrar cuando el usuario SÍ tiene sesión activa
+       * // document.getElementById('user-menu-auth').classList.remove('hidden');
+       * // document.getElementById('user-menu-guest').classList.add('hidden');
+       *
+       * // SECCIÓN 2: Mostrar cuando el usuario NO tiene sesión activa
+       * // document.getElementById('user-menu-auth').classList.add('hidden');
+       * // document.getElementById('user-menu-guest').classList.remove('hidden');
+       * =======================================================================
+       */
+
+      function setMenuOpen(isOpen) {
+        dropdown.classList.toggle('is-open', isOpen);
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        trigger.classList.toggle('border-primary', isOpen);
+        trigger.classList.toggle('text-primary', isOpen);
+        trigger.classList.toggle('border-outline-variant', !isOpen);
+        trigger.classList.toggle('text-on-surface-variant', !isOpen);
+      }
+
+      trigger.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setMenuOpen(!dropdown.classList.contains('is-open'));
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!wrapper.contains(event.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          setMenuOpen(false);
+        }
+      });
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+          // IMPLEMENTAR MANUALMENTE: Cerrar sesión en el BackEnd (POST /api/auth/logout)
+          setMenuOpen(false);
         });
       }
     })();

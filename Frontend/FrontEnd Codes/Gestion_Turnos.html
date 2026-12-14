@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de turno — Perfumería Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#EAB308',
+        'on-primary': '#251A00',
+        'primary-container': '#F7BE1D',
+        'on-primary-container': '#251A00',
+        'secondary': '#E2C380',
+        'on-secondary': '#3F2E00',
+        'secondary-container': '#59440C',
+        'on-secondary-container': '#FFDF9A',
+        'surface': '#111318',
+        'surface-dim': '#0C0E13',
+        'surface-container-lowest': '#0C0E13',
+        'surface-container-low': '#16181F',
+        'surface-container': '#1A1B21',
+        'surface-container-high': '#23252E',
+        'surface-container-highest': '#2E3036',
+        'on-surface': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'hover-zoom': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hover-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hover-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* === Tema claro (activado al presionar el botón de tema) === */
+    html.theme-light body,
+    html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light .bg-surface-dim { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container-lowest { background-color: #FFFFFF !important; }
+    html.theme-light .bg-surface-container-low { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container { background-color: #F1F5F9 !important; }
+    html.theme-light .bg-surface-container-high { background-color: #E2E8F0 !important; }
+    html.theme-light .bg-surface-container-highest { background-color: #CBD5E1 !important; }
+    html.theme-light .text-on-surface { color: #111318 !important; }
+    html.theme-light .text-on-surface-variant { color: #475569 !important; }
+    html.theme-light .border-outline-variant { border-color: #CBD5E1 !important; }
+    html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
+    html.theme-light .sidebar-active-item { background-color: #FEF3C7 !important; color: #92400E !important; border-color: #F59E0B !important; }
+    html.theme-light .text-success { color: #047857 !important; }
+    html.theme-light .text-error { color: #B91C1C !important; }
+
+    /* === Microinteracción de botones === */
+    .btn-interactive {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 180ms ease-out,
+                  border-color 180ms ease-out,
+                  color 180ms ease-out;
+    }
+    .btn-interactive:hover { transform: translateY(-1px); }
+    .btn-interactive:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header administrativo compartido (sin lupa, sin favoritos, sin Mis pedidos y con Cerrar sesión) -->
+  <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm text-on-surface">
+        <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
+        <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="../inicio/Inicio.html" class="font-label text-label-md uppercase tracking-wider text-on-surface border-b-2 border-primary py-1" data-design-text-token="label-md">INICIO</a>
+        <a href="../catalogo/Catalogo.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Botón de cambio de tema (oscuro / claro) -->
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- CONECTAR CON BACKEND: Cerrar sesión de administrador/cajero (POST /api/auth/logout) -->
+        <a id="admin-logout-btn" href="../login/IniciarSesion.html" data-action="logout" class="btn-interactive inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md uppercase tracking-wider">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg">
+    <!-- Encabezado de sección -->
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-label text-label-sm text-primary uppercase tracking-widest" data-design-text-token="label-sm">ADMINISTRACIÓN / CAJA</span>
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Gestión de turno</h1>
+    </div>
+
+    <!-- Layout principal: Sidebar de operaciones + Contenido de caja -->
+    <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-gutter-lg items-start">
+      <!-- Barra lateral de administración (mismo panel de control que Dashboard principal) -->
+      <aside aria-label="Panel de control" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="px-gutter-md pt-gutter-xs font-label text-label-sm text-on-surface-variant uppercase tracking-widest" data-design-text-token="label-sm">PANEL DE CONTROL</span>
+        <nav class="flex flex-col gap-gutter-xs">
+          <a href="../admin-dashboard/DashboardPrincipal.html" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Dashboard</a>
+          <a href="GestionTurno.html" aria-current="page" class="sidebar-active-item px-gutter-md py-gutter-sm rounded bg-secondary-container/40 border border-primary/30 text-primary font-semibold text-body-md" data-design-text-token="body-md">Gestión de turno</a>
+          <a href="../catalogo/Catalogo.html" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Perfumería</a>
+          <a href="#inventario" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Inventario</a>
+          <a href="#proveedores" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Proveedores</a>
+          <a href="#marcas" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Marcas</a>
+          <a href="#categorias" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Categorías</a>
+          <a href="../mis-pedidos/MisPedidos.html" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Pedidos</a>
+          <a href="../admin-nuevo-cliente/NuevoCliente.html" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Clientes</a>
+          <a href="#reportes" class="px-gutter-md py-gutter-sm rounded text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Reportes</a>
+        </nav>
+      </aside>
+
+      <!-- Columna derecha -->
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Tarjeta de turno actual -->
+        <!-- CONECTAR CON BACKEND: Estado del turno activo (GET /api/cashier/shift/current) -->
+        <section aria-label="Turno actual" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">TURNO ACTUAL</span>
+            <h2 id="shift-status-heading" data-backend-field="shift.statusHeading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">No hay ningún turno abierto</h2>
+            <p id="shift-status-desc" class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Abre un turno para iniciar ventas en la terminal POS.
+            </p>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button id="btn-open-shift" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-backend-endpoint="/api/cashier/shift/open" class="btn-interactive inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-xl py-gutter-sm rounded font-label text-label-lg">
+            <span data-design-text-token="label-lg">Abrir turno</span>
+          </button>
+        </section>
+
+        <!-- Resumen de caja -->
+        <section aria-label="Resumen de caja" class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Resumen de caja</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Base inicial</span>
+              <span id="shift-initial-base" data-backend-field="shift.initialBase" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">$ 0 COP</span>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Ventas del turno</span>
+              <span id="shift-sales-total" data-backend-field="shift.salesTotal" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">$ 0 COP</span>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Efectivo esperado</span>
+              <span id="shift-expected-cash" data-backend-field="shift.expectedCash" class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">$ 0 COP</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tabla de turnos recientes -->
+        <section id="historial-turnos" aria-label="Turnos recientes" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Turnos recientes</h2>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th scope="col" class="py-gutter-sm pr-gutter-md font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">FECHA</span>
+                  </th>
+                  <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">CAJERO</span>
+                  </th>
+                  <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-sm text-on-surface-variant uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">ESTADO</span>
+                  </th>
+                  <th scope="col" class="py-gutter-sm pl-gutter-md font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">
+                    <span data-design-text-token="label-sm">VENTA TOTAL</span>
+                  </th>
+                </tr>
+              </thead>
+              <!-- CONECTAR CON BACKEND: Listar turnos recientes (GET /api/cashier/shifts/recent) -->
+              <tbody id="recent-shifts-body" data-backend-list="shift.recent" class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="py-gutter-md pr-gutter-md text-body-sm text-on-surface-variant" data-design-text-token="body-sm">—</td>
+                  <td class="py-gutter-md px-gutter-md text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Sin turnos registrados</td>
+                  <td class="py-gutter-md px-gutter-md text-body-sm text-on-surface-variant" data-design-text-token="body-sm">—</td>
+                  <td class="py-gutter-md pl-gutter-md text-body-sm text-on-surface-variant text-right tabular-nums" data-design-text-token="body-sm">$ 0 COP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer administrativo restringido -->
+  <footer class="bg-surface-dim border-t border-outline-variant mt-auto">
+    <div class="max-w-6xl mx-auto px-gutter-xl py-10 flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-title-md text-primary uppercase tracking-wide" data-design-text-token="title-md">PERFUMERÍA GOLD</h2>
+      <p class="text-body-sm text-on-surface-variant max-w-2xl" data-design-text-token="body-sm">
+        Este sistema es de uso restringido para los administradores, no permitir su acceso o compartir información sensible procedente de aqui
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT: Cambio de tema (Claro/Oscuro) y apertura/cierre de turno          -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      // 1. Cambio de tema (Oscuro <-> Claro)
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeIcon = document.getElementById('theme-toggle-icon');
+      var rootEl = document.documentElement;
+
+      function applyTheme(isLight) {
+        rootEl.classList.toggle('theme-light', isLight);
+        if (themeIcon) themeIcon.textContent = isLight ? 'light_mode' : 'dark_mode';
+        if (themeBtn) themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        try {
+          localStorage.setItem('pg_theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+
+      try {
+        if (localStorage.getItem('pg_theme') === 'light') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          applyTheme(!rootEl.classList.contains('theme-light'));
+        });
+      }
+
+      // 2. CONECTAR CON BACKEND: Abrir o cerrar turno (POST /api/cashier/shift/open)
+      var shiftBtn = document.getElementById('btn-open-shift');
+      var shiftHeading = document.getElementById('shift-status-heading');
+      var shiftDesc = document.getElementById('shift-status-desc');
+      var shiftOpen = false;
+
+      if (shiftBtn && shiftHeading && shiftDesc) {
+        shiftBtn.addEventListener('click', function () {
+          // IMPLEMENTAR EN BACKEND: fetch('/api/cashier/shift/open', { method: 'POST' })
+          shiftOpen = !shiftOpen;
+          shiftHeading.textContent = shiftOpen ? 'Turno abierto en caja' : 'No hay ningún turno abierto';
+          shiftDesc.textContent = shiftOpen
+            ? 'La terminal POS está habilitada para registrar ventas.'
+            : 'Abre un turno para iniciar ventas en la terminal POS.';
+          shiftBtn.querySelector('span').textContent = shiftOpen ? 'Cerrar turno' : 'Abrir turno';
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

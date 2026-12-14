@@ -1,0 +1,759 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Libreta de direcciones — Perfumería Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#EAB308',
+        'on-primary': '#251A00',
+        'primary-container': '#F7BE1D',
+        'on-primary-container': '#251A00',
+        'secondary': '#E2C380',
+        'on-secondary': '#3F2E00',
+        'secondary-container': '#59440C',
+        'on-secondary-container': '#FFDF9A',
+        'surface': '#111318',
+        'surface-dim': '#0C0E13',
+        'surface-container-lowest': '#0C0E13',
+        'surface-container-low': '#16181F',
+        'surface-container': '#1A1B21',
+        'surface-container-high': '#23252E',
+        'surface-container-highest': '#2E3036',
+        'on-surface': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'hover-zoom': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hover-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hover-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+
+    /* === INICIO CSS REUTILIZABLE: Animación de despliegue y cascada del menú de usuario === */
+    .user-dropdown-panel {
+      transform-origin: top right;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+                  transform 220ms cubic-bezier(0.2, 0, 0, 1),
+                  visibility 220ms;
+    }
+
+    .user-dropdown-panel.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .user-dropdown-item {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 200ms ease-out, transform 220ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease-out, color 150ms ease-out;
+    }
+
+    .user-dropdown-panel.is-open .user-dropdown-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(1) { transition-delay: 40ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(2) { transition-delay: 85ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(3) { transition-delay: 130ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(4) { transition-delay: 175ms; }
+    /* === FIN CSS REUTILIZABLE: Menú de usuario === */
+
+    /* === Animación de pestañas de cuenta y botones interactivos === */
+    .account-tab-link {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 180ms ease-out,
+                  border-color 180ms ease-out,
+                  color 180ms ease-out;
+    }
+    .account-tab-link:hover {
+      transform: translateY(-1px);
+    }
+    .account-tab-link:active {
+      transform: scale(0.97);
+    }
+
+    .btn-interactive {
+      transition: transform 160ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 160ms ease-out,
+                  border-color 160ms ease-out,
+                  color 160ms ease-out;
+    }
+    .btn-interactive:hover {
+      transform: translateY(-1px);
+    }
+    .btn-interactive:active {
+      transform: scale(0.97);
+    }
+
+    /* === Tema claro (activado al presionar el icono de luna) === */
+    html.theme-light body,
+    html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light .bg-surface-dim { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container-lowest { background-color: #FFFFFF !important; }
+    html.theme-light .bg-surface-container-low { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container { background-color: #F1F5F9 !important; }
+    html.theme-light .bg-surface-container-high { background-color: #E2E8F0 !important; }
+    html.theme-light .bg-surface-container-highest { background-color: #CBD5E1 !important; }
+    html.theme-light .text-on-surface { color: #111318 !important; }
+    html.theme-light .text-on-surface-variant { color: #475569 !important; }
+    html.theme-light .border-outline-variant { border-color: #CBD5E1 !important; }
+    html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
+    html.theme-light input, html.theme-light select { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light input::placeholder { color: #64748B !important; }
+    html.theme-light .text-error { color: #B91C1C !important; }
+    html.theme-light .text-success { color: #047857 !important; }
+
+    /* === Animación suave de desplazamiento para la barra de búsqueda en cabecera === */
+    .header-search-panel {
+      max-width: 0;
+      opacity: 0;
+      transform: translateX(12px);
+      overflow: hidden;
+      pointer-events: none;
+      transition: max-width 280ms cubic-bezier(0.2, 0, 0, 1),
+                  opacity 220ms ease-out,
+                  transform 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .header-search-panel.is-open {
+      max-width: 280px;
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header compartido -->
+  <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm text-on-surface">
+        <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
+        <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="../inicio/Inicio.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
+        <a href="../catalogo/Catalogo.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
+        <!-- Pestaña activa en cabecera: MIS PEDIDOS (resaltada en amarillo en todas las vistas de cuenta) -->
+        <a href="../mis-pedidos/MisPedidos.html" class="font-label text-label-md uppercase tracking-wider text-on-surface border-b-2 border-primary py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Botón de cambio de tema (oscuro / claro) -->
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- CONECTAR CON BACKEND: Buscador desplegable de fragancias (GET /api/products/search?q=) -->
+        <div id="header-search-wrapper" class="flex items-center gap-gutter-xs">
+          <div id="header-search-panel" class="header-search-panel">
+            <form id="header-search-form" data-backend-endpoint="/api/products/search" data-backend-method="GET" class="flex items-center">
+              <input id="header-search-input" name="q" type="search" data-backend-field="search.query" placeholder="Buscar perfume o marca..." aria-label="Buscar perfume o marca" class="w-56 bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded-full px-gutter-md py-gutter-xs text-body-sm focus:border-primary focus:ring-0 focus:outline-none">
+            </form>
+          </div>
+          <button id="header-search-trigger" type="button" aria-label="Buscar fragancias" aria-expanded="false" aria-controls="header-search-panel" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+          </button>
+        </div>
+
+        <!-- Favoritos sin resaltado amarillo (no estamos en la vista de Favoritos) -->
+        <a href="../favoritos/Favoritos.html" aria-label="Mis favoritos" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+        </a>
+
+        <a href="../carrito/Carrito.html" aria-label="Carrito de compras" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+        </a>
+
+        <!-- ===================================================================== -->
+        <!-- INICIO COMPONENTE REUTILIZABLE: Menú desplegable de perfil de usuario -->
+        <!-- ===================================================================== -->
+        <div id="user-menu-wrapper" class="relative">
+          <button id="user-menu-trigger" type="button" aria-label="Mi cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu-dropdown" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          </button>
+
+          <!-- Panel desplegable con animación de despliegue y cascada -->
+          <div id="user-menu-dropdown" role="menu" aria-labelledby="user-menu-trigger" class="user-dropdown-panel absolute right-0 mt-gutter-sm w-60 bg-surface-container-low border border-outline-variant rounded-md z-50 overflow-hidden">
+            <!-- CONECTAR CON BACKEND: Estado 1 - Usuario autenticado (visible cuando isUserAuthenticated === true) -->
+            <div id="user-menu-auth" class="hidden">
+              <div class="user-dropdown-item px-gutter-md py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-xs">
+                <!-- CONECTAR CON BACKEND: Nombre del usuario autenticado (user.firstName) -->
+                <p class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                  Hola, <span id="dropdown-user-name" data-backend-field="user.firstName">{{usuario.nombre}}</span>
+                </p>
+                <!-- CONECTAR CON BACKEND: Rol del usuario (user.role -> CLIENTE | MANAGER | ADMIN) -->
+                <span id="dropdown-user-role" data-backend-field="user.role" class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm border border-primary text-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">{{usuario.rol}}</span>
+              </div>
+
+              <div class="py-gutter-xs flex flex-col">
+                <a href="../mi-cuenta/MiCuenta.html" role="menuitem" class="user-dropdown-item px-gutter-md py-gutter-sm text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Mi perfil</a>
+
+                <a href="../mis-pedidos/MisPedidos.html" role="menuitem" class="user-dropdown-item px-gutter-md py-gutter-sm text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Mis pedidos</a>
+
+                <!-- CONECTAR CON BACKEND: Acción de cierre de sesión (POST /api/auth/logout) -->
+                <button id="dropdown-logout-btn" type="button" role="menuitem" data-action="logout" class="user-dropdown-item w-full text-left px-gutter-md py-gutter-sm text-body-md text-error hover:bg-surface-container transition-colors duration-state-change ease-state-change" data-design-text-token="body-md">Cerrar sesión</button>
+              </div>
+            </div>
+
+            <!-- CONECTAR CON BACKEND: Estado 2 - Usuario NO autenticado (visible cuando isUserAuthenticated === false) -->
+            <div id="user-menu-guest" class="p-gutter-md flex flex-col gap-gutter-md">
+              <p class="user-dropdown-item text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Por favor inicie sesión o cree una cuenta para ver su perfil
+              </p>
+              <a href="../login/IniciarSesion.html" role="menuitem" class="user-dropdown-item btn-interactive w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-md py-gutter-sm rounded font-label text-label-md uppercase tracking-wider" data-design-text-token="label-md">Iniciar Sesión</a>
+            </div>
+          </div>
+        </div>
+        <!-- ===================================================================== -->
+        <!-- FIN COMPONENTE REUTILIZABLE: Menú desplegable de perfil de usuario    -->
+        <!-- ===================================================================== -->
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+    <!--
+      =========================================================================
+      DOCUMENTACIÓN TÉCNICA PARA BACKEND — LibretaDirecciones.html
+      =========================================================================
+      1. CABECERA DE CUENTA (#account-user-bar):
+         - [data-backend-field="user.initial"]  -> Inicial del usuario (ej. "C")
+         - [data-backend-field="user.fullName"] -> Nombre completo del cliente
+         - [data-backend-field="user.email"]    -> Correo electrónico del cliente
+         - #btn-account-logout                  -> POST /api/auth/logout
+      2. LISTA DE DIRECCIONES GUARDADAS (#addresses-grid):
+         - [data-backend-list="user.addresses"] -> Iterar tarjetas desde GET /api/account/addresses
+         - Cada tarjeta [data-address-id="{{address.id}}"] contiene:
+           * [data-backend-field="address.alias"]       -> Nombre/Alias (ej. Casa, Trabajo)
+           * [data-backend-field="address.fullName"]    -> Nombre completo del destinatario
+           * [data-backend-field="address.street"]      -> Dirección física
+           * [data-backend-field="address.cityCountry"] -> Ciudad y país
+           * [data-backend-field="address.phone"]       -> Teléfono de contacto
+         - Botón [data-action="edit-address"]   -> Carga los datos al formulario para editar (PUT /api/account/addresses/{id})
+         - Botón [data-action="delete-address"] -> Elimina la dirección (DELETE /api/account/addresses/{id})
+      3. FORMULARIO AGREGAR / EDITAR DIRECCIÓN (#address-form):
+         - #address-alias    [data-backend-field="address.alias"]
+         - #address-fullname [data-backend-field="address.fullName"]
+         - #address-street   [data-backend-field="address.street"]
+         - #address-city     [data-backend-field="address.city"]
+         - #address-phone    [data-backend-field="address.phone"]
+         - #btn-save-address -> POST /api/account/addresses (o PUT si editingAddressId != null)
+      =========================================================================
+    -->
+
+    <!-- Encabezado de página -->
+    <div class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+        Libreta de direcciones
+      </h1>
+    </div>
+
+    <!-- Barra unificada de perfil y subnavegación de Mi cuenta -->
+    <section id="account-user-bar" aria-label="Navegación de cuenta" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg">
+      <!-- Identidad del usuario -->
+      <div class="flex items-center gap-gutter-md">
+        <!-- CONECTAR CON BACKEND: Inicial del usuario (user.initial) -->
+        <div class="w-11 h-11 rounded-full border border-primary bg-secondary-container/40 flex items-center justify-center shrink-0">
+          <span data-backend-field="user.initial" class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">{{usuario.inicial}}</span>
+        </div>
+        <div class="flex flex-col">
+          <!-- CONECTAR CON BACKEND: Nombre completo (user.fullName) -->
+          <span data-backend-field="user.fullName" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">{{usuario.nombreCompleto}}</span>
+          <!-- CONECTAR CON BACKEND: Correo electrónico (user.email) -->
+          <span data-backend-field="user.email" class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">{{usuario.email}}</span>
+        </div>
+      </div>
+
+      <!-- Pestañas unificadas de cuenta -->
+      <nav aria-label="Secciones de mi cuenta" class="flex flex-wrap items-center gap-gutter-sm">
+        <a href="../mi-cuenta/MiCuenta.html" data-account-tab="resumen" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container hover:border-outline-variant font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-md">Resumen cuenta</span>
+        </a>
+
+        <a href="../mis-pedidos/MisPedidos.html" data-account-tab="pedidos" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container hover:border-outline-variant font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-md">Historial pedidos</span>
+        </a>
+
+        <!-- Pestaña activa: Libreta direcciones -->
+        <a href="LibretaDirecciones.html" data-account-tab="direcciones" aria-current="page" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-primary bg-secondary-container/30 text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+          <span data-design-text-token="label-md">Libreta direcciones</span>
+        </a>
+
+        <a href="../datos-personales/DatosPersonales.html" data-account-tab="datos" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container hover:border-outline-variant font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-md">Datos personales</span>
+        </a>
+      </nav>
+
+      <!-- CONECTAR CON BACKEND: Cerrar sesión (POST /api/auth/logout) -->
+      <button id="btn-account-logout" type="button" data-action="logout" class="btn-interactive inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md cursor-pointer shrink-0">
+        <span data-design-text-token="label-md">Cerrar sesión</span>
+      </button>
+    </section>
+
+    <!-- Grilla principal: Mis direcciones + Agregar dirección -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-gutter-xl items-start">
+      <!-- Columna izquierda: Tarjetas de direcciones guardadas -->
+      <section aria-label="Mis direcciones" class="flex flex-col gap-gutter-lg">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+          Mis direcciones
+        </h2>
+
+        <!-- CONECTAR CON BACKEND: Iterar sobre user.addresses (GET /api/account/addresses) -->
+        <div id="addresses-grid" data-backend-list="user.addresses" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Dirección 1 -->
+          <article data-address-id="{{address.id}}" class="h-full bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">my_location</span>
+                <!-- CONECTAR CON BACKEND: Alias de la dirección (address.alias) -->
+                <h3 data-backend-field="address.alias" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Casa</h3>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <!-- CONECTAR CON BACKEND: Nombre del destinatario (address.fullName) -->
+                <p data-backend-field="address.fullName" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">{{address.nombreCompleto}}</p>
+                <!-- CONECTAR CON BACKEND: Dirección física (address.street) -->
+                <p data-backend-field="address.street" class="text-body-md text-on-surface-variant" data-design-text-token="body-md">{{address.direccion}}</p>
+                <!-- CONECTAR CON BACKEND: Ciudad y país (address.city, address.country) -->
+                <p data-backend-field="address.cityCountry" class="text-body-md text-on-surface-variant" data-design-text-token="body-md">{{address.ciudad}}, {{address.pais}}</p>
+                <!-- CONECTAR CON BACKEND: Teléfono (address.phone) -->
+                <p data-backend-field="address.phone" class="text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Tel. {{address.telefono}}</p>
+              </div>
+            </div>
+
+            <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-md">
+              <!-- CONECTAR CON BACKEND: Editar dirección (PUT /api/account/addresses/{id}) -->
+              <button type="button" data-action="edit-address" class="btn-interactive inline-flex items-center px-gutter-sm py-gutter-xs rounded border border-transparent hover:border-primary hover:bg-surface-container font-label text-label-md text-primary cursor-pointer" data-design-text-token="label-md">Editar</button>
+
+              <!-- CONECTAR CON BACKEND: Eliminar dirección (DELETE /api/account/addresses/{id}) -->
+              <button type="button" data-action="delete-address" class="btn-interactive inline-flex items-center px-gutter-sm py-gutter-xs rounded border border-transparent hover:border-error hover:bg-surface-container font-label text-label-md text-error cursor-pointer" data-design-text-token="label-md">Eliminar</button>
+            </div>
+          </article>
+
+          <!-- Dirección 2 -->
+          <article data-address-id="{{address.id}}" class="h-full bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">my_location</span>
+                <h3 data-backend-field="address.alias" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Trabajo</h3>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <p data-backend-field="address.fullName" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">{{address.nombreCompleto}}</p>
+                <p data-backend-field="address.street" class="text-body-md text-on-surface-variant" data-design-text-token="body-md">{{address.direccion}}</p>
+                <p data-backend-field="address.cityCountry" class="text-body-md text-on-surface-variant" data-design-text-token="body-md">{{address.ciudad}}, {{address.pais}}</p>
+                <p data-backend-field="address.phone" class="text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Tel. {{address.telefono}}</p>
+              </div>
+            </div>
+
+            <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-md">
+              <button type="button" data-action="edit-address" class="font-label text-label-md text-primary hover:underline cursor-pointer" data-design-text-token="label-md">Editar</button>
+
+              <button type="button" data-action="delete-address" class="font-label text-label-md text-error hover:underline cursor-pointer" data-design-text-token="label-md">Eliminar</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Columna derecha: Formulario Agregar dirección -->
+      <aside aria-label="Agregar dirección" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+        <h2 id="address-form-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+          Agregar dirección
+        </h2>
+
+        <!-- CONECTAR CON BACKEND: Crear o actualizar dirección (POST /api/account/addresses) -->
+        <form id="address-form" data-backend-endpoint="/api/account/addresses" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="address-alias" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Nombre de la dirección
+            </label>
+            <input id="address-alias" name="alias" type="text" data-backend-field="address.alias" placeholder="Ej. Casa" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="address-fullname" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Nombre completo
+            </label>
+            <input id="address-fullname" name="fullName" type="text" data-backend-field="address.fullName" placeholder="Nombre completo" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="address-street" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Dirección
+            </label>
+            <input id="address-street" name="street" type="text" data-backend-field="address.street" placeholder="Calle, carrera, número" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="address-city" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Ciudad
+              </label>
+              <input id="address-city" name="city" type="text" data-backend-field="address.city" placeholder="Ciudad" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="address-phone" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Teléfono
+              </label>
+              <input id="address-phone" name="phone" type="tel" inputmode="tel" data-backend-field="address.phone" placeholder="+57" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:border-primary focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+
+          <p id="address-feedback" class="hidden text-body-sm text-error" data-design-text-token="body-sm"></p>
+
+          <button id="btn-save-address" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="btn-interactive w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg cursor-pointer">
+            <span data-design-text-token="label-lg">Guardar dirección</span>
+          </button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer compartido -->
+  <footer class="bg-surface-dim border-t border-outline-variant mt-auto">
+    <div class="max-w-6xl mx-auto px-gutter-xl py-12 grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-primary uppercase tracking-wide" data-design-text-token="title-md">PERFUMERÍA GOLD</h2>
+        <p class="text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">
+          Perfumes para explorar, elegir y comprar. Proyecto académico: no se cobra ni se envían productos reales.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Navegación</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li>
+            <a href="../inicio/Inicio.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Inicio</a>
+          </li>
+          <li>
+            <a href="../catalogo/Catalogo.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Catálogo</a>
+          </li>
+          <li>
+            <a href="../mis-pedidos/MisPedidos.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Atención al cliente</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li>
+            <a href="../mi-cuenta/MiCuenta.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mi cuenta</a>
+          </li>
+          <li>
+            <a href="../mis-pedidos/MisPedidos.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+          </li>
+          <li>
+            <a href="../carrito/Carrito.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Carrito de compras</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- CONTROLADOR DE LIBRETA DE DIRECCIONES (CONECTAR CON BACKEND)              -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      var addressForm = document.getElementById('address-form');
+      var addressFeedback = document.getElementById('address-feedback');
+      var addressesGrid = document.getElementById('addresses-grid');
+      var accountLogoutBtn = document.getElementById('btn-account-logout');
+
+      // CONECTAR CON BACKEND: Endpoint configurable para guardar/editar/eliminar direcciones
+      var ADDRESS_API_ENDPOINT = '/api/account/addresses';
+
+      if (addressForm) {
+        addressForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var alias = document.getElementById('address-alias').value.trim();
+          var fullName = document.getElementById('address-fullname').value.trim();
+          var street = document.getElementById('address-street').value.trim();
+          var city = document.getElementById('address-city').value.trim();
+          var phone = document.getElementById('address-phone').value.trim();
+
+          if (!alias || !fullName || !street || !city || !phone) {
+            if (addressFeedback) {
+              addressFeedback.textContent = 'Completa todos los campos para guardar la dirección.';
+              addressFeedback.classList.remove('hidden', 'text-success');
+              addressFeedback.classList.add('text-error');
+            }
+            return;
+          }
+
+          if (addressFeedback) {
+            addressFeedback.textContent = 'Dirección lista para enviarse a ' + ADDRESS_API_ENDPOINT + '.';
+            addressFeedback.classList.remove('hidden', 'text-error');
+            addressFeedback.classList.add('text-success');
+          }
+
+          // IMPLEMENTAR EN BACKEND:
+          // fetch(ADDRESS_API_ENDPOINT, {
+          //   method: 'POST',
+          //   headers: { 'Content-Type': 'application/json' },
+          //   body: JSON.stringify({ alias: alias, fullName: fullName, street: street, city: city, phone: phone })
+          // });
+        });
+      }
+
+      if (addressesGrid) {
+        addressesGrid.addEventListener('click', function (event) {
+          var editBtn = event.target.closest('[data-action="edit-address"]');
+          var deleteBtn = event.target.closest('[data-action="delete-address"]');
+          var card = event.target.closest('article[data-address-id]');
+          if (!card) return;
+
+          if (editBtn) {
+            // IMPLEMENTAR EN BACKEND: Cargar datos de la dirección seleccionada al formulario (PUT /api/account/addresses/{id})
+            var aliasEl = card.querySelector('[data-backend-field="address.alias"]');
+            var nameEl = card.querySelector('[data-backend-field="address.fullName"]');
+            var streetEl = card.querySelector('[data-backend-field="address.street"]');
+            if (aliasEl) document.getElementById('address-alias').value = aliasEl.textContent.trim();
+            if (nameEl) document.getElementById('address-fullname').value = nameEl.textContent.trim();
+            if (streetEl) document.getElementById('address-street').value = streetEl.textContent.trim();
+          }
+
+          if (deleteBtn) {
+            // IMPLEMENTAR EN BACKEND: fetch(ADDRESS_API_ENDPOINT + '/' + card.dataset.addressId, { method: 'DELETE' })
+          }
+        });
+      }
+
+      if (accountLogoutBtn) {
+        accountLogoutBtn.addEventListener('click', function () {
+          // IMPLEMENTAR EN BACKEND: POST /api/auth/logout
+        });
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================= -->
+  <!-- INICIO SCRIPT REUTILIZABLE: Controlador del menú desplegable de usuario   -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      var wrapper = document.getElementById('user-menu-wrapper');
+      var trigger = document.getElementById('user-menu-trigger');
+      var dropdown = document.getElementById('user-menu-dropdown');
+      var logoutBtn = document.getElementById('dropdown-logout-btn');
+
+      if (!wrapper || !trigger || !dropdown) return;
+
+      /*
+       * =======================================================================
+       * VALIDACIÓN MANUAL DE SESIÓN (IMPLEMENTAR CON TU PROPIO SISTEMA/BACKEND)
+       * =======================================================================
+       * // SECCIÓN 1: Mostrar cuando el usuario SÍ tiene sesión activa
+       * // document.getElementById('user-menu-auth').classList.remove('hidden');
+       * // document.getElementById('user-menu-guest').classList.add('hidden');
+       *
+       * // SECCIÓN 2: Mostrar cuando el usuario NO tiene sesión activa
+       * // document.getElementById('user-menu-auth').classList.add('hidden');
+       * // document.getElementById('user-menu-guest').classList.remove('hidden');
+       * =======================================================================
+       */
+
+      function setMenuOpen(isOpen) {
+        dropdown.classList.toggle('is-open', isOpen);
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        trigger.classList.toggle('border-primary', isOpen);
+        trigger.classList.toggle('text-primary', isOpen);
+        trigger.classList.toggle('border-outline-variant', !isOpen);
+        trigger.classList.toggle('text-on-surface-variant', !isOpen);
+      }
+
+      trigger.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setMenuOpen(!dropdown.classList.contains('is-open'));
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!wrapper.contains(event.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          setMenuOpen(false);
+        }
+      });
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+          // IMPLEMENTAR MANUALMENTE: Cerrar sesión en el BackEnd (POST /api/auth/logout)
+          setMenuOpen(false);
+        });
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT COMPARTIDO: Buscador desplegable y Cambio de tema (Claro/Oscuro)  -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      // 1. Cambio de tema (Oscuro <-> Claro)
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeIcon = document.getElementById('theme-toggle-icon');
+      var rootEl = document.documentElement;
+
+      function applyTheme(isLight) {
+        rootEl.classList.toggle('theme-light', isLight);
+        if (themeIcon) themeIcon.textContent = isLight ? 'light_mode' : 'dark_mode';
+        if (themeBtn) themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        try {
+          localStorage.setItem('pg_theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+
+      try {
+        if (localStorage.getItem('pg_theme') === 'light') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          applyTheme(!rootEl.classList.contains('theme-light'));
+        });
+      }
+
+      // 2. Buscador desplegable con animación suave de desplazamiento
+      var searchWrapper = document.getElementById('header-search-wrapper');
+      var searchTrigger = document.getElementById('header-search-trigger');
+      var searchPanel = document.getElementById('header-search-panel');
+      var searchInput = document.getElementById('header-search-input');
+      var searchForm = document.getElementById('header-search-form');
+
+      function setSearchOpen(isOpen) {
+        if (!searchPanel || !searchTrigger) return;
+        searchPanel.classList.toggle('is-open', isOpen);
+        searchTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        searchTrigger.classList.toggle('border-primary', isOpen);
+        searchTrigger.classList.toggle('text-primary', isOpen);
+        if (isOpen && searchInput) {
+          setTimeout(function () { searchInput.focus(); }, 180);
+        }
+      }
+
+      if (searchTrigger && searchPanel) {
+        searchTrigger.addEventListener('click', function (event) {
+          event.stopPropagation();
+          setSearchOpen(!searchPanel.classList.contains('is-open'));
+        });
+
+        document.addEventListener('click', function (event) {
+          if (searchWrapper && !searchWrapper.contains(event.target)) {
+            setSearchOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            setSearchOpen(false);
+          }
+        });
+      }
+
+      // CONECTAR CON BACKEND: Enviar consulta de búsqueda al catálogo o endpoint GET /api/products/search?q=...
+      if (searchForm && searchInput) {
+        searchForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var query = searchInput.value.trim();
+          if (!query) return;
+          // IMPLEMENTAR EN BACKEND: fetch('/api/products/search?q=' + encodeURIComponent(query))
+          // o redirigir a Catalogo.html?q=' + encodeURIComponent(query)
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

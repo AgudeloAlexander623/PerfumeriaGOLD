@@ -95,6 +95,65 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    /* === INICIO CSS REUTILIZABLE: Animación de despliegue y cascada del menú de usuario === */
+    .user-dropdown-panel {
+      transform-origin: top right;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+                  transform 220ms cubic-bezier(0.2, 0, 0, 1),
+                  visibility 220ms;
+    }
+    .user-dropdown-panel.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .user-dropdown-item {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 200ms ease-out, transform 220ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease-out, color 150ms ease-out;
+    }
+    .user-dropdown-panel.is-open .user-dropdown-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(1) { transition-delay: 40ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(2) { transition-delay: 85ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(3) { transition-delay: 130ms; }
+    .user-dropdown-panel.is-open .user-dropdown-item:nth-child(4) { transition-delay: 175ms; }
+    /* === FIN CSS REUTILIZABLE: Menú de usuario === */
+
+    /* === Animación de pestañas de cuenta y botones interactivos === */
+    .account-tab-link {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 180ms ease-out,
+                  border-color 180ms ease-out,
+                  color 180ms ease-out;
+    }
+    .account-tab-link:hover {
+      transform: translateY(-1px);
+    }
+    .account-tab-link:active {
+      transform: scale(0.97);
+    }
+
+    .btn-interactive {
+      transition: transform 160ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 160ms ease-out,
+                  border-color 160ms ease-out,
+                  color 160ms ease-out;
+    }
+    .btn-interactive:hover {
+      transform: translateY(-1px);
+    }
+    .btn-interactive:active {
+      transform: scale(0.97);
+    }
+
     /* === Tema claro (activado al presionar el icono de luna) === */
     html.theme-light body,
     html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
@@ -110,6 +169,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
     html.theme-light input, html.theme-light select { background-color: #FFFFFF !important; color: #111318 !important; }
     html.theme-light input::placeholder { color: #64748B !important; }
+    html.theme-light .text-error { color: #B91C1C !important; }
+    html.theme-light .text-success { color: #047857 !important; }
 
     /* === Animación suave de desplazamiento para la barra de búsqueda en cabecera === */
     .header-search-panel {
@@ -136,20 +197,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Header compartido -->
   <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
     <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-      <a href="#inicio" class="flex items-center gap-gutter-sm text-on-surface">
+      <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm text-on-surface">
         <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
         <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
       </a>
 
       <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
-        <a href="#inicio" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
-        <a href="#catalogo" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
-        <a href="#mis-pedidos" class="font-label text-label-md uppercase tracking-wider text-on-surface border-b-2 border-primary py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
+        <a href="../inicio/Inicio.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
+        <a href="../catalogo/Catalogo.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
+        <a href="MisPedidos.html" class="font-label text-label-md uppercase tracking-wider text-on-surface border-b-2 border-primary py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
       </nav>
 
       <div class="flex items-center gap-gutter-sm">
         <!-- Botón de cambio de tema (oscuro / claro) -->
-        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
           <span id="theme-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
         </button>
         <!-- CONECTAR CON BACKEND: Buscador desplegable de fragancias (GET /api/products/search?q=) -->
@@ -159,24 +220,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <input id="header-search-input" name="q" type="search" data-backend-field="search.query" placeholder="Buscar perfume o marca..." aria-label="Buscar perfume o marca" class="w-56 bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded-full px-gutter-md py-gutter-xs text-body-sm focus:border-primary focus:ring-0 focus:outline-none">
             </form>
           </div>
-          <button id="header-search-trigger" type="button" aria-label="Buscar fragancias" aria-expanded="false" aria-controls="header-search-panel" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change shrink-0">
+          <button id="header-search-trigger" type="button" aria-label="Buscar fragancias" aria-expanded="false" aria-controls="header-search-panel" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary shrink-0">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
           </button>
         </div>
-        <button type="button" aria-label="Mis favoritos" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+        <!-- Favoritos sin resaltado amarillo -->
+        <a href="../favoritos/Favoritos.html" aria-label="Mis favoritos" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
-        </button>
-        <button type="button" aria-label="Carrito de compras" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+        </a>
+        <a href="../carrito/Carrito.html" aria-label="Carrito de compras" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
-        </button>
-        <button type="button" aria-label="Mi cuenta" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
-        </button>
+        </a>
+
+        <!-- ===================================================================== -->
+        <!-- INICIO COMPONENTE REUTILIZABLE: Menú desplegable de perfil de usuario -->
+        <!-- ===================================================================== -->
+        <div id="user-menu-wrapper" class="relative">
+          <button id="user-menu-trigger" type="button" aria-label="Mi cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu-dropdown" class="btn-interactive inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          </button>
+
+          <div id="user-menu-dropdown" role="menu" aria-labelledby="user-menu-trigger" class="user-dropdown-panel absolute right-0 mt-gutter-sm w-60 bg-surface-container-low border border-outline-variant rounded-md z-50 overflow-hidden">
+            <!-- CONECTAR CON BACKEND: Estado 1 - Usuario autenticado -->
+            <div id="user-menu-auth" class="hidden">
+              <div class="user-dropdown-item px-gutter-md py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-xs">
+                <p class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">
+                  Hola, <span id="dropdown-user-name" data-backend-field="user.firstName">{{usuario.nombre}}</span>
+                </p>
+                <span id="dropdown-user-role" data-backend-field="user.role" class="inline-flex self-start px-gutter-sm py-gutter-xs rounded-sm border border-primary text-primary font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">{{usuario.rol}}</span>
+              </div>
+
+              <div class="py-gutter-xs flex flex-col">
+                <a href="../mi-cuenta/MiCuenta.html" role="menuitem" class="user-dropdown-item px-gutter-md py-gutter-sm text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-design-text-token="body-md">Mi perfil</a>
+                <a href="MisPedidos.html" role="menuitem" class="user-dropdown-item px-gutter-md py-gutter-sm text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface" data-design-text-token="body-md">Mis pedidos</a>
+                <button id="dropdown-logout-btn" type="button" role="menuitem" data-action="logout" class="user-dropdown-item w-full text-left px-gutter-md py-gutter-sm text-body-md text-error hover:bg-surface-container" data-design-text-token="body-md">Cerrar sesión</button>
+              </div>
+            </div>
+
+            <!-- CONECTAR CON BACKEND: Estado 2 - Usuario NO autenticado -->
+            <div id="user-menu-guest" class="p-gutter-md flex flex-col gap-gutter-md">
+              <p class="user-dropdown-item text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Por favor inicie sesión o cree una cuenta para ver su perfil
+              </p>
+              <a href="../login/IniciarSesion.html" role="menuitem" class="user-dropdown-item btn-interactive w-full inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-md py-gutter-sm rounded font-label text-label-md uppercase tracking-wider" data-design-text-token="label-md">Iniciar Sesión</a>
+            </div>
+          </div>
+        </div>
+        <!-- ===================================================================== -->
+        <!-- FIN COMPONENTE REUTILIZABLE: Menú desplegable de perfil de usuario    -->
+        <!-- ===================================================================== -->
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
     <div class="text-center flex flex-col items-center gap-gutter-xs">
       <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Historial de pedidos</h1>
       <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
@@ -185,7 +282,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
 
     <!-- SECCIÓN 1 (CON SESIÓN): Mostrar esta sección cuando el usuario SÍ tenga sesión iniciada -->
-    <div id="orders-auth-section">
+    <div id="orders-auth-section" class="flex flex-col gap-gutter-xl">
+      <!-- Barra unificada de perfil y subnavegación de Mi cuenta -->
+      <section id="account-user-bar" aria-label="Navegación de cuenta" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg">
+        <!-- Identidad del usuario -->
+        <div class="flex items-center gap-gutter-md">
+          <!-- CONECTAR CON BACKEND: Inicial del usuario (user.initial) -->
+          <div class="w-11 h-11 rounded-full border border-primary bg-secondary-container/40 flex items-center justify-center shrink-0">
+            <span data-backend-field="user.initial" class="font-headline text-title-lg text-primary" data-design-text-token="title-lg">{{usuario.inicial}}</span>
+          </div>
+          <div class="flex flex-col">
+            <!-- CONECTAR CON BACKEND: Nombre completo (user.fullName) -->
+            <span data-backend-field="user.fullName" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">{{usuario.nombreCompleto}}</span>
+            <!-- CONECTAR CON BACKEND: Correo electrónico (user.email) -->
+            <span data-backend-field="user.email" class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">{{usuario.email}}</span>
+          </div>
+        </div>
+
+        <!-- Pestañas unificadas de cuenta -->
+        <nav aria-label="Secciones de mi cuenta" class="flex flex-wrap items-center gap-gutter-sm">
+          <a href="../mi-cuenta/MiCuenta.html" data-account-tab="resumen" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container hover:border-outline-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Resumen cuenta</span>
+          </a>
+
+          <!-- Pestaña activa: Historial pedidos -->
+          <a href="MisPedidos.html" data-account-tab="pedidos" aria-current="page" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-primary bg-secondary-container/30 text-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">Historial pedidos</span>
+          </a>
+
+          <a href="../libreta-direcciones/LibretaDirecciones.html" data-account-tab="direcciones" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container hover:border-outline-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+            <span data-design-text-token="label-md">Libreta direcciones</span>
+          </a>
+
+          <a href="../datos-personales/DatosPersonales.html" data-account-tab="datos" class="account-tab-link inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container hover:border-outline-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-md">Datos personales</span>
+          </a>
+        </nav>
+
+        <!-- CONECTAR CON BACKEND: Cerrar sesión (POST /api/auth/logout) -->
+        <button id="btn-account-logout" type="button" data-action="logout" class="btn-interactive inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md cursor-pointer shrink-0">
+          <span data-design-text-token="label-md">Cerrar sesión</span>
+        </button>
+      </section>
       <!-- COMPONENT: table-standard -->
       <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-surface-container-low border border-outline-variant rounded-lg overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -229,9 +371,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Pagado simulado</span>
               </td>
               <td class="px-gutter-lg py-gutter-md">
-                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+                <a href="../rastrear-pedido/RastrearPedido.html" class="btn-interactive inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md uppercase tracking-wider">
                   <span data-design-text-token="label-md">RASTREAR</span>
-                </button>
+                </a>
               </td>
             </tr>
 
@@ -252,9 +394,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-surface-container border border-outline-variant text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Cancelado</span>
               </td>
               <td class="px-gutter-lg py-gutter-md">
-                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+                <a href="../rastrear-pedido/RastrearPedido.html" class="btn-interactive inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md uppercase tracking-wider">
                   <span data-design-text-token="label-md">RASTREAR</span>
-                </button>
+                </a>
               </td>
             </tr>
           </tbody>
@@ -270,7 +412,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <p class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">
         Inicia sesión para ver tu Historial de Pedidos
       </p>
-      <a href="#iniciar-sesion" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change px-gutter-lg py-gutter-sm rounded font-label text-label-lg uppercase tracking-wider">
+      <a href="../login/IniciarSesion.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="btn-interactive inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-lg py-gutter-sm rounded font-label text-label-lg uppercase tracking-wider">
         <span data-design-text-token="label-lg">Iniciar Sesión</span>
       </a>
     </div>
@@ -290,13 +432,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Navegación</h2>
         <ul class="flex flex-col gap-gutter-xs">
           <li>
-            <a href="#inicio" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Inicio</a>
+            <a href="../inicio/Inicio.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Inicio</a>
           </li>
           <li>
-            <a href="#catalogo" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Catálogo</a>
+            <a href="../catalogo/Catalogo.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Catálogo</a>
           </li>
           <li>
-            <a href="#mis-pedidos" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+            <a href="MisPedidos.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
           </li>
         </ul>
       </div>
@@ -305,13 +447,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 class="font-headline text-title-md text-primary" data-design-text-token="title-md">Atención al cliente</h2>
         <ul class="flex flex-col gap-gutter-xs">
           <li>
-            <a href="#mi-cuenta" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mi cuenta</a>
+            <a href="../mi-cuenta/MiCuenta.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mi cuenta</a>
           </li>
           <li>
-            <a href="#mis-pedidos" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
+            <a href="MisPedidos.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Mis pedidos</a>
           </li>
           <li>
-            <a href="#carrito" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Carrito de compras</a>
+            <a href="../carrito/Carrito.html" class="inline-block origin-left text-body-sm text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-hover-zoom ease-hover-zoom" data-design-text-token="body-sm">Carrito de compras</a>
           </li>
         </ul>
       </div>
@@ -416,6 +558,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           if (!query) return;
           // IMPLEMENTAR EN BACKEND: fetch('/api/products/search?q=' + encodeURIComponent(query))
           // o redirigir a Catalogo.html?q=' + encodeURIComponent(query)
+        });
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================= -->
+  <!-- INICIO SCRIPT REUTILIZABLE: Controlador del menú desplegable de usuario   -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      var wrapper = document.getElementById('user-menu-wrapper');
+      var trigger = document.getElementById('user-menu-trigger');
+      var dropdown = document.getElementById('user-menu-dropdown');
+      var logoutBtn = document.getElementById('dropdown-logout-btn');
+      var accountLogoutBtn = document.getElementById('btn-account-logout');
+
+      if (!wrapper || !trigger || !dropdown) return;
+
+      /*
+       * =======================================================================
+       * VALIDACIÓN MANUAL DE SESIÓN (IMPLEMENTAR CON TU PROPIO SISTEMA/BACKEND)
+       * =======================================================================
+       * // SECCIÓN 1: Mostrar cuando el usuario SÍ tiene sesión activa
+       * // document.getElementById('user-menu-auth').classList.remove('hidden');
+       * // document.getElementById('user-menu-guest').classList.add('hidden');
+       *
+       * // SECCIÓN 2: Mostrar cuando el usuario NO tiene sesión activa
+       * // document.getElementById('user-menu-auth').classList.add('hidden');
+       * // document.getElementById('user-menu-guest').classList.remove('hidden');
+       * =======================================================================
+       */
+
+      function setMenuOpen(isOpen) {
+        dropdown.classList.toggle('is-open', isOpen);
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        trigger.classList.toggle('border-primary', isOpen);
+        trigger.classList.toggle('text-primary', isOpen);
+        trigger.classList.toggle('border-outline-variant', !isOpen);
+        trigger.classList.toggle('text-on-surface-variant', !isOpen);
+      }
+
+      trigger.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setMenuOpen(!dropdown.classList.contains('is-open'));
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!wrapper.contains(event.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          setMenuOpen(false);
+        }
+      });
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+          // IMPLEMENTAR MANUALMENTE: Cerrar sesión en el BackEnd (POST /api/auth/logout)
+          setMenuOpen(false);
+        });
+      }
+
+      if (accountLogoutBtn) {
+        accountLogoutBtn.addEventListener('click', function () {
+          // IMPLEMENTAR MANUALMENTE: Cerrar sesión en el BackEnd (POST /api/auth/logout)
         });
       }
     })();

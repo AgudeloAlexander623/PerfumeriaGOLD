@@ -184,7 +184,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Header minimalista: Logo Perfumería Gold (izquierda) + Botón redondeado Cambiar de Tema (derecha) -->
   <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
     <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-      <a href="#inicio" class="flex items-center gap-gutter-sm text-on-surface">
+      <!-- Único hipervínculo de Pagar en línea: regresa al Carrito de Compras -->
+      <a href="../carrito/Carrito.html" aria-label="Volver al Carrito de compras" class="flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change">
         <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
         <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
       </a>

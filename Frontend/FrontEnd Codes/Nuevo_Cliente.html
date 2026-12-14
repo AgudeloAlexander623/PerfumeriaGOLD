@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuevo cliente — Perfumería Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#EAB308',
+        'on-primary': '#251A00',
+        'primary-container': '#F7BE1D',
+        'on-primary-container': '#251A00',
+        'secondary': '#E2C380',
+        'on-secondary': '#3F2E00',
+        'secondary-container': '#59440C',
+        'on-secondary-container': '#FFDF9A',
+        'surface': '#111318',
+        'surface-dim': '#0C0E13',
+        'surface-container-lowest': '#0C0E13',
+        'surface-container-low': '#16181F',
+        'surface-container': '#1A1B21',
+        'surface-container-high': '#23252E',
+        'surface-container-highest': '#2E3036',
+        'on-surface': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'hover-zoom': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'hover-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'hover-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* === Tema claro (activado al presionar el botón de tema) === */
+    html.theme-light body,
+    html.theme-light .bg-surface { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light .bg-surface-dim { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container-lowest { background-color: #FFFFFF !important; }
+    html.theme-light .bg-surface-container-low { background-color: #F8FAFC !important; }
+    html.theme-light .bg-surface-container { background-color: #F1F5F9 !important; }
+    html.theme-light .bg-surface-container-high { background-color: #E2E8F0 !important; }
+    html.theme-light .bg-surface-container-highest { background-color: #CBD5E1 !important; }
+    html.theme-light .text-on-surface { color: #111318 !important; }
+    html.theme-light .text-on-surface-variant { color: #475569 !important; }
+    html.theme-light .border-outline-variant { border-color: #CBD5E1 !important; }
+    html.theme-light .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #CBD5E1 !important; }
+    html.theme-light input, html.theme-light select { background-color: #FFFFFF !important; color: #111318 !important; }
+    html.theme-light input::placeholder { color: #64748B !important; }
+    html.theme-light .text-error { color: #B91C1C !important; }
+    html.theme-light .text-success { color: #047857 !important; }
+
+    /* === Microinteracción de botones === */
+    .btn-interactive {
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+                  background-color 180ms ease-out,
+                  border-color 180ms ease-out,
+                  color 180ms ease-out;
+    }
+    .btn-interactive:hover { transform: translateY(-1px); }
+    .btn-interactive:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header administrativo compartido (sin lupa, sin favoritos, sin Mis pedidos y con Cerrar sesión) -->
+  <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm text-on-surface">
+        <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
+        <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
+      </a>
+
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="../inicio/Inicio.html" class="font-label text-label-md uppercase tracking-wider text-on-surface border-b-2 border-primary py-1" data-design-text-token="label-md">INICIO</a>
+        <a href="../catalogo/Catalogo.html" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Botón de cambio de tema (oscuro / claro) -->
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <!-- CONECTAR CON BACKEND: Cerrar sesión de administrador/cajero (POST /api/auth/logout) -->
+        <a id="admin-logout-btn" href="../login/IniciarSesion.html" data-action="logout" class="btn-interactive inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md uppercase tracking-wider">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Cerrar sesión</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg">
+    <!-- Encabezado de sección -->
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-label text-label-sm text-primary uppercase tracking-widest" data-design-text-token="label-sm">ADMINISTRACIÓN / PUNTO DE VENTA / CLIENTES</span>
+      <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Nuevo cliente</h1>
+    </div>
+
+    <!-- Tarjeta de formulario de registro de cliente -->
+    <section aria-labelledby="register-client-title" class="max-w-4xl w-full mx-auto bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 id="register-client-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Registrar cliente</h2>
+        <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+          Agrega los datos básicos para asociar la venta a un cliente.
+        </p>
+      </div>
+
+      <!-- CONECTAR CON BACKEND: Crear nuevo cliente (POST /api/admin/clients) -->
+      <form id="client-register-form" data-backend-endpoint="/api/admin/clients" data-backend-method="POST" class="flex flex-col gap-gutter-lg" novalidate>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Nombres</span>
+            <input id="client-first-name" name="firstName" type="text" required data-backend-field="client.firstName" placeholder="Nombre del cliente" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Apellidos</span>
+            <input id="client-last-name" name="lastName" type="text" required data-backend-field="client.lastName" placeholder="Apellidos del cliente" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Tipo de documento</span>
+            <select id="client-doc-type" name="documentType" required data-backend-field="client.documentType" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+              <option value>Seleccionar tipo</option>
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="CE">Cédula de extranjería</option>
+              <option value="PAS">Pasaporte</option>
+              <option value="NIT">NIT</option>
+            </select>
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Número de documento</span>
+            <input id="client-doc-number" name="documentNumber" type="text" inputmode="numeric" required data-backend-field="client.documentNumber" placeholder="Número de identificación" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Correo electrónico</span>
+            <input id="client-email" name="email" type="email" data-backend-field="client.email" placeholder="correo@ejemplo.com" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Teléfono</span>
+            <input id="client-phone" name="phone" type="tel" inputmode="tel" data-backend-field="client.phone" placeholder="+57 300 000 0000" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+        </div>
+
+        <div class="border-t border-outline-variant pt-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Dirección (opcional)</h3>
+            <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Puedes completar los datos de envío más adelante.
+            </p>
+          </div>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Dirección</span>
+            <input id="client-address" name="address" type="text" data-backend-field="client.address" placeholder="Calle, carrera, número" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Ciudad</span>
+              <input id="client-city" name="city" type="text" data-backend-field="client.city" placeholder="Ciudad" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+            </label>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Barrio (opcional)</span>
+              <input id="client-neighborhood" name="neighborhood" type="text" data-backend-field="client.neighborhood" placeholder="Barrio" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded px-gutter-md py-gutter-sm text-body-md focus:border-primary focus:ring-0 focus:outline-none">
+            </label>
+          </div>
+        </div>
+
+        <!-- CONECTAR CON BACKEND: Mensaje de confirmación o error al registrar cliente -->
+        <p id="client-form-feedback" class="hidden text-body-sm text-success" role="status" aria-live="polite" data-design-text-token="body-sm"></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+          <a href="../admin-dashboard/DashboardPrincipal.html" class="btn-interactive inline-flex items-center justify-center bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary px-gutter-xl py-gutter-sm rounded font-label text-label-lg">
+            <span data-design-text-token="label-lg">Cancelar</span>
+          </a>
+
+          <!-- COMPONENT: button-primary -->
+          <button id="btn-save-client" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="btn-interactive inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container px-gutter-xl py-gutter-sm rounded font-label text-label-lg">
+            <span data-design-text-token="label-lg">Guardar cliente</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Footer administrativo restringido -->
+  <footer class="bg-surface-dim border-t border-outline-variant mt-auto">
+    <div class="max-w-6xl mx-auto px-gutter-xl py-10 flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-title-md text-primary uppercase tracking-wide" data-design-text-token="title-md">PERFUMERÍA GOLD</h2>
+      <p class="text-body-sm text-on-surface-variant max-w-2xl" data-design-text-token="body-sm">
+        Este sistema es de uso restringido para los administradores, no permitir su acceso o compartir información sensible procedente de aqui
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT: Cambio de tema (Claro/Oscuro) y envío del formulario de cliente   -->
+  <!-- ========================================================================= -->
+  <script>
+    (function () {
+      // 1. Cambio de tema (Oscuro <-> Claro)
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeIcon = document.getElementById('theme-toggle-icon');
+      var rootEl = document.documentElement;
+
+      function applyTheme(isLight) {
+        rootEl.classList.toggle('theme-light', isLight);
+        if (themeIcon) themeIcon.textContent = isLight ? 'light_mode' : 'dark_mode';
+        if (themeBtn) themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        try {
+          localStorage.setItem('pg_theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+
+      try {
+        if (localStorage.getItem('pg_theme') === 'light') {
+          applyTheme(true);
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          applyTheme(!rootEl.classList.contains('theme-light'));
+        });
+      }
+
+      // 2. CONECTAR CON BACKEND: Envío de nuevo cliente (POST /api/admin/clients)
+      var form = document.getElementById('client-register-form');
+      var feedback = document.getElementById('client-form-feedback');
+      if (form && feedback) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var firstName = document.getElementById('client-first-name').value.trim();
+          var lastName = document.getElementById('client-last-name').value.trim();
+          if (!firstName || !lastName) {
+            feedback.textContent = 'Ingresa al menos los nombres y apellidos del cliente.';
+            feedback.classList.remove('hidden', 'text-success');
+            feedback.classList.add('text-error');
+            return;
+          }
+          // IMPLEMENTAR EN BACKEND: fetch('/api/admin/clients', { method: 'POST', ... })
+          feedback.textContent = 'Cliente listo para registrar en el servidor.';
+          feedback.classList.remove('hidden', 'text-error');
+          feedback.classList.add('text-success');
+        });
+      }
+    })();
+  </script>
+
+
+
+</body></html>

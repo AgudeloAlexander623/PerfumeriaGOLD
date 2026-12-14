@@ -143,46 +143,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </head>
 <body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-  <!-- Header compartido -->
+  <!-- Header minimalista centrado con botón de volver al Index -->
   <header class="sticky top-0 z-30 bg-surface-dim border-b border-outline-variant">
-    <div class="max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
-      <a href="#inicio" class="flex items-center gap-gutter-sm text-on-surface">
+    <div class="relative max-w-6xl mx-auto px-gutter-xl h-16 flex items-center justify-center">
+      <a href="../inicio/Inicio.html" aria-label="Volver al inicio" class="absolute left-gutter-xl inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change">
         <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">diamond</span>
         <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">PERFUMERÍA GOLD</span>
       </a>
-
-      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-xl">
-        <a href="#inicio" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">INICIO</a>
-        <a href="#catalogo" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">CATÁLOGO</a>
-        <a href="#mis-pedidos" class="font-label text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change py-1" data-design-text-token="label-md">MIS PEDIDOS</a>
-      </nav>
-
-      <div class="flex items-center gap-gutter-sm">
-        <!-- Botón de cambio de tema (oscuro / claro) -->
-        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" aria-pressed="false" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span id="theme-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
-        </button>
-        <!-- CONECTAR CON BACKEND: Buscador desplegable de fragancias (GET /api/products/search?q=) -->
-        <div id="header-search-wrapper" class="flex items-center gap-gutter-xs">
-          <div id="header-search-panel" class="header-search-panel">
-            <form id="header-search-form" data-backend-endpoint="/api/products/search" data-backend-method="GET" class="flex items-center">
-              <input id="header-search-input" name="q" type="search" data-backend-field="search.query" placeholder="Buscar perfume o marca..." aria-label="Buscar perfume o marca" class="w-56 bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant rounded-full px-gutter-md py-gutter-xs text-body-sm focus:border-primary focus:ring-0 focus:outline-none">
-            </form>
-          </div>
-          <button id="header-search-trigger" type="button" aria-label="Buscar fragancias" aria-expanded="false" aria-controls="header-search-panel" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change shrink-0">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
-          </button>
-        </div>
-        <button type="button" aria-label="Mis favoritos" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
-        </button>
-        <button type="button" aria-label="Carrito de compras" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
-        </button>
-        <button type="button" aria-label="Mi cuenta" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
-        </button>
-      </div>
     </div>
   </header>
 
@@ -251,7 +221,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <p class="text-center text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
         ¿Ya tienes cuenta?
-        <a href="#iniciar-sesion" class="link-login-glow inline-block text-primary font-semibold transition-[filter] duration-hover-zoom ease-hover-zoom">Inicia sesión</a>
+        <a href="../login/IniciarSesion.html" class="link-login-glow inline-block text-primary font-semibold transition-[filter] duration-hover-zoom ease-hover-zoom">Inicia sesión</a>
       </p>
     </section>
   </main>
