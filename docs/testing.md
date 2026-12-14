@@ -1,6 +1,6 @@
 # Estrategia de pruebas — Perfumes GOLD
 
-> **Estado:** CI fortalecida (2026-12-13). Las pruebas PostgreSQL de negocio y E2E siguen pendientes; la ejecución del workflow en GitHub aún debe aportar evidencia.
+> **Estado:** suites de integración PostgreSQL y E2E con Playwright implementadas; validar localmente y en GitHub Actions.
 > **Alcance:** pruebas unitarias, de contrato y de integración de frontend, backend, servicio de seguridad y bases de datos.
 > **Relacionados:** [`getting-started.md`](getting-started.md), [`beta-criteria.md`](beta-criteria.md), [`architecture.md`](architecture.md), [`api/README.md`](api/README.md).
 
@@ -14,8 +14,9 @@
 | Contrato backend | TypeScript | Tipos compartidos y contratos internos. |
 | Unitario seguridad | pytest | Tokens, contraseñas, configuración, modelos y rutas de autenticación. |
 | Contrato JWT | pytest | Compatibilidad de tokens entre Python y Node. |
-| Frontend | Vitest / Testing Library | Hay pruebas unitarias/de componentes; Playwright no está configurado. |
-| Integración | Docker Compose + PostgreSQL | Aún no hay pruebas de negocio contra PostgreSQL real. |
+| Frontend | Vitest / Testing Library | Componentes y lógica de interfaz. |
+| Integración | Vitest + PostgreSQL 16 en Docker Compose | Migraciones, seed, stock concurrente, rollback, idempotencia e historial. |
+| E2E | Playwright / Chromium | Catálogo, carrito invitado, registro, fusión, checkout, pedidos y fallos. |
 
 La beta prioriza los **18 casos `Must`**. Una prueba que no protege un caso de uso o un control de seguridad no es prioritaria.
 
@@ -86,18 +87,27 @@ python -m pytest -q
 
 ---
 
-## 4. Frontend
+## 4. Frontend y E2E
 
 ```bash
 cd Frontend
 npm install
 npm run build
 npm run lint
+npm run test
 ```
 
-Vitest y Testing Library ya están configurados y hay pruebas de componentes. No hay Playwright ni pruebas E2E. La aplicación monta únicamente la página de inicio; las features de perfil, carrito, checkout y pedidos siguen vacías, y el cliente HTTP no integra una sesión. Por tanto, los flujos E2E solicitados dependen de que esas funciones estén implementadas e integradas con el gateway.
+Los E2E requieren el stack real levantado mediante `scripts/run-e2e.sh`; el script prepara un proyecto Compose aislado y lo elimina al finalizar. Para configurarlo:
 
-Validación local del **2026-12-13**: lint correcto, **7 pruebas aprobadas** y build correcto.
+```bash
+cp .env.e2e.example .env.e2e
+cd Backend && npm run jwt:keys
+# Copia la clave privada Base64 generada a JWT_PRIVATE_KEY en .env.e2e.
+cd ..
+scripts/run-e2e.sh
+```
+
+El runner usa `docker-compose.yml` junto con `docker-compose.test.yml`, expone PostgreSQL en el puerto de pruebas, eleva los límites de solicitudes solo para este gateway aislado y ejecuta primero integración y luego Playwright. Requiere Docker Compose, Node.js 22+ y npm. `.env.e2e` está ignorado por Git; no copies credenciales del entorno habitual.
 
 ---
 
@@ -124,12 +134,12 @@ Los contratos OpenAPI viven en [`docs/api/`](api/README.md). Un cambio de contra
 2. OpenAPI: lint de los cuatro contratos con Redocly CLI 2.91.0.
 3. Frontend: lint + pruebas + build.
 4. security-service: Ruff + pytest.
-5. Compose: build y arranque del stack completo; healthchecks esperan esquemas listos, catálogo operativo, reejecución segura de migraciones y seed de 30 productos con stock estable al repetirse.
+5. Compose de pruebas: stack completo aislado, healthchecks, endpoints y repetición segura de migraciones/seed.
+6. Integración: PostgreSQL real para concurrencia, rollback, idempotencia e historial.
+7. E2E: Chromium recorre flujos del cliente contra el stack real.
 ```
 
-El workflow [`ci.yml`](../.github/workflows/ci.yml) corre en `push` y `pull_request` a `main`; cualquier paso fallido bloquea el resultado del workflow. El smoke test genera una clave JWT efímera y usa una base Compose aislada, sin credenciales ni datos de producción.
-
-Validación local del **2026-12-13**: lint, typecheck, build y **77 pruebas backend** correctos; Redocly validó los cuatro OpenAPI sin errores (28 advertencias). No equivale a una ejecución del workflow remoto. El smoke de Compose pasó tras aplicar los deltas en el bootstrap y esperar que esquema y seed estuvieran listos.
+El workflow [`ci.yml`](../.github/workflows/ci.yml) corre en `push` y `pull_request` a `main`. El job Compose genera una llave JWT efímera, usa proyecto y volumen exclusivos, instala Chromium, ejecuta las suites y elimina el entorno con `down --volumes`. Una ejecución local no sustituye la evidencia del workflow remoto.
 
 ---
 
@@ -141,7 +151,9 @@ Validación local del **2026-12-13**: lint, typecheck, build y **77 pruebas back
 | Seguridad | Ruff y suite pytest | Validación remota pendiente |
 | Frontend | Build, lint y 7 pruebas | Validado localmente; falta ejecución GitHub Actions |
 | Contratos | Typecheck y lint OpenAPI | Validado localmente sin errores; 28 advertencias |
-| Stack | Compose saludable y seed repetible | Smoke local aprobado: APIs 2xx; 30 productos y 900 unidades sin cambios al repetir seed |
+| Stack | Compose saludable y seed repetible | Configurado en CI; pendiente validar ejecución |
+| Integración | PostgreSQL real: stock, rollback, idempotencia e historial | Configurado; pendiente validar ejecución |
+| E2E | Flujos del cliente y errores en Chromium | Configurado; pendiente validar ejecución |
 | Cobertura | ≥ 70 % backend y ≥ 80 % seguridad | Propuesto, no configurado |
 
 La cobertura es una guía, no un sustituto de pruebas de los casos `Must` y de los controles de [`security.md`](security.md).
@@ -168,32 +180,6 @@ La tabla de evidencia de la beta está en [`beta-criteria.md`](beta-criteria.md)
 | Síntoma | Causa | Solución |
 |---|---|---|
 | `cryptography` ausente | Dependencias no instaladas | `pip install -e '.[dev]'` en `security-service`. |
-| No se reproducen fallos de checkout en pruebas | Las pruebas actuales usan dobles, no PostgreSQL | Ejecutar la futura suite de integración con una base aislada y migraciones aplicadas. |
+| No conecta integración a PostgreSQL | Stack no levantado o `TEST_POSTGRES_URL` incorrecta | Usa `scripts/run-e2e.sh` o configura una base de pruebas aislada accesible desde el host. |
 | `npm test` sin pruebas | Directorio incorrecto | Ejecutar desde `Backend/`. |
-| No se puede ejecutar E2E desde la web | Flujos del frontend y Playwright pendientes | Completar primero la integración de UI con el gateway; después configurar Playwright. |
-
----
-
-## 10. Plan de ejecución — integración PostgreSQL, E2E y auditoría
-
-**Estado:** propuesto, pendiente de autorización para implementar. Este plan no representa trabajo ya realizado.
-
-### Fases
-
-1. **Preparar el entorno aislado.** Levantar PostgreSQL mediante Compose en un proyecto/base exclusivos de pruebas; aplicar migraciones y seed reproducible. Crear datos de prueba deterministas y limpiar o recrear la base entre ejecuciones. No usar credenciales ni datos de producción.
-2. **Añadir integración de backend contra PostgreSQL real.** Probar migraciones y seed repetible; en catálogo y pedidos, verificar restricciones, consultas, transacciones, reserva de stock y rollback, idempotencia, snapshots, historial de estados y persistencia de auditoría. En seguridad, verificar registro/login, sesiones, refresh y revocación en su base real. Mantener los tests unitarios con dobles para la lógica aislada.
-3. **Cerrar el contrato y la agregación de auditoría.** Alinear primero CU-23 y OpenAPI. Exponer la consulta interna de auditoría de pedidos; crear la ruta administrativa del gateway con fan-out paralelo a catálogo y pedidos, autenticación admin y secreto interno inyectado por el servidor (nunca recibido ni reenviado desde el navegador). Definir filtros, orden/paginación y metadatos de disponibilidad. Ante una fuente caída, devolver resultados parciales con aviso, conforme a CU-23; cubrir acceso `403`, filtros, ambas fuentes y fallo parcial.
-4. **Desbloquear y automatizar E2E web.** Antes de probarlos, implementar/integrar en el frontend las pantallas y llamadas requeridas; hoy esta fase está bloqueada por la landing y features vacías. Configurar Playwright contra el stack completo y cubrir: registro/login/logout; catálogo; carrito invitado, autenticado y fusión; direcciones y checkout simulado; doble envío/idempotencia y falta de stock; permisos admin/cliente; aislamiento entre usuarios e IDOR en pedidos, direcciones y carrito; consulta de auditoría y fallo parcial.
-5. **Ejecutar en CI y guardar evidencia.** Ejecutar unitarias, integración PostgreSQL, E2E y validación de contratos en etapas separadas. Publicar comandos, resultados y limitaciones; nunca permitir que los tests dependan de servicios o datos reales.
-
-### Puertas de salida
-
-- Una base limpia se inicializa y carga el seed de forma repetible.
-- Los tests de integración conectan a PostgreSQL real y verifican atomicidad, stock, idempotencia e historial/auditoría, no solo respuestas HTTP.
-- Los E2E recorren los flujos desde navegador y demuestran aislamiento de usuarios y controles de rol.
-- Auditoría prueba acceso admin, filtros, orden estable y respuesta parcial explícita si falla un servicio.
-- Los resultados son reproducibles localmente y en CI, sin secretos ni datos reales.
-
-**Bloqueo conocido:** no iniciar E2E de negocio hasta completar la integración del frontend con el gateway. La agregación pública de auditoría también requiere cerrar su contrato antes de implementar el handler.
-
-**Última actualización:** 2026-12-13
+| Playwright no encuentra Chromium | Navegador no instalado | Ejecuta `cd Frontend && npx playwright install chromium`. |

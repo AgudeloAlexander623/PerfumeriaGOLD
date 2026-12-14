@@ -124,25 +124,53 @@ jobs:
         run: pytest -q
 
   compose-smoke:
-    name: Full Compose smoke test
+    name: Compose, PostgreSQL integration, and browser E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       COMPOSE_PROJECT_NAME: perfumesgold-ci-${{ github.run_id }}-${{ github.run_attempt }}
       POSTGRES_USER: perfumesgold
       POSTGRES_PASSWORD: ci-ephemeral-password
       POSTGRES_DB: postgres
+      DB_PORT: 55432
+      E2E_RATE_LIMIT_MAX: 1000
+      E2E_AUTH_RATE_LIMIT_MAX: 50
+      SECURITY_PORT: 8100
+      GATEWAY_PORT: 3100
+      FRONTEND_PORT: 5178
       SECURITY_DATABASE_URL: postgresql+asyncpg://perfumesgold:ci-ephemeral-password@db:5432/security_db
       CATALOG_DATABASE_URL: postgresql://perfumesgold:ci-ephemeral-password@db:5432/catalog_db
       ORDERS_DATABASE_URL: postgresql://perfumesgold:ci-ephemeral-password@db:5432/orders_db
       JWT_ISSUER: perfumesgold-security
       JWT_AUDIENCE: perfumesgold-api
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5178
       INTERNAL_SERVICE_TOKEN: ci-ephemeral-internal-token
-      VITE_API_URL: http://localhost:3000
+      VITE_API_URL: http://localhost:3100
+      TEST_POSTGRES_URL: postgresql://perfumesgold:ci-ephemeral-password@127.0.0.1:55432/postgres
+      PLAYWRIGHT_BASE_URL: http://localhost:5178
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Instala ambos proyectos Node para ejecutar pruebas reales desde el host de CI.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            Backend/package-lock.json
+            Frontend/package-lock.json
+
+      - name: Install Node dependencies
+        run: |
+          npm ci --prefix Backend
+          npm ci --prefix Frontend
+
+      # El navegador requerido por Playwright se instala una vez antes de las pruebas E2E.
+      - name: Install Playwright browser
+        working-directory: Frontend
+        run: npx playwright install --with-deps chromium
 
       - name: Generate ephemeral JWT key
         run: |
@@ -152,32 +180,43 @@ jobs:
           printf 'JWT_PRIVATE_KEY=%s\n' "$private_key" >> "$GITHUB_ENV"
           rm /tmp/jwt-private.pem
 
-      - name: Build and start full stack
-        run: docker compose up --build --detach --wait --wait-timeout 240
+      # Combina el Compose canónico con el puerto PostgreSQL aislado de pruebas.
+      - name: Build and start full test stack
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml up --build --detach --wait --wait-timeout 240
 
       - name: Verify health, catalog seed, and seed repeatability
         run: |
           set -eu
-          curl --fail --silent --show-error http://localhost:3000/health
-          curl --fail --silent --show-error http://localhost:5173/ >/dev/null
-          curl --fail --silent --show-error http://localhost:3000/api/v1/products >/dev/null
-          curl --fail --silent --show-error http://localhost:3000/api/v1/brands >/dev/null
-          curl --fail --silent --show-error http://localhost:3000/api/v1/categories >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/health
+          curl --fail --silent --show-error http://localhost:5178/ >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/api/v1/products >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/api/v1/brands >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/api/v1/categories >/dev/null
 
-          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/006_orders_codigo_schema.sql >/dev/null
-          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/007_catalogo_backend.sql >/dev/null
+          docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/006_orders_codigo_schema.sql >/dev/null
+          docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/007_catalogo_backend.sql >/dev/null
 
-          seed_count="$(docker compose exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT count(*) FROM productos')"
+          seed_count="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT count(*) FROM productos')"
           test "$seed_count" -eq 30
-          stock_total="$(docker compose exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT sum(stock) FROM presentaciones')"
+          stock_total="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT sum(stock) FROM presentaciones')"
           test "$stock_total" -eq 900
 
-          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/seeds/002_catalogo.sql >/dev/null
-          repeated_seed_count="$(docker compose exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT count(*) FROM productos')"
+          docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/seeds/002_catalogo.sql >/dev/null
+          repeated_seed_count="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT count(*) FROM productos')"
           test "$repeated_seed_count" -eq "$seed_count"
-          repeated_stock_total="$(docker compose exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT sum(stock) FROM presentaciones')"
+          repeated_stock_total="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT sum(stock) FROM presentaciones')"
           test "$repeated_stock_total" -eq "$stock_total"
 
+      # Prueba repositorios de pedidos/catálogo contra PostgreSQL y flujos desde Chromium.
+      - name: PostgreSQL integration tests
+        working-directory: Backend
+        run: npm run test:integration
+
+      - name: Browser E2E tests
+        working-directory: Frontend
+        run: npm run test:e2e
+
+      # Solo elimina el proyecto efímero identificado por esta ejecución de GitHub Actions.
       - name: Stop and remove test stack
         if: always()
-        run: docker compose down --volumes --remove-orphans
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml down --volumes --remove-orphans

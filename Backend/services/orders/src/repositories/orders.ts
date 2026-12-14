@@ -677,8 +677,9 @@ export function createOrdersRepository(db: Db): OrdersRepository {
           );
         }
 
+        // El alias traduce el nombre SQL al contrato TypeScript y conserva el ID real.
         const rows = await client.query<CartItemRow>(
-          `SELECT i.id, i.presentacion_id, i.cantidad
+          `SELECT i.id, i.presentacion_id AS presentation_id, i.cantidad
              FROM items_carrito i
              JOIN carritos c ON c.id = i.carrito_id
             WHERE c.usuario_id = $1
