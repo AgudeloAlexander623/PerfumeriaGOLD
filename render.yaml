@@ -1,4 +1,4 @@
-# Render Blueprint - PerfumesPAYDAY
+﻿# Render Blueprint - PerfumesPAYDAY
 # Evidencia de despliegue (req. 8). Define servicios, DBs y variables.
 #
 # Estrategia de imagen (ver docs/deploy-render.md):
@@ -35,7 +35,7 @@ services:
     name: perfumes-security
     runtime: image
     image:
-      url: ghcr.io/OWNER/perfumes-security:latest
+      url: ghcr.io/agudeloalexander623/perfumes-security:latest
     # Alternativa build desde repo:
     # runtime: docker
     # dockerfilePath: ./microservices/security/security-service/Dockerfile
@@ -71,7 +71,7 @@ services:
     name: perfumes-catalog
     runtime: image
     image:
-      url: ghcr.io/OWNER/perfumes-catalog:latest
+      url: ghcr.io/agudeloalexander623/perfumes-catalog:latest
     # Alternativa build desde repo:
     # runtime: docker
     # dockerfilePath: ./Backend/Dockerfile
@@ -106,7 +106,7 @@ services:
     name: perfumes-orders
     runtime: image
     image:
-      url: ghcr.io/OWNER/perfumes-orders:latest
+      url: ghcr.io/agudeloalexander623/perfumes-orders:latest
     # Alternativa build desde repo:
     # runtime: docker
     # dockerfilePath: ./Backend/Dockerfile
@@ -143,7 +143,7 @@ services:
     name: perfumes-gateway
     runtime: image
     image:
-      url: ghcr.io/OWNER/perfumes-gateway:latest
+      url: ghcr.io/agudeloalexander623/perfumes-gateway:latest
     # Alternativa build desde repo:
     # runtime: docker
     # dockerfilePath: ./Backend/Dockerfile
@@ -181,7 +181,7 @@ services:
     name: perfumes-frontend
     runtime: image
     image:
-      url: ghcr.io/OWNER/perfumes-frontend:latest
+      url: ghcr.io/agudeloalexander623/perfumes-frontend:latest
     # Alternativa build desde repo (define VITE_API_URL como env de build en Render):
     # runtime: docker
     # dockerfilePath: ./Frontend/Dockerfile
@@ -191,3 +191,4 @@ services:
     envVars:
       - key: VITE_API_URL
         sync: false # referencia: URL publica del gateway; se hornea en build de la imagen
+
