@@ -354,6 +354,31 @@ erDiagram
 
 > Esta sección cubre el arranque local. La automatización (n8n) está documentada aparte y no forma parte del camino crítico; ver [`docs/automation.md`](docs/automation.md).
 
+### 8.0 Guía rápida para revisión (PO)
+
+> Cambios de CI/CD + GHCR + Render preparados en la rama `angel-base-datos` (pendiente de merge a `main`). Archivos clave: `.github/workflows/ci.yml` (CI), `.github/workflows/release-ghcr.yml` (publica imágenes en GHCR) y `render.yaml` (Blueprint Render).
+
+**1) Ejecutar el proyecto completo (Linux/WSL, recomendado):**
+```bash
+git checkout angel-base-datos
+cp .env.example .env
+cd Backend && npm install && npm run jwt:keys && cd ..
+# pega JWT_PRIVATE_KEY en .env
+docker compose up --build
+```
+Verificación: Frontend http://localhost:5173 · Gateway http://localhost:3000/health · Security http://localhost:8000/.well-known/jwks.json. Detener: `docker compose down` (no usar `-v`).
+
+**2) Verificar calidad localmente (linters/pruebas):**
+```bash
+cd Backend && npm ci && npm run lint && npm run typecheck && npm run test
+cd ../Frontend && npm ci && npm run lint && npm run test && npm run build
+cd ../microservices/security/security-service && pip install -e ".[dev]" && ruff check app tests && pytest -q
+```
+
+**3) CI/CD (GitHub Actions):** al abrir PR a `main` corre `CI` (`ci.yml`). Al hacer merge/push a `main` corre `Release images to GHCR` (`release-ghcr.yml`) y publica: `ghcr.io/agudeloalexander623/perfumes-{gateway,catalog,orders,security,frontend}`. Requiere en GitHub: permiso Actions `packages: write` y variable `VITE_API_URL` con la URL pública del gateway.
+
+**4) Despliegue en Render:** aplicar `render.yaml` como Blueprint, configurar secretos (`JWT_PRIVATE_KEY`, `JWT_KEY_ID`, `INTERNAL_SERVICE_TOKEN`, `CORS_ORIGINS`, URLs/JWKS/DB) y desplegar en orden security → catalog/orders → gateway → frontend. Ejecutar `alembic upgrade head` para security. Guía: [`docs/deploy-render.md`](docs/deploy-render.md).
+
 ### 8.1 Entorno completo con Docker Compose (recomendado, Linux/WSL)
 
 Levanta **frontend + gateway + catalog + orders + security + PostgreSQL** (`security_db`, `catalog_db`, `orders_db`).
