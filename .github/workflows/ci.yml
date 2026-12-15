@@ -218,6 +218,12 @@ jobs:
         run: npm run test:e2e
 
       # Solo elimina el proyecto efímero identificado por esta ejecución de GitHub Actions.
+      - name: Dump service logs on failure
+        if: failure()
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.test.yml ps -a || true
+          docker compose -f docker-compose.yml -f docker-compose.test.yml logs --no-color --tail=300 db security catalog orders gateway frontend || true
+
       - name: Stop and remove test stack
         if: always()
         run: docker compose -f docker-compose.yml -f docker-compose.test.yml down --volumes --remove-orphans
