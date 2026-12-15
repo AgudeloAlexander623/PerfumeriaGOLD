@@ -405,7 +405,7 @@ docker compose exec -T db sh -c \
 
 Repetir el seed es seguro: usa `ON CONFLICT DO NOTHING`. Verifica productos, marcas y categorías con `curl --fail` contra `http://localhost:3000/api/v1/products`, `/brands` y `/categories`. La guía detallada de respaldo, migración y conteos está en [`docs/docker-runbook.md`](docs/docker-runbook.md).
 
-### 8.2 Frontend (modo local sin Docker)
+### 8.2 Frontend
 
 ```bash
 cd Frontend
@@ -416,7 +416,7 @@ npm run dev
 
 Abre <http://localhost:5173>. Scripts: `dev`, `build`, `lint`, `test`, `preview`.
 
-### 8.3 Backend (modo local sin Docker)
+### 8.3 Backend
 
 ```bash
 cd Backend
@@ -441,7 +441,7 @@ psql -U postgres -f Databases/init/004_orders_db.sql
 
 Detalles: [`Databases/docs/README.md`](Databases/docs/README.md). `security_db` se migra con Alembic (ver 8.5).
 
-### 8.5 Seguridad (modo local sin Docker)
+### 8.5 Seguridad
 
 ```bash
 cd microservices/security/security-service
@@ -459,7 +459,7 @@ Requiere `security_db` existente y `JWT_PRIVATE_KEY` válida (RS256). En Docker 
 
 Ver [`microservices/security/docs/README.md`](microservices/security/docs/README.md) y [`docs/adr/0003-jwt-rs256.md`](docs/adr/0003-jwt-rs256.md). CU-24 permite cambiar y recuperar la contraseña; la recuperación requiere SMTP configurado, usa un token de un solo uso y revoca las sesiones al completarse. `/api/v1/users/me` solo permite editar el nombre, según CU-06.
 
-### 8.6 Docker Compose alternativo (solo backend, `Backend/docker-compose.yml`)
+### 8.6 Docker Compose alternativo (`Backend/docker-compose.yml`)
 
 > **Parcial/aislado**: levanta `security-db + security + gateway + catalog + orders` (SIN frontend y SIN DBs para catalog/orders). Usa **otro contrato de variables** (`SECURITY_DB_PASSWORD`, `CATALOG_DATABASE_URL/ORDERS_DATABASE_URL` apuntando a DBs existentes, etc.). **No mezclar** con el `.env` de la raíz.
 

@@ -77,7 +77,7 @@ services:
     networks:
       - app
     environment:
-      ENVIRONMENT: production
+      ENVIRONMENT: ${SECURITY_ENVIRONMENT:-development}
       HOST: 0.0.0.0
       PORT: "8000"
       DATABASE_URL: ${SECURITY_DATABASE_URL:-postgresql+asyncpg://perfumesgold:perfumesgold_dev@db:5432/security_db}

@@ -11,7 +11,7 @@ describe('Hero', () => {
       </MemoryRouter>,
     )
     expect(screen.getByText(/Explora, elige y compra tu/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'VER CATÁLOGO' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'VER CATALOGUITO' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'CREAR CUENTA' })).toHaveAttribute('href', '/register')
   })
 })
