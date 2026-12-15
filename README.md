@@ -377,6 +377,8 @@ cd ../microservices/security/security-service && pip install -e ".[dev]" && ruff
 
 **3) CI/CD (GitHub Actions):** al abrir PR a `main` corre `CI` (`ci.yml`). Al hacer merge/push a `main` corre `Release images to GHCR` (`release-ghcr.yml`) y publica: `ghcr.io/agudeloalexander623/perfumes-{gateway,catalog,orders,security,frontend}`. Requiere en GitHub: permiso Actions `packages: write` y variable `VITE_API_URL` con la URL pública del gateway.
 
+**Evidencia (GHCR, 2026-04-15):** [Release images to GHCR #3 (run 49627372039)](https://github.com/AgudeloAlexander623/PerfumeriaGOLD/actions/runs/49627372039) ? `Success` (commit `fe6f98b`, 5/5 jobs): `perfumes-gateway`, `perfumes-catalog`, `perfumes-orders`, `perfumes-security`, `perfumes-frontend`.
+
 **4) Despliegue en Render:** aplicar `render.yaml` como Blueprint, configurar secretos (`JWT_PRIVATE_KEY`, `JWT_KEY_ID`, `INTERNAL_SERVICE_TOKEN`, `CORS_ORIGINS`, URLs/JWKS/DB) y desplegar en orden security → catalog/orders → gateway → frontend. Ejecutar `alembic upgrade head` para security. Guía: [`docs/deploy-render.md`](docs/deploy-render.md).
 
 ### 8.1 Entorno completo con Docker Compose (recomendado, Linux/WSL)
