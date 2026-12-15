@@ -1,7 +1,13 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.core.config import DatabaseSettings, Settings
+
+
+def test_database_settings_load_without_full_service_settings() -> None:
+    settings = DatabaseSettings(_env_file=None)
+
+    assert "security_db" in settings.database_url
 
 
 def test_private_key_is_required(monkeypatch: pytest.MonkeyPatch) -> None:

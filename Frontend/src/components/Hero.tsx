@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 /** Dirige los llamados principales a las secciones de catálogo y registro implementadas. */
 export const Hero = () => {
   return (
@@ -19,9 +21,9 @@ export const Hero = () => {
           <a href="#catalogo" className="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-container transition-colors duration-150 ease-out px-6 py-2 rounded font-label text-[13px] font-bold uppercase tracking-wider">
             VER CATÁLOGO
           </a>
-          <a href="/register" className="inline-flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant hover:border-primary hover:text-primary transition-colors duration-150 ease-out px-6 py-2 rounded font-label text-[13px] font-bold uppercase tracking-wider">
+          <Link to="/register" className="inline-flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant hover:border-primary hover:text-primary transition-colors duration-150 ease-out px-6 py-2 rounded font-label text-[13px] font-bold uppercase tracking-wider">
             CREAR CUENTA
-          </a>
+          </Link>
         </div>
       </div>
     </section>

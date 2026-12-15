@@ -79,9 +79,6 @@ export const Navbar = ({ onSearch }: Props) => {
             </button>
           </div>
 
-          <button type="button" aria-label="Mis favoritos" className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-150 ease-out">
-            <span className="material-symbols-outlined text-base" aria-hidden="true">favorite</span>
-          </button>
           <Link to="/cart" aria-label={`Carrito de compras (${itemCount} artículos)`} className="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-150 ease-out">
             <span className="material-symbols-outlined text-base" aria-hidden="true">shopping_bag</span>
             {itemCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-primary px-1 text-[10px] leading-4 text-on-primary">{itemCount}</span>}

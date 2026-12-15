@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 /** Conecta los accesos del pie a las rutas reales de cuenta, pedidos y carrito. */
 export const Footer = () => {
   return (
@@ -13,18 +15,18 @@ export const Footer = () => {
         <div className="flex flex-col gap-2">
           <h2 className="font-headline text-base font-bold text-primary">Navegación</h2>
           <ul className="flex flex-col gap-1">
-            <li><a href="/" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Inicio</a></li>
-            <li><a href="/#catalogo" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Catálogo</a></li>
-            <li><a href="/orders" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mis pedidos</a></li>
+            <li><Link to="/" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Inicio</Link></li>
+            <li><Link to="/#catalogo" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Catálogo</Link></li>
+            <li><Link to="/orders" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mis pedidos</Link></li>
           </ul>
         </div>
 
         <div className="flex flex-col gap-2">
           <h2 className="font-headline text-base font-bold text-primary">Atención al cliente</h2>
           <ul className="flex flex-col gap-1">
-            <li><a href="/account/addresses" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mi cuenta</a></li>
-            <li><a href="/orders" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mis pedidos</a></li>
-            <li><a href="/cart" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Carrito de compras</a></li>
+            <li><Link to="/account/addresses" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mi cuenta</Link></li>
+            <li><Link to="/orders" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Mis pedidos</Link></li>
+            <li><Link to="/cart" className="inline-block origin-left text-xs text-on-surface-variant hover:text-primary hover:scale-105 transition-[transform,color] duration-200 ease-out">Carrito de compras</Link></li>
           </ul>
         </div>
       </div>

@@ -59,13 +59,11 @@ class DatabaseSettings(BaseSettings):
             )
         return self
 
-    # Evita iniciar producción con recuperación expuesta pero sin transporte seguro.
+    # Valida que el transporte de recuperación no tenga credenciales SMTP incompletas.
     @model_validator(mode="after")
-    def smtp_settings_are_consistent(self) -> Self:
+    def smtp_credentials_are_consistent(self) -> Self:
         if bool(self.smtp_username) != bool(self.smtp_password):
             raise ValueError("SMTP_USERNAME y SMTP_PASSWORD deben configurarse juntos.")
-        if self.is_production and (not self.smtp_host or not self.smtp_from_email):
-            raise ValueError("Producción requiere SMTP_HOST y SMTP_FROM_EMAIL.")
         return self
 
 
@@ -97,6 +95,13 @@ class Settings(DatabaseSettings):
 
     # Orígenes permitidos para validar Origin/Referer en refresh y logout.
     cors_origins: str = "http://localhost:5173"
+
+    # Evita habilitar recuperación en producción sin un transporte SMTP configurado.
+    @model_validator(mode="after")
+    def production_requires_smtp(self) -> Self:
+        if self.is_production and (not self.smtp_host or not self.smtp_from_email):
+            raise ValueError("Producción requiere SMTP_HOST y SMTP_FROM_EMAIL.")
+        return self
 
     @field_validator("jwt_private_key")
     @classmethod
