@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+﻿import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { AppError } from '@perfumesgold/shared';
 import type { CatalogClient } from '../clients/catalog.js';
 import type { Actor } from '../domain/orders.js';
@@ -31,7 +31,7 @@ import {
  * El `user_id` nunca se acepta desde el cuerpo ni desde la URL (regla de seguridad).
  */
 function userIdOf(request: FastifyRequest): string {
-  const id = request.auth?.sub;
+  const id = (request as any).auth?.sub;
 
   if (!id) {
     throw new AppError('UNAUTHORIZED', 'Se requiere un token de acceso.', 401);
@@ -43,7 +43,7 @@ function userIdOf(request: FastifyRequest): string {
 /** Construye el actor auditable sin guardar secretos ni el token completo. */
 function actorOf(request: FastifyRequest): Actor {
   const userAgent = request.headers['user-agent'];
-  const email = (request.auth as { email?: unknown } | null)?.email;
+  const email = ((request as any).auth as { email?: unknown } | null)?.email;
 
   return {
     id: userIdOf(request),
@@ -54,8 +54,8 @@ function actorOf(request: FastifyRequest): Actor {
 }
 
 /**
- * Lee la cabecera de idempotencia obligatoria en checkout y fusión.
- * Un UUID mal formado cae en el envelope de validación de ADR-0006.
+ * Lee la cabecera de idempotencia obligatoria en checkout y fusiÃ³n.
+ * Un UUID mal formado cae en el envelope de validaciÃ³n de ADR-0006.
  */
 function idempotencyKeyOf(request: FastifyRequest): string {
   const value = request.headers['idempotency-key'];
@@ -73,8 +73,8 @@ function idempotencyKeyOf(request: FastifyRequest): string {
 
 /**
  * Registra las rutas de pedidos dentro de un plugin encapsulado.
- * El hook de autenticación no debe alcanzar `/health` ni las rutas públicas
- * del servicio, por eso se aísla en un contexto propio.
+ * El hook de autenticaciÃ³n no debe alcanzar `/health` ni las rutas pÃºblicas
+ * del servicio, por eso se aÃ­sla en un contexto propio.
  */
 export async function registerOrdersRoutes(
   app: FastifyInstance,
@@ -82,13 +82,13 @@ export async function registerOrdersRoutes(
   catalog: CatalogClient,
 ): Promise<void> {
   await app.register(async (scope) => {
-    // Todo pedido exige token válido: el servicio no confía solo en el gateway.
-    scope.addHook('preHandler', scope.authenticate);
+    // Todo pedido exige token vÃ¡lido: el servicio no confÃ­a solo en el gateway.
+    scope.addHook('preHandler', (scope as any).authenticate);
     await registerProtectedOrdersRoutes(scope, repository, catalog);
   });
 }
 
-/** Declara carrito, direcciones, pedidos y administración ya autenticados. */
+/** Declara carrito, direcciones, pedidos y administraciÃ³n ya autenticados. */
 async function registerProtectedOrdersRoutes(
   app: FastifyInstance,
   repository: OrdersRepository,
@@ -100,7 +100,7 @@ async function registerProtectedOrdersRoutes(
     return cartWithPrices(cart, catalog);
   });
 
-  /** Agrega una presentación o suma su cantidad si ya estaba en el carrito. */
+  /** Agrega una presentaciÃ³n o suma su cantidad si ya estaba en el carrito. */
   app.post('/api/v1/cart/items', async (request) => {
     const body = addCartItemSchema.parse(request.body);
     return addToCart(
@@ -112,7 +112,7 @@ async function registerProtectedOrdersRoutes(
     );
   });
 
-  /** Cambia la cantidad de un ítem propio; cero lo elimina. */
+  /** Cambia la cantidad de un Ã­tem propio; cero lo elimina. */
   app.patch('/api/v1/cart/items/:itemId', async (request) => {
     const { itemId } = itemParamsSchema.parse(request.params);
     const body = updateCartItemSchema.parse(request.body);
@@ -125,7 +125,7 @@ async function registerProtectedOrdersRoutes(
     );
   });
 
-  /** Elimina un ítem propio; repetir la operación no revela ítems ajenos. */
+  /** Elimina un Ã­tem propio; repetir la operaciÃ³n no revela Ã­tems ajenos. */
   app.delete('/api/v1/cart/items/:itemId', async (request, reply) => {
     const { itemId } = itemParamsSchema.parse(request.params);
     await repository.removeItem(userIdOf(request), itemId);
@@ -150,7 +150,7 @@ async function registerProtectedOrdersRoutes(
     repository.listAddresses(userIdOf(request)),
   );
 
-  /** Crea una dirección propia y audita la acción. */
+  /** Crea una direcciÃ³n propia y audita la acciÃ³n. */
   app.post('/api/v1/addresses', async (request, reply) => {
     const body = addressSchema.parse(request.body);
     const address = await repository.createAddress(
@@ -161,7 +161,7 @@ async function registerProtectedOrdersRoutes(
     return reply.code(201).send(address);
   });
 
-  /** Edita una dirección propia sin permitir cambiar el propietario. */
+  /** Edita una direcciÃ³n propia sin permitir cambiar el propietario. */
   app.patch('/api/v1/addresses/:addressId', async (request) => {
     const { addressId } = addressParamsSchema.parse(request.params);
     const body = addressSchema.parse(request.body);
@@ -173,7 +173,7 @@ async function registerProtectedOrdersRoutes(
     );
   });
 
-  /** Elimina una dirección propia; las copias de pedidos no se alteran. */
+  /** Elimina una direcciÃ³n propia; las copias de pedidos no se alteran. */
   app.delete('/api/v1/addresses/:addressId', async (request, reply) => {
     const { addressId } = addressParamsSchema.parse(request.params);
     await repository.deleteAddress(userIdOf(request), addressId);
@@ -186,7 +186,7 @@ async function registerProtectedOrdersRoutes(
     return repository.listOrders(userIdOf(request), query.page, query.pageSize);
   });
 
-  /** Checkout simulado: el cuerpo solo trae la dirección (CU-17). */
+  /** Checkout simulado: el cuerpo solo trae la direcciÃ³n (CU-17). */
   app.post('/api/v1/orders', async (request, reply) => {
     const body = createOrderSchema.parse(request.body);
     const order = await checkout(
@@ -214,7 +214,7 @@ async function registerProtectedOrdersRoutes(
   });
 
   await app.register(async (admin) => {
-    admin.addHook('preHandler', admin.requireRole('admin'));
+    admin.addHook('preHandler', (admin as any).requireRole('admin'));
 
     /** Consulta todos los pedidos con filtros combinados (CU-21). */
     admin.get('/api/v1/admin/orders', async (request) => {

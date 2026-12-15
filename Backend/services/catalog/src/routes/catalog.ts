@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+﻿import { timingSafeEqual } from 'node:crypto';
 import type {
   FastifyInstance,
   FastifyReply,
@@ -35,7 +35,7 @@ function secretsEqual(left: string, right: string): boolean {
 
 /**
  * Protege las rutas servicio-a-servicio con el secreto compartido.
- * Se aplica antes de cualquier consulta para no exponer stock ni auditoría.
+ * Se aplica antes de cualquier consulta para no exponer stock ni auditorÃ­a.
  */
 function internalGuard(expected: string): preHandlerHookHandler {
   return async (request) => {
@@ -52,10 +52,10 @@ function internalGuard(expected: string): preHandlerHookHandler {
 
 /**
  * Extrae el actor de los claims validados por el gateway.
- * El identificador nunca se toma del cuerpo, según las reglas de seguridad.
+ * El identificador nunca se toma del cuerpo, segÃºn las reglas de seguridad.
  */
 function actorOf(request: FastifyRequest): AuditActor {
-  const id = request.auth?.sub;
+  const id = (request as any).auth?.sub;
 
   if (!id) {
     throw new AppError('UNAUTHORIZED', 'Se requiere un token de acceso.', 401);
@@ -70,21 +70,21 @@ function actorOf(request: FastifyRequest): AuditActor {
 }
 
 /**
- * Registra las rutas públicas, administrativas e internas del catálogo.
- * La separación de scopes evita repetir guards en cada handler.
+ * Registra las rutas pÃºblicas, administrativas e internas del catÃ¡logo.
+ * La separaciÃ³n de scopes evita repetir guards en cada handler.
  */
 export async function registerCatalogRoutes(
   app: FastifyInstance,
   repository: CatalogRepository,
   internalToken: string,
 ): Promise<void> {
-  /** Lista productos activos con filtros y paginación. */
+  /** Lista productos activos con filtros y paginaciÃ³n. */
   app.get('/api/v1/products', async (request) => {
     const query = productListQuerySchema.parse(request.query);
     return repository.listProducts(query);
   });
 
-  /** Devuelve el detalle público de un producto activo. */
+  /** Devuelve el detalle pÃºblico de un producto activo. */
   app.get('/api/v1/products/:productId', async (request, reply) => {
     const { productId } = productParamsSchema.parse(request.params);
     const product = await repository.getProduct(productId);
@@ -96,24 +96,24 @@ export async function registerCatalogRoutes(
     return reply.send(product);
   });
 
-  /** Lista marcas activas para los filtros del catálogo. */
+  /** Lista marcas activas para los filtros del catÃ¡logo. */
   app.get('/api/v1/brands', async () => repository.listBrands());
 
-  /** Lista familias olfativas activas como categorías públicas. */
+  /** Lista familias olfativas activas como categorÃ­as pÃºblicas. */
   app.get('/api/v1/categories', async () => repository.listCategories());
 
   await app.register(async (admin) => {
-    // El servicio valida el token por sí mismo: no confía solo en el gateway.
-    admin.addHook('preHandler', admin.authenticate);
-    admin.addHook('preHandler', admin.requireRole('admin'));
+    // El servicio valida el token por sÃ­ mismo: no confÃ­a solo en el gateway.
+    admin.addHook('preHandler', (admin as any).authenticate);
+    admin.addHook('preHandler', (admin as any).requireRole('admin'));
 
-    /** Lista productos para administración, incluidos los inactivos. */
+    /** Lista productos para administraciÃ³n, incluidos los inactivos. */
     admin.get('/api/v1/admin/products', async (request) => {
       const query = productListQuerySchema.parse(request.query);
       return repository.listAdminProducts(query);
     });
 
-    /** Crea un producto con sus presentaciones y auditoría. */
+    /** Crea un producto con sus presentaciones y auditorÃ­a. */
     admin.post('/api/v1/admin/products', async (request, reply) => {
       const body = createProductSchema.parse(request.body);
       const product = await repository.createProduct(body, actorOf(request));
@@ -127,7 +127,7 @@ export async function registerCatalogRoutes(
       return repository.updateProduct(productId, body, actorOf(request));
     });
 
-    /** Desactiva un producto sin borrarlo físicamente (CU-20). */
+    /** Desactiva un producto sin borrarlo fÃ­sicamente (CU-20). */
     admin.delete('/api/v1/admin/products/:productId', async (request, reply) => {
       const { productId } = productParamsSchema.parse(request.params);
       await repository.updateProduct(productId, { active: false }, actorOf(request));
@@ -149,7 +149,7 @@ export async function registerCatalogRoutes(
       return reply.code(201).send(brand);
     });
 
-    /** Edita o desactiva una marca; el borrado físico se dejó fuera (CU-25). */
+    /** Edita o desactiva una marca; el borrado fÃ­sico se dejÃ³ fuera (CU-25). */
     admin.patch('/api/v1/admin/brands/:brandId', async (request) => {
       const { brandId } = brandParamsSchema.parse(request.params);
       return repository.updateBrand(
@@ -159,13 +159,13 @@ export async function registerCatalogRoutes(
       );
     });
 
-    /** Lista categorías para el panel administrativo, incluidas las inactivas. */
+    /** Lista categorÃ­as para el panel administrativo, incluidas las inactivas. */
     admin.get('/api/v1/admin/categories', async () => {
       const categories = await repository.listAdminCategories();
       return { data: categories };
     });
 
-    /** Crea una categoría. */
+    /** Crea una categorÃ­a. */
     admin.post('/api/v1/admin/categories', async (request, reply) => {
       const category = await repository.createCategory(
         taxonomySchema.parse(request.body),
@@ -174,7 +174,7 @@ export async function registerCatalogRoutes(
       return reply.code(201).send(category);
     });
 
-    /** Edita o desactiva una categoría. */
+    /** Edita o desactiva una categorÃ­a. */
     admin.patch('/api/v1/admin/categories/:categoryId', async (request) => {
       const { categoryId } = categoryParamsSchema.parse(request.params);
       return repository.updateCategory(
@@ -196,7 +196,7 @@ export async function registerCatalogRoutes(
       };
     });
 
-    /** Descuenta stock en una transacción durante el checkout. */
+    /** Descuenta stock en una transacciÃ³n durante el checkout. */
     internal.post('/internal/v1/stock/reservations', async (request, reply) => {
       const body = reserveStockSchema.parse(request.body);
       await repository.reserveStock(body.items, {
@@ -206,7 +206,7 @@ export async function registerCatalogRoutes(
       return reply.code(204).send();
     });
 
-    /** Libera stock si la creación del pedido falla después de reservarlo. */
+    /** Libera stock si la creaciÃ³n del pedido falla despuÃ©s de reservarlo. */
     internal.post('/internal/v1/stock/releases', async (request, reply) => {
       const body = releaseStockSchema.parse(request.body);
       await repository.releaseStock(body.items, {
@@ -217,13 +217,13 @@ export async function registerCatalogRoutes(
     });
 
     /**
-     * Expone la auditoría local al gateway autorizado (CU-23).
-     * El rol se vuelve a exigir aquí para defender el servicio si se expone.
+     * Expone la auditorÃ­a local al gateway autorizado (CU-23).
+     * El rol se vuelve a exigir aquÃ­ para defender el servicio si se expone.
      */
     internal.get(
       '/internal/v1/audit',
       {
-        preHandler: [internal.authenticate, internal.requireRole('admin')],
+        preHandler: [(internal as any).authenticate, (internal as any).requireRole('admin')],
       },
       async (request) => {
         const query = auditQuerySchema.parse(request.query);

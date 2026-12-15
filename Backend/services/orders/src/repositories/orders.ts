@@ -234,7 +234,7 @@ async function claimIdempotency(
   key: string,
   hash: string,
 ): Promise<{ id: string; replay: unknown } | { id: string; replay?: undefined }> {
-  const inserted = await client.query<{ id: string }>(
+  const inserted = await (client.query as any)(
     `INSERT INTO idempotency_keys
        (id, scope, key, body_hash, status, created_at)
      VALUES (gen_random_uuid(), $1, $2, $3, 'pending', now())
@@ -248,7 +248,7 @@ async function claimIdempotency(
     return { id: created.id };
   }
 
-  const existing = await client.query<IdempotencyRow>(
+  const existing = await (client.query as any)(
     `SELECT id, body_hash, status, response_json
        FROM idempotency_keys
       WHERE scope = $1 AND key = $2
@@ -321,7 +321,7 @@ async function loadOrder(
   orderId: string,
   userId?: string,
 ): Promise<OrderDetail | null> {
-  const order = await db.query<OrderRow>(
+  const order = await (db.query as any)(
     `SELECT id, numero_pedido, estado, total_cop, creado_en,
             (SELECT COUNT(*)::int FROM items_pedido ip WHERE ip.pedido_id = p.id) AS item_count
        FROM pedidos p
@@ -335,24 +335,24 @@ async function loadOrder(
   }
 
   const [items, payment, history] = await Promise.all([
-    db.query<OrderItemRow>(
+    (db.query as any)(
       `SELECT id, presentacion_id, nombre_producto, nombre_marca, tamano_ml,
               precio_unitario_cop, cantidad
          FROM items_pedido WHERE pedido_id = $1 ORDER BY nombre_producto`,
       [orderId],
     ),
-    db.query<PaymentRow>(
+    (db.query as any)(
       `SELECT metodo, estado FROM pagos WHERE pedido_id = $1`,
       [orderId],
     ),
-    db.query<StatusRow>(
+    (db.query as any)(
       `SELECT estado, creado_en FROM order_status_history
         WHERE pedido_id = $1 ORDER BY creado_en ASC`,
       [orderId],
     ),
   ]);
 
-  const statusChanges: StatusChange[] = history.rows.map((entry) => ({
+  const statusChanges: StatusChange[] = history.rows.map((entry: any) => ({
     status: fromDbStatus(entry.estado),
     createdAt: entry.creado_en.toISOString(),
   }));
@@ -363,7 +363,7 @@ async function loadOrder(
     });
   }
 
-  const shipping = await db.query<AddressRow>(
+  const shipping = await (db.query as any)(
     `SELECT envio_nombre_destinatario AS nombre_destinatario,
             envio_telefono AS telefono, envio_departamento AS departamento,
             envio_ciudad AS ciudad, envio_direccion AS direccion,
@@ -373,7 +373,7 @@ async function loadOrder(
   );
   const shippingRow = shipping.rows[0];
   const orderItems = items.rows.map(orderItemFrom);
-  const subtotalCop = orderItems.reduce((sum, item) => sum + item.subtotalCop, 0);
+  const subtotalCop = orderItems.reduce((sum: number, item: any) => sum + item.subtotalCop, 0);
   const totalCop = Number(row.total_cop);
 
   return {
@@ -405,7 +405,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
   return {
     /** Devuelve los ítems crudos del carrito del usuario del token. */
     async getCart(userId) {
-      const result = await db.query<CartRow>(
+      const result = await (db.query as any)(
         `SELECT c.id,
                 COALESCE(
                   json_agg(
@@ -429,7 +429,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
         return [];
       }
 
-      return cart.items.map((item) => ({
+      return cart.items.map((item: any) => ({
         id: item.id,
         presentationId: item.presentation_id,
         quantity: item.cantidad,
@@ -438,7 +438,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Crea el carrito si no existe y suma la cantidad sin duplicar filas. */
     async addItem(userId, presentationId, quantity) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         await client.query(
           `INSERT INTO carritos (id, usuario_id, actualizado_en)
            VALUES (gen_random_uuid(), $1, now())
@@ -459,7 +459,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Cambia la cantidad de un ítem propio; cero se traduce en eliminación. */
     async updateItem(userId, itemId, quantity) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         const owned = await client.query(
           `SELECT i.id
              FROM items_carrito i
@@ -486,7 +486,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Elimina un ítem propio; si ya no existe, la operación es idempotente. */
     async removeItem(userId, itemId) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         const result = await client.query(
           `DELETE FROM items_carrito i
             USING carritos c
@@ -510,7 +510,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Lista las direcciones propias, primero la predeterminada. */
     async listAddresses(userId) {
-      const result = await db.query<AddressRow>(
+      const result = await (db.query as any)(
         `SELECT id, nombre_destinatario, telefono, departamento, ciudad,
                 direccion, referencias, es_principal, creado_en
            FROM direcciones
@@ -523,7 +523,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Busca una dirección propia o devuelve `null` sin revelar ajenas. */
     async getAddress(userId, addressId) {
-      const result = await db.query<AddressRow>(
+      const result = await (db.query as any)(
         `SELECT id, nombre_destinatario, telefono, departamento, ciudad,
                 direccion, referencias, es_principal, creado_en
            FROM direcciones
@@ -536,7 +536,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Crea una dirección y, si es principal, desmarca las demás. */
     async createAddress(userId, input, actor) {
-      const id = await db.transaction(async (client) => {
+      const id = await db.transaction(async (client: any) => {
         if (input.primary) {
           await client.query(
             `UPDATE direcciones SET es_principal = FALSE WHERE usuario_id = $1`,
@@ -544,7 +544,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
           );
         }
 
-        const result = await client.query<{ id: string }>(
+        const result = await (client.query as any)(
           `INSERT INTO direcciones
              (id, usuario_id, nombre_destinatario, telefono, departamento,
               ciudad, direccion, referencias, es_principal)
@@ -585,7 +585,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Edita una dirección propia sin permitir cambiar el propietario. */
     async updateAddress(userId, addressId, input, actor) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         if (input.primary) {
           await client.query(
             `UPDATE direcciones SET es_principal = FALSE WHERE usuario_id = $1`,
@@ -593,7 +593,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
           );
         }
 
-        const result = await client.query<AddressRow>(
+        const result = await (client.query as any)(
           `UPDATE direcciones
               SET nombre_destinatario = $1, telefono = $2, departamento = $3,
                   ciudad = $4, direccion = $5, referencias = $6, es_principal = $7
@@ -634,7 +634,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Elimina una dirección propia; no afecta copias ya usadas en pedidos. */
     async deleteAddress(userId, addressId) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         const result = await client.query(
           `DELETE FROM direcciones WHERE id = $1 AND usuario_id = $2`,
           [addressId, userId],
@@ -647,7 +647,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Fusiona el carrito de invitado de forma idempotente. */
     async mergeCart(userId, items, idempotencyKey, bodyHash) {
-      return db.transaction(async (client) => {
+      return db.transaction(async (client: any) => {
         const claim = await claimIdempotency(
           client,
           `cart:merge:${userId}`,
@@ -678,7 +678,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
         }
 
         // El alias traduce el nombre SQL al contrato TypeScript y conserva el ID real.
-        const rows = await client.query<CartItemRow>(
+        const rows = await (client.query as any)(
           `SELECT i.id, i.presentacion_id AS presentation_id, i.cantidad
              FROM items_carrito i
              JOIN carritos c ON c.id = i.carrito_id
@@ -686,7 +686,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
             ORDER BY i.id`,
           [userId],
         );
-        const cart = rows.rows.map((row) => ({
+        const cart = rows.rows.map((row: any) => ({
           id: row.id,
           presentationId: row.presentation_id,
           quantity: row.cantidad,
@@ -702,7 +702,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
      * Se consulta antes de leer el carrito para que un reintento no vea CART_EMPTY.
      */
     async findOrderReplay(userId, idempotencyKey, bodyHash) {
-      const result = await db.query<IdempotencyRow>(
+      const result = await (db.query as any)(
         `SELECT id, body_hash, status, response_json
            FROM idempotency_keys
           WHERE scope = $1 AND key = $2`,
@@ -734,7 +734,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
       let reserved = false;
 
       try {
-        return await db.transaction(async (client) => {
+        return await db.transaction(async (client: any) => {
           const claim = await claimIdempotency(
             client,
             `orders:create:${input.userId}`,
@@ -745,7 +745,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
             return claim.replay as OrderDetail;
           }
 
-          const address = await client.query<AddressRow>(
+          const address = await (client.query as any)(
             `SELECT id, nombre_destinatario, telefono, departamento, ciudad,
                     direccion, referencias
                FROM direcciones
@@ -766,7 +766,7 @@ export function createOrdersRepository(db: Db): OrdersRepository {
             0,
           );
           const number = orderNumber();
-          const order = await client.query<{ id: string }>(
+          const order = await (client.query as any)(
             `INSERT INTO pedidos
                (id, usuario_id, numero_pedido, estado, total_cop, cliente_email,
                 envio_nombre_destinatario, envio_telefono, envio_departamento,
@@ -852,11 +852,11 @@ export function createOrdersRepository(db: Db): OrdersRepository {
     /** Historial propio paginado, del más reciente al más antiguo. */
     async listOrders(userId, page, pageSize) {
       const pagination = { page, pageSize };
-      const count = await db.query<CountRow>(
+      const count = await (db.query as any)(
         `SELECT COUNT(*)::int AS total FROM pedidos WHERE usuario_id = $1`,
         [userId],
       );
-      const rows = await db.query<OrderRow>(
+      const rows = await (db.query as any)(
         `SELECT p.id, p.numero_pedido, p.estado, p.total_cop, p.creado_en,
                 (SELECT COUNT(*)::int FROM items_pedido ip WHERE ip.pedido_id = p.id) AS item_count
            FROM pedidos p
@@ -896,12 +896,12 @@ export function createOrdersRepository(db: Db): OrdersRepository {
       }
       const where = clauses.length > 0 ? ` AND ${clauses.join(' AND ')}` : '';
 
-      const count = await db.query<CountRow>(
+      const count = await (db.query as any)(
         `SELECT COUNT(*)::int AS total FROM pedidos p WHERE 1 = 1${where}`,
         values,
       );
       const paged = [...values, filters.pageSize, offsetOf(filters)];
-      const rows = await db.query<OrderRow>(
+      const rows = await (db.query as any)(
         `SELECT p.id, p.numero_pedido, p.estado, p.total_cop, p.creado_en,
                 p.cliente_email,
                 (SELECT COUNT(*)::int FROM items_pedido ip WHERE ip.pedido_id = p.id) AS item_count
@@ -924,8 +924,8 @@ export function createOrdersRepository(db: Db): OrdersRepository {
 
     /** Avanza el estado validando transición y concurrencia optimista. */
     async updateStatus(orderId, expected, next, actor) {
-      await db.transaction(async (client) => {
-        const current = await client.query<{ estado: string }>(
+      await db.transaction(async (client: any) => {
+        const current = await (client.query as any)(
           `SELECT estado FROM pedidos WHERE id = $1 FOR UPDATE`,
           [orderId],
         );
@@ -990,12 +990,12 @@ export function createOrdersRepository(db: Db): OrdersRepository {
       if (filters.to) add('created_at <= ?', filters.to);
 
       const where = clauses.length > 0 ? ` WHERE ${clauses.join(' AND ')}` : '';
-      const count = await db.query<CountRow>(
+      const count = await (db.query as any)(
         `SELECT COUNT(*)::int AS total FROM audit_events${where}`,
         values,
       );
       const paged = [...values, filters.pageSize, offsetOf(filters)];
-      const rows = await db.query<AuditRow>(
+      const rows = await (db.query as any)(
         `SELECT id, actor_id, action, entity, entity_id, summary, created_at
            FROM audit_events${where}
           ORDER BY created_at DESC

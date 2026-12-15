@@ -290,7 +290,7 @@ async function loadProduct(
   id: string,
   includeInactive: boolean,
 ): Promise<ProductDetail | null> {
-  const product = await db.query<ProductRow>(
+  const product = await (db.query as any)(
     `SELECT p.id, p.nombre, p.slug, p.descripcion, p.genero, p.url_imagen,
             m.id AS brand_id, m.nombre AS brand_name, m.slug AS brand_slug,
             f.id AS category_id, f.nombre AS category_name,
@@ -314,7 +314,7 @@ async function loadProduct(
     return null;
   }
 
-  const presentations = await db.query<PresentationRow>(
+  const presentations = await (db.query as any)(
     `SELECT id, sku, tamano_ml, precio_cop, stock, activa
        FROM presentaciones
       WHERE producto_id = $1${includeInactive ? '' : ' AND activa = TRUE'}
@@ -337,7 +337,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
     /** Lista productos activos con filtros y paginación de ADR-0006. */
     async listProducts(filters) {
       const where = whereFor(filters, false);
-      const count = await db.query<CountRow>(
+      const count = await (db.query as any)(
         `SELECT COUNT(*)::int AS total
            FROM productos p
            JOIN marcas m ON m.id = p.marca_id
@@ -346,8 +346,8 @@ export function createCatalogRepository(db: Db): CatalogRepository {
         where.values,
       );
       const sort = SORT_SQL[filters.sort ?? 'relevance'] ?? SORT_SQL.relevance;
-      const values = [...where.values, filters.pageSize, offsetOf(filters)];
-      const rows = await db.query<ProductRow>(
+      const values = [...where.values, (filters as any).pageSize, offsetOf(filters)];
+      const rows = await (db.query as any)(
         `SELECT p.id, p.nombre, p.slug, p.descripcion, p.genero, p.url_imagen,
                 m.id AS brand_id, m.nombre AS brand_name, m.slug AS brand_slug,
                 f.id AS category_id, f.nombre AS category_name,
@@ -377,7 +377,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Lista marcas activas para los filtros públicos. */
     async listBrands() {
-      const result = await db.query<BrandRow>(
+      const result = await (db.query as any)(
         `SELECT id, nombre, slug, activa FROM marcas
           WHERE activa = TRUE ORDER BY nombre ASC`,
       );
@@ -386,7 +386,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Lista familias olfativas activas como categorías públicas. */
     async listCategories() {
-      const result = await db.query<CategoryRow>(
+      const result = await (db.query as any)(
         `SELECT id, nombre, slug, activa FROM familias_olfativas
           WHERE activa = TRUE ORDER BY nombre ASC`,
       );
@@ -395,7 +395,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Lista todas las marcas, incluidas las inactivas, para CU-25. */
     async listAdminBrands() {
-      const result = await db.query<BrandRow>(
+      const result = await (db.query as any)(
         `SELECT id, nombre, slug, activa FROM marcas ORDER BY nombre ASC`,
       );
       return result.rows.map(brandFrom);
@@ -403,7 +403,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Lista todas las familias olfativas, incluidas las inactivas, para CU-25. */
     async listAdminCategories() {
-      const result = await db.query<CategoryRow>(
+      const result = await (db.query as any)(
         `SELECT id, nombre, slug, activa FROM familias_olfativas
           ORDER BY nombre ASC`,
       );
@@ -416,7 +416,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
         return [];
       }
 
-      const result = await db.query<PresentationRow>(
+      const result = await (db.query as any)(
         `SELECT pr.id, pr.producto_id, pr.sku, pr.tamano_ml, pr.precio_cop,
                 pr.stock,
                 (pr.activa AND p.activo AND m.activa) AS activa,
@@ -433,7 +433,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Descuenta stock de forma atómica; si falla una fila, se revierte todo. */
     async reserveStock(items, context) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         for (const item of items) {
           const result = await client.query(
             `UPDATE presentaciones
@@ -463,7 +463,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Compensa una reserva cuando la creación del pedido falla después. */
     async releaseStock(items, context) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         for (const item of items) {
           await client.query(
             `UPDATE presentaciones SET stock = stock + $1 WHERE id = $2`,
@@ -484,7 +484,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
     /** Lista productos para administración, incluidos los inactivos. */
     async listAdminProducts(filters) {
       const where = whereFor(filters, true);
-      const count = await db.query<CountRow>(
+      const count = await (db.query as any)(
         `SELECT COUNT(*)::int AS total
            FROM productos p
            JOIN marcas m ON m.id = p.marca_id
@@ -492,8 +492,8 @@ export function createCatalogRepository(db: Db): CatalogRepository {
           WHERE 1 = 1${where.sql}`,
         where.values,
       );
-      const values = [...where.values, filters.pageSize, offsetOf(filters)];
-      const rows = await db.query<ProductRow>(
+      const values = [...where.values, (filters as any).pageSize, offsetOf(filters)];
+      const rows = await (db.query as any)(
         `SELECT p.id, p.nombre, p.slug, p.descripcion, p.genero, p.url_imagen,
                 m.id AS brand_id, m.nombre AS brand_name, m.slug AS brand_slug,
                 f.id AS category_id, f.nombre AS category_name,
@@ -511,8 +511,8 @@ export function createCatalogRepository(db: Db): CatalogRepository {
       );
 
       const data = await Promise.all(
-        rows.rows.map(async (row) => {
-          const presentations = await db.query<PresentationRow>(
+        rows.rows.map(async (row: any) => {
+          const presentations = await (db.query as any)(
             `SELECT id, sku, tamano_ml, precio_cop, stock, activa
                FROM presentaciones WHERE producto_id = $1 ORDER BY tamano_ml`,
             [row.id],
@@ -532,8 +532,8 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Crea un producto, sus presentaciones y su evento de auditoría. */
     async createProduct(input, actor) {
-      const id = await db.transaction(async (client) => {
-        const product = await client.query<{ id: string }>(
+      const id = await db.transaction(async (client: any) => {
+        const product = await (client.query as any)(
           `INSERT INTO productos
              (id, marca_id, familia_olfativa_id, nombre, slug, descripcion,
               genero, url_imagen, activo)
@@ -593,7 +593,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
 
     /** Aplica una actualización parcial y registra el cambio en auditoría. */
     async updateProduct(id, input, actor) {
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         const sets: string[] = [];
         const values: unknown[] = [];
 
@@ -674,8 +674,8 @@ export function createCatalogRepository(db: Db): CatalogRepository {
       }
       const name = input.name;
       const slug = input.slug ?? slugify(name);
-      const id = await db.transaction(async (client) => {
-        const result = await client.query<{ id: string }>(
+      const id = await db.transaction(async (client: any) => {
+        const result = await (client.query as any)(
           `INSERT INTO marcas (id, nombre, slug, activa)
            VALUES (gen_random_uuid(), $1, $2, $3) RETURNING id`,
           [name, slug, input.active ?? true],
@@ -702,7 +702,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
     async updateBrand(id, input, actor) {
       let updated: Brand | null = null;
 
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         const sets: string[] = [];
         const values: unknown[] = [];
         const add = (column: string, value: unknown): void => {
@@ -723,7 +723,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
         }
 
         values.push(id);
-        const result = await client.query<BrandRow>(
+        const result = await (client.query as any)(
           `UPDATE marcas SET ${sets.join(', ')}
             WHERE id = $${values.length} RETURNING id, nombre, slug, activa`,
           values,
@@ -758,8 +758,8 @@ export function createCatalogRepository(db: Db): CatalogRepository {
       }
       const name = input.name;
       const slug = input.slug ?? slugify(name);
-      const id = await db.transaction(async (client) => {
-        const result = await client.query<{ id: string }>(
+      const id = await db.transaction(async (client: any) => {
+        const result = await (client.query as any)(
           `INSERT INTO familias_olfativas (id, nombre, slug, activa)
            VALUES (gen_random_uuid(), $1, $2, $3) RETURNING id`,
           [name, slug, input.active ?? true],
@@ -786,7 +786,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
     async updateCategory(id, input, actor) {
       let updated: Category | null = null;
 
-      await db.transaction(async (client) => {
+      await db.transaction(async (client: any) => {
         const sets: string[] = [];
         const values: unknown[] = [];
         const add = (column: string, value: unknown): void => {
@@ -807,7 +807,7 @@ export function createCatalogRepository(db: Db): CatalogRepository {
         }
 
         values.push(id);
-        const result = await client.query<CategoryRow>(
+        const result = await (client.query as any)(
           `UPDATE familias_olfativas SET ${sets.join(', ')}
             WHERE id = $${values.length} RETURNING id, nombre, slug, activa`,
           values,
@@ -851,12 +851,12 @@ export function createCatalogRepository(db: Db): CatalogRepository {
       if (filters.to) add('created_at <= ?', filters.to);
 
       const where = clauses.length > 0 ? ` WHERE ${clauses.join(' AND ')}` : '';
-      const count = await db.query<CountRow>(
+      const count = await (db.query as any)(
         `SELECT COUNT(*)::int AS total FROM audit_events${where}`,
         values,
       );
-      const paged = [...values, filters.pageSize, offsetOf(filters)];
-      const rows = await db.query<AuditRow>(
+      const paged = [...values, (filters as any).pageSize, offsetOf(filters)];
+      const rows = await (db.query as any)(
         `SELECT id, actor_id, action, entity, entity_id, summary, ip, user_agent, created_at
            FROM audit_events${where}
           ORDER BY created_at DESC

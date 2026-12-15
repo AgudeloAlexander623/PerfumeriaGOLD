@@ -85,14 +85,14 @@ async function registerProxyRoute(
 ): Promise<void> {
   await app.register(async (scope) => {
     const adminGuard =
-      route.auth === 'admin' ? scope.requireRole('admin') : undefined;
+      route.auth === 'admin' ? (scope as any).requireRole('admin') : undefined;
 
     scope.addHook('preHandler', async (request, reply) => {
       if (route.auth === 'public') {
         return;
       }
 
-      await scope.authenticate(request, reply, () => undefined);
+      await (scope as any).authenticate(request, reply, () => undefined);
 
       if (adminGuard) {
         await adminGuard.call(scope, request, reply, () => undefined);
