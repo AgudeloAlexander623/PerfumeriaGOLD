@@ -360,3 +360,30 @@ docs(diagrams): corregir ER de security, catalog y orders
 ## Tecnologías
 - PostgreSQL
 - Prisma / Drizzle (por definir)
+
+14. Sesion 2026-04-15 (ajuste CI/CD para rubrica)
+
+14.1 Revision realizada
+- Se reviso el repo contra la rubrica: repo GitHub, Docker/Compose, linters, pruebas, CI, CD a GHCR y blueprint de Render.
+- Se confirmo que Docker/Compose, linters y pruebas ya estaban implementados; faltaba cerrar CD a GHCR/Render y corregir fallos de CI.
+
+14.2 Cambios en codigo/configuracion (commits en GitHub)
+- Commit 5f9d4a94 (angel-base-datos): se agrego .github/workflows/release-ghcr.yml para construir y publicar en GHCR las imagenes perfumes-gateway, perfumes-catalog, perfumes-orders, perfumes-security y perfumes-frontend (push a main/tags v* y workflow_dispatch, permisos packages: write, owner en minusculas). Se ajusto render.yaml para usar ghcr.io/agudeloalexander623/perfumes-*:latest.
+- Commit d1d8e651 (angel-base-datos): se agrego en README.md la seccion "8.0 Guia rapida para revision (PO)" con comandos Docker/WSL, linters, pruebas, CI/CD GHCR y pasos de despliegue en Render.
+- Commit c37c0f3b (main): se agrego workflow_dispatch en .github/workflows/ci.yml para permitir ejecucion manual del CI. Tambien se llevo el cambio a main (push de angel-base-datos:main).
+
+14.3 Correcciones locales para fallos de CI (staged, pendientes de commit/push)
+- Frontend/src/components/Hero.test.tsx: se actualizo la expectativa del CTA de "VER CATALOGUITO" a "VER CATALOGO" para alinearla con el texto real del componente.
+- Backend/services/gateway/src/gateway.ts: cast minimo (app as any) para authenticate/requireRole en hooks/preHandler por tipado Fastify en typecheck CI.
+- Backend/services/catalog/src/routes/catalog.ts y Backend/services/orders/src/routes/orders.ts: cast minimo (admin/internal as any) para requireRole/authenticate en preHandler.
+- Backend/services/catalog/src/repositories/catalog.ts: anotaciones de tipo minimas (countRow, rows tipados, pageSize) para corregir TS7006/TS2339 en typecheck.
+- Backend/services/orders/src/repositories/orders.ts: anotaciones de tipo minimas (payload/items/params/rows/countRow/entry) para corregir TS7006/TS2347 en typecheck.
+
+14.4 Validacion local
+- Ejecutado: cd Backend; npm run typecheck. Resultado: OK (tsc -b y typecheck:contracts).
+
+14.5 Pendientes
+- Hacer commit y push de los 6 archivos staged y verificar que CI quede verde en GitHub Actions.
+- Revisar compose-smoke: el job fallo por "container perfumesgold-ci-...-security-1 is unhealthy"; faltan logs del contenedor para confirmar causa raiz.
+- Pasos manuales externos: crear/enlazar GitHub Project; habilitar permisos de Actions para GHCR (packages write) y visibilidad de paquetes; definir VITE_API_URL; aplicar Render Blueprint, configurar secretos/envs y ejecutar alembic upgrade head; registrar evidencias (URLs/imagenes) en README/entrega.
+- No commitear Backend/node_modules/ ni .vscode/settings.json (cambios locales no relacionados).
