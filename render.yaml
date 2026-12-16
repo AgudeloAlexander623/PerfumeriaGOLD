@@ -65,6 +65,14 @@ services:
         value: perfumesgold-api
       - key: CORS_ORIGINS
         sync: false # ej: https://perfumes-frontend.onrender.com
+      - key: SMTP_HOST
+        sync: false # obligatorio en producción (validator de recovery)
+      - key: SMTP_FROM_EMAIL
+        sync: false # obligatorio en producción; email válido
+      - key: SMTP_USERNAME
+        sync: false # opcional, debe ir junto a SMTP_PASSWORD
+      - key: SMTP_PASSWORD
+        sync: false # opcional, debe ir junto a SMTP_USERNAME
 
   # --- Catalog (private service, solo red interna) ---
   - type: pserv

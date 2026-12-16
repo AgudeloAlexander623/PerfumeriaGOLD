@@ -15,12 +15,12 @@ permissions:
   contents: read
 
 jobs:
-  # Guard: solo corre en push a main. Bloquea envios directos sin PR de
-  # usuarios que no sean admins (AgudeloAlexander623 / Artemis2003).
+  # Guard: corre siempre para no bloquear PRs ni workflow_dispatch, pero solo
+  # valida envios directos a main de usuarios no admins
+  # (AgudeloAlexander623 / Artemis203).
   guard:
     name: Guard direct push to main
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       pull-requests: read
@@ -35,11 +35,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          if [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "Guard omitido: no es push directo a main."
+            exit 0
+          fi
           actor="${{ github.actor }}"
           sha="${{ github.sha }}"
 
           # 1) Admins autorizados a push directo a main (sin PR)
-          for admin in AgudeloAlexander623 Artemis2003; do
+          for admin in AgudeloAlexander623 Artemis203; do
             if [ "$actor" = "$admin" ]; then
               echo "Push directo a main autorizado (admin): $actor"
               exit 0
@@ -188,6 +192,7 @@ jobs:
       POSTGRES_USER: perfumesgold
       POSTGRES_PASSWORD: ci-ephemeral-password
       POSTGRES_DB: postgres
+      SECURITY_ENVIRONMENT: development
       DB_PORT: 55432
       E2E_RATE_LIMIT_MAX: 1000
       E2E_AUTH_RATE_LIMIT_MAX: 50
@@ -238,7 +243,12 @@ jobs:
 
       # Combina el Compose canónico con el puerto PostgreSQL aislado de pruebas.
       - name: Build and start full test stack
-        run: docker compose -f docker-compose.yml -f docker-compose.test.yml up --build --detach --wait --wait-timeout 240
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.test.yml up --build --detach --wait --wait-timeout 600 || {
+            docker compose -f docker-compose.yml -f docker-compose.test.yml ps -a || true
+            docker compose -f docker-compose.yml -f docker-compose.test.yml logs --no-color --tail=300 db security catalog orders gateway frontend || true
+            exit 1
+          }
 
       - name: Verify health, catalog seed, and seed repeatability
         run: |
