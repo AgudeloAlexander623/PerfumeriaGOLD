@@ -1,7 +1,7 @@
 """Crea tabla de tokens de recuperación de contraseña de un solo uso.
 
-Revision ID: 0005_create_password_reset_tokens
-Revises: 0004_add_profile_and_password_management
+Revision ID: 0005_reset_tokens
+Revises: 0004_profile_password
 Create Date: 2026-03-14 00:00:00
 """
 
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "0005_create_password_reset_tokens"
-down_revision: str | None = "0004_add_profile_and_password_management"
+revision: str = "0005_reset_tokens"
+down_revision: str | None = "0004_profile_password"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

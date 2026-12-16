@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from sqlalchemy import CheckConstraint
@@ -15,6 +16,7 @@ LOCKOUT_MIGRATION = (
     REPO_ROOT
     / "microservices/security/security-service/migrations/versions/0003_add_login_lockout.py"
 )
+MIGRATIONS_DIR = REPO_ROOT / "microservices/security/security-service/migrations/versions"
 
 
 def test_identity_metadata_has_single_schema() -> None:
@@ -73,3 +75,24 @@ def test_login_lockout_migration_is_chained() -> None:
     assert 'down_revision = "0002"' in source
     assert '"failed_login_attempts"' in source
     assert '"locked_until"' in source
+
+
+def _revision_graph() -> dict[str, str | None]:
+    graph: dict[str, str | None] = {}
+    for path in sorted(MIGRATIONS_DIR.glob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        revision = re.search(r'^revision[^=]*=\s*"([^"]+)"', source, re.M)
+        down_revision = re.search(r'^down_revision[^=]*=\s*"([^"]+)"', source, re.M)
+        assert revision, f"Sin revision en {path.name}"
+        graph[revision.group(1)] = down_revision.group(1) if down_revision else None
+    return graph
+
+
+def test_revision_ids_fit_alembic_version_column() -> None:
+    assert all(len(revision) <= 32 for revision in _revision_graph())
+
+
+def test_migrations_have_single_head() -> None:
+    graph = _revision_graph()
+    parents = {parent for parent in graph.values() if parent}
+    assert len(set(graph) - parents) == 1
