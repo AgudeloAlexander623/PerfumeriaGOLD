@@ -45,6 +45,8 @@ Configurar en Render (los marcados `sync: false` no van en el repo):
 - `JWT_ISSUER=perfumesgold-security`
 - `JWT_AUDIENCE=perfumesgold-api`
 - `CORS_ORIGINS=https://<frontend>.onrender.com`
+- `SMTP_HOST` y `SMTP_FROM_EMAIL` (**obligatorios** en producción: `production_requires_smtp` rechaza el arranque sin ellos).
+- `SMTP_USERNAME` y `SMTP_PASSWORD` (opcionales, pero deben configurarse juntos).
 
 ### gateway
 - `SERVICE=gateway`, `PORT=3000`
