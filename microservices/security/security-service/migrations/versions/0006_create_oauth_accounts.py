@@ -1,7 +1,7 @@
 """Crea tabla de cuentas OAuth para vinculación/login con Google.
 
 Revision ID: 0006_create_oauth_accounts
-Revises: 0005_create_password_reset_tokens
+Revises: 0005_reset_tokens
 Create Date: 2026-03-14 00:00:00
 """
 
@@ -12,7 +12,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "0006_create_oauth_accounts"
-down_revision: str | None = "0005_create_password_reset_tokens"
+down_revision: str | None = "0005_reset_tokens"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

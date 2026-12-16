@@ -1,6 +1,6 @@
 """Agrega campos de perfil, cooldown y control de intentos para contraseña.
 
-Revision ID: 0004_add_profile_and_password_management
+Revision ID: 0004_profile_password
 Revises: 0003_add_login_lockout
 Create Date: 2026-03-14 00:00:00
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "0004_add_profile_and_password_management"
+revision: str = "0004_profile_password"
 down_revision: str | None = "0003"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
