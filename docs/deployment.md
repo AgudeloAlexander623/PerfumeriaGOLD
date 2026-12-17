@@ -12,7 +12,7 @@
 |---|---|---|
 | Local sin Docker | Desarrollo diario con Node, Python y PostgreSQL local. | Disponible |
 | Docker Compose | Levantar frontend, gateway, servicios y las tres bases. | Disponible para desarrollo local |
-| Demo / producción | Render con el Blueprint [`render.yaml`](../render.yaml) (Opción A: frontend estático, servicios web free y una base free). | Configurado; pendiente de aplicar y verificar la URL pública |
+| Demo / producción | Render con el Blueprint [`render.yaml`](../render.yaml) (Opción A: frontend estático, servicios web free y una base free). | Blueprint, scripts y runbook listos; pendiente aplicar en Render, cargar base/SMTP y verificar la URL pública |
 
 El stack puede verificarse localmente; la beta no cumple el criterio I-01 hasta que exista una URL pública HTTPS. La guía paso a paso está en [`deploy-render.md`](deploy-render.md).
 
@@ -43,6 +43,33 @@ docker compose up --build
 ```
 
 Los servicios comparten la red privada `app`. `orders` llama a `catalog` directamente en `http://catalog:3001`, con `x-internal-token` y timeout predeterminado de 3000 ms; no se hacen reintentos automáticos. `catalog` y `orders` no publican puertos al host. El gateway es el único punto de entrada previsto para clientes; el puerto local de `security` existe para desarrollo y no debe exponerse en producción.
+
+### Consumo, límites y mantenimiento
+
+Auditoría Docker (2026-12-16) y ajustes aplicados al Compose y a los Dockerfiles:
+
+- **Consumo en reposo medido:** ~8–11 MiB `frontend`, ~26–34 MiB `catalog`/`orders`/`gateway`, ~77–81 MiB `security` y ~22–24 MiB PostgreSQL (~220 MiB en total). CPU en reposo ~0 %; antes los healthchecks cada 10 s provocaban picos de 29–64 %. Los límites son holgados para evitar que un proceso descontrolado consuma toda la máquina.
+
+| Servicio | Memoria máx. | CPUs | PIDs | Healthcheck |
+|---|---|---|---|---|
+| `db` | 512 MB | 1.0 | 256 | `pg_isready` + validación de esquema/seed cada 30 s (antes 10 s) |
+| `security` | 256 MB | 0.5 | 128 | socket TCP local cada 30 s (antes `python -c urllib` cada 10 s) |
+| `catalog` | 192 MB | 0.5 | 128 | `wget` a `/health` cada 30 s (antes `node -e` cada 10 s) |
+| `orders` | 192 MB | 0.5 | 128 | `wget` a `/health` cada 30 s |
+| `gateway` | 256 MB | 0.5 | 128 | `wget` a `/health` cada 30 s |
+| `frontend` | 128 MB | 0.25 | 64 | `wget` a `/` cada 30 s |
+| `n8n` | 512 MB | 0.5 | 256 | `wget` a `/healthz` cada 30 s |
+
+- **Logs:** `json-file` con rotación `max-size=10m` y `max-file=3` (30 MiB por servicio). Antes no había rotación y el disco podía crecer sin límite.
+- **Aislamiento:** `no-new-privileges` en servicios de aplicación, `init: true` para señales/zombis y PostgreSQL de `docker-compose.test.yml` expuesto solo en `127.0.0.1`.
+- **Imágenes:** se eliminaron las dependencias de Prisma sin uso en el backend (no había imports ni schema; `node_modules` de producción bajó de ~335 MB a ~30 MB y cada imagen backend pasó de **712 MB a 275 MB**, −61 %). `frontend` (74 MB) y `security` (332 MB) no cambian de tamaño. Los Dockerfiles usan dependencias de producción reales con `npm ci --omit=dev`, caché de BuildKit y `.dockerignore` más estricto (tests, docs, E2E).
+- **Limpieza de disco local** (las imágenes E2E y la caché de build se acumulan):
+  ```bash
+  docker image prune -f        # imágenes sin tag
+  docker builder prune -f      # caché de build (7+ GB en equipos con muchos builds)
+  docker system df             # ver uso actual
+  ```
+  No uses `docker compose down -v` salvo que quieras borrar la base local (`postgres_data`).
 
 ### Limitaciones conocidas
 
@@ -112,6 +139,8 @@ Los seeds están en [`Databases/seeds/`](../Databases/seeds/). El esquema y las 
 - [ ] Frontend apunta al gateway correcto.
 - [ ] Logs sin secretos ni datos personales.
 - [ ] Demo pública responde por HTTPS con certificado válido y URL documentada.
+- [ ] `python3 scripts/check_render_readiness.py` sin pendientes ni errores.
+- [ ] `scripts/verify_render_deploy.py` devuelve 11/11 OK y el registro está en [`render-evidence.md`](render-evidence.md).
 - [ ] n8n no está expuesto.
 - [ ] El puerto de `security` solo se publica en desarrollo local, no en producción.
 
@@ -133,6 +162,11 @@ completa en [`deploy-render.md`](deploy-render.md). Resumen:
    `VITE_API_URL` de build apuntando al gateway).
 6. Configurar logs en Render y revisar [`security.md`](security.md).
 7. Documentar el rollback (redesplegar imágenes anteriores o restaurar la base).
+
+La guía paso a paso está en [`deploy-render.md`](deploy-render.md#6-despliegue-paso-a-paso-fase-4),
+el chequeo previo se ejecuta con `scripts/check_render_readiness.py`, la
+verificación posterior con `scripts/verify_render_deploy.py` y el registro de
+evidencia/checklist de cierre vive en [`render-evidence.md`](render-evidence.md).
 
 **Limitaciones del plan free que afectan la demo:** la base expira a los 30 días,
 los servicios web free se apagan a los 15 min sin tráfico (~1 min de arranque) y

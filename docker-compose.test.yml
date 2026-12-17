@@ -1,8 +1,9 @@
 # Expone PostgreSQL solo para suites automatizadas del proyecto Compose aislado.
 services:
   db:
+    # Solo en loopback: la suite no necesita exponer PostgreSQL a la red.
     ports:
-      - "${DB_PORT:-55432}:5432"
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
   gateway:
     # Evita que el límite compartido de desarrollo bloquee la suite secuencial E2E.
     environment:

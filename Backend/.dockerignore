@@ -3,7 +3,13 @@ node_modules
 dist
 **/dist
 coverage
+**/coverage
+tests
+**/tests
 .git
+.github
 .env
 .env.*
 !.env.example
+**/*.md
+*.log

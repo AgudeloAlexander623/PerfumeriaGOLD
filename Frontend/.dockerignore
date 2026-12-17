@@ -1,7 +1,14 @@
 node_modules
 dist
+coverage
 .git
+.github
 .env
 .env.*
 !.env.example
+e2e
+test-results
+playwright-report
+docs
+**/*.md
 npm-debug.log*

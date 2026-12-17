@@ -35,7 +35,7 @@ services:
     name: perfumes-security
     runtime: image
     image:
-      url: ghcr.io/agudeloalexander623/perfumes-security:sha-07aaea0
+      url: ghcr.io/agudeloalexander623/perfumes-security:sha-ce453ac
       # Si el paquete GHCR es privado, crear la credencial en Render y descomentar:
       # creds:
       #   fromRegistryCreds:
@@ -80,13 +80,15 @@ services:
       # El plan free bloquea salida en 25/465/587; usar un SMTP en 2525 si aplica.
       - key: SMTP_PORT
         value: "2525"
+      - key: SMTP_SECURITY
+        value: starttls
 
   # --- Catalog (web free; requiere x-internal-token) ---
   - type: web
     name: perfumes-catalog
     runtime: image
     image:
-      url: ghcr.io/agudeloalexander623/perfumes-catalog:sha-07aaea0
+      url: ghcr.io/agudeloalexander623/perfumes-catalog:sha-ce453ac
       # creds:
       #   fromRegistryCreds:
       #     name: ghcr-perfumes
@@ -124,7 +126,7 @@ services:
     name: perfumes-orders
     runtime: image
     image:
-      url: ghcr.io/agudeloalexander623/perfumes-orders:sha-07aaea0
+      url: ghcr.io/agudeloalexander623/perfumes-orders:sha-ce453ac
       # creds:
       #   fromRegistryCreds:
       #     name: ghcr-perfumes
@@ -164,7 +166,7 @@ services:
     name: perfumes-gateway
     runtime: image
     image:
-      url: ghcr.io/agudeloalexander623/perfumes-gateway:sha-07aaea0
+      url: ghcr.io/agudeloalexander623/perfumes-gateway:sha-ce453ac
       # creds:
       #   fromRegistryCreds:
       #     name: ghcr-perfumes

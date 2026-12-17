@@ -1,10 +1,21 @@
 # n8n (automatización) - AISLADO del flujo crítico.
 # No expone puertos por defecto. No se conecta a la red del app salvo opt-in local.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   n8n:
     image: n8nio/n8n:1.82.1
     container_name: perfumesgold-n8n
     restart: unless-stopped
+    init: true
+    logging: *default-logging
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 256
     env_file:
       - path: .env
         required: false

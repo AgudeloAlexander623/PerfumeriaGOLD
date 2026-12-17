@@ -19,23 +19,34 @@ x-environment: &environment
   JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
   JWT_JWKS_URL: ${JWT_JWKS_URL:-http://security:8000/.well-known/jwks.json}
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-service: &service
   restart: unless-stopped
+  init: true
   networks:
     - backend
+  logging: *default-logging
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 192m
+  cpus: 0.50
+  pids_limit: 128
   environment:
     <<: *environment
+  # wget (busybox) en vez de `node -e`: no arranca un proceso Node cada 10 s.
   healthcheck:
     test:
       - CMD-SHELL
-      - >-
-        node -e "fetch('http://127.0.0.1:' + process.env.PORT + '/health')
-        .then((r) => process.exit(r.ok ? 0 : 1))
-        .catch(() => process.exit(1))"
-    interval: 10s
-    timeout: 3s
+      - wget -qO- "http://127.0.0.1:$${PORT}/health"
+    interval: 30s
+    timeout: 5s
     retries: 3
-    start_period: 5s
+    start_period: 15s
 
 services:
   security-db:
@@ -43,6 +54,11 @@ services:
     restart: unless-stopped
     networks:
       - backend
+    logging: *default-logging
+    shm_size: 128mb
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
     environment:
       POSTGRES_DB: security_db
       POSTGRES_USER: security
@@ -51,15 +67,22 @@ services:
       - security-db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U security -d security_db"]
-      interval: 10s
-      timeout: 3s
+      interval: 30s
+      timeout: 5s
       retries: 5
-      start_period: 5s
+      start_period: 10s
 
   security:
     build:
       context: ../microservices/security/security-service
     restart: unless-stopped
+    init: true
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
     depends_on:
       security-db:
         condition: service_healthy
@@ -96,12 +119,12 @@ services:
       test:
         - CMD-SHELL
         - >-
-          python -c "import urllib.request;
-          urllib.request.urlopen('http://127.0.0.1:8000/health').read()"
-      interval: 10s
-      timeout: 3s
+          python -c "import socket;
+          socket.create_connection(('127.0.0.1', 8000), 3)"
+      interval: 30s
+      timeout: 5s
       retries: 3
-      start_period: 15s
+      start_period: 20s
 
   gateway:
     <<: *service

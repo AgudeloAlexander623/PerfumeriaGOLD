@@ -4,12 +4,29 @@ name: perfumesgold
 # COMPOSE FULL STACK CANÓNICO (local/dev)
 # Levanta: db + security + catalog + orders + gateway + frontend
 # Contrato de env: .env.example (raíz). NO mezclar con Backend/docker-compose.yml.
+#
+# Consumo: los servicios usan pocos recursos en reposo (~10-35 MiB cada uno).
+# Los límites de abajo son holgados y evitan que un proceso descontrolado consuma
+# toda la máquina. Los logs rotan a 30 MiB por servicio.
 # -----------------------------------------------------------------------------
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 x-backend-service: &backend-service
   restart: unless-stopped
+  init: true
   networks:
     - app
+  logging: *default-logging
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 192m
+  cpus: 0.50
+  pids_limit: 128
   environment: &backend-env
     NODE_ENV: production
     HOST: 0.0.0.0
@@ -24,6 +41,11 @@ services:
     restart: unless-stopped
     networks:
       - app
+    logging: *default-logging
+    shm_size: 128mb
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-perfumesgold}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-perfumesgold_dev}
@@ -39,6 +61,7 @@ services:
     # ports:
     #   - "${DB_PORT:-5432}:5432"
     # Verifica columnas de catálogo y pedidos antes de iniciar los servicios que dependen de PostgreSQL.
+    # Se ejecuta cada 30 s (antes 10 s) para no encender psql/consultas constantemente.
     healthcheck:
       test:
         - CMD-SHELL
@@ -62,20 +85,27 @@ services:
           | grep -qx t &&
           psql -U ${POSTGRES_USER:-perfumesgold} -d security_db -Atqc
           'SELECT 1' | grep -qx 1
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   security:
     build:
       context: ./microservices/security/security-service
     restart: unless-stopped
+    init: true
     depends_on:
       db:
         condition: service_healthy
     networks:
       - app
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
     environment:
       ENVIRONMENT: ${SECURITY_ENVIRONMENT:-development}
       HOST: 0.0.0.0
@@ -96,16 +126,17 @@ services:
              uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
     ports:
       - "${SECURITY_PORT:-8000}:8000"
+    # Socket local en vez de importar urllib (arranque más liviano) cada 30 s.
     healthcheck:
       test:
         - CMD-SHELL
         - >-
-          python -c "import urllib.request;
-          urllib.request.urlopen('http://127.0.0.1:8000/health').read()"
-      interval: 10s
+          python -c "import socket;
+          socket.create_connection(('127.0.0.1', 8000), 3)"
+      interval: 30s
       timeout: 5s
-      retries: 5
-      start_period: 15s
+      retries: 3
+      start_period: 20s
 
   catalog:
     <<: *backend-service
@@ -123,16 +154,15 @@ services:
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-me}
     expose:
       - "3001"
+    # wget (busybox) en vez de `node -e`: no arranca un proceso Node cada 10 s.
     healthcheck:
       test:
         - CMD-SHELL
-        - >-
-          node -e "fetch('http://127.0.0.1:3001/health')
-          .then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-      interval: 10s
+        - wget -qO- http://127.0.0.1:3001/health
+      interval: 30s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 3
+      start_period: 15s
 
   orders:
     <<: *backend-service
@@ -157,16 +187,15 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - >-
-          node -e "fetch('http://127.0.0.1:3002/health')
-          .then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-      interval: 10s
+        - wget -qO- http://127.0.0.1:3002/health
+      interval: 30s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 3
+      start_period: 15s
 
   gateway:
     <<: *backend-service
+    mem_limit: 256m
     build:
       context: ./Backend
       args:
@@ -190,13 +219,11 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - >-
-          node -e "fetch('http://127.0.0.1:3000/health')
-          .then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-      interval: 10s
+        - wget -qO- http://127.0.0.1:3000/health
+      interval: 30s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 3
+      start_period: 15s
 
   frontend:
     build:
@@ -204,19 +231,26 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
     restart: unless-stopped
+    init: true
     depends_on:
       gateway:
         condition: service_healthy
     networks:
       - app
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
     ports:
       - "${FRONTEND_PORT:-5173}:80"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ || exit 1"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
-      retries: 5
-      start_period: 5s
+      retries: 3
+      start_period: 10s
 
 networks:
   app:

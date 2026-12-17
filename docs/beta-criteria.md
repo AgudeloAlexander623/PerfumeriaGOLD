@@ -176,7 +176,7 @@ Cada criterio se cierra adjuntando su evidencia en la tarjeta del tablero. Tabla
 
 > La evidencia puede ser un video corto, una captura, la respuesta de la API o una prueba automática. Sin evidencia, el criterio no se marca.
 >
-> La ejecución local del 2026-12-13 pasó lint, typecheck, build y pruebas frontend/backend, y validó los cuatro contratos OpenAPI sin errores. Esto no cierra Q-06 hasta tener una ejecución verde de GitHub Actions. I-01 sigue pendiente: faltan proveedor de hosting y dominio.
+> La ejecución local del 2026-12-13 pasó lint, typecheck, build y pruebas frontend/backend, y validó los cuatro contratos OpenAPI sin errores. El 2026-12-16 CI (#49954947745) y GHCR (#49954947809) pasaron en verde para `ce453ac`. I-01 sigue pendiente: el proveedor es Render (Opción A, blueprint y runbook listos), pero falta aplicar el Blueprint, cargar base/SMTP, verificar la URL pública HTTPS y registrar la evidencia en [`render-evidence.md`](render-evidence.md).
 
 ---
 

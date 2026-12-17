@@ -27,7 +27,7 @@ Tienda online de perfumes creada como proyecto académico. La experiencia está 
 15. [Glosario para principiantes](#15-glosario-para-principiantes)
 16. [Instrucciones para asistentes de IA](#16-instrucciones-para-asistentes-de-ia)
 17. [Enlaces de referencia](#17-enlaces-de-referencia)
-18. [Instalacion](docs/instalacion.md)
+18. [Guia de instalacion](docs/Instalacion.md)
 
 ---
 
@@ -95,8 +95,8 @@ Resumen de qué existe **hoy** en el repositorio (el backend se desarrolla en la
 | Servicio de seguridad | ✅ Rutas implementadas | Python + FastAPI con emisor RS256/JWKS, registro, login, refresh/logout, cambio y recuperación de contraseña, perfil editable y migraciones; cubierto por pruebas de API, faltan E2E de navegador |
 | Automatización | 🔨 Base documentada | n8n + validador FastAPI + utilidades C++ aisladas; **solo lectura** y fuera del camino crítico. Existen plantillas y workflows A-01..A-05 (inactivos); pendiente validación/credenciales y operación E2E ([`docs/automation.md`](docs/automation.md)) |
 | App móvil | 📋 Planeada | Consumirá la misma API a través del gateway; fuera de la beta |
-| Infraestructura | 🔨 Disponible local | Compose raíz para frontend, gateway, servicios y las tres bases; `infra/n8n` con n8n aislado (plantillas/workflows base, inactivos) |
-| CI/CD | ⏳ Pendiente | `.github/workflows/` creado pero vacío |
+| Infraestructura | 🔨 Disponible local + Render preparado | Compose raíz para frontend, gateway, servicios y las tres bases; Blueprint Render Opción A (`render.yaml`) y runbook listos, pendiente aplicar en Render; `infra/n8n` aislado (plantillas/workflows base, inactivos) |
+| CI/CD | ✅ Configurado | `ci.yml` (lint, typecheck, build, pruebas, contratos, smoke Compose) y `release-ghcr.yml` (5 imágenes a GHCR) en verde para `ce453ac`; despliegue Render manual con [`render.yaml`](render.yaml) |
 
 > El pago siempre es **simulado** (`pagos.metodo = 'simulado'`, `estado = 'aprobado_simulado'`): no se integra ninguna pasarela real.
 
@@ -357,11 +357,11 @@ erDiagram
 
 ### 8.0 Guía rápida para revisión (PO)
 
-> Cambios de CI/CD + GHCR + Render preparados en la rama `angel-base-datos` (pendiente de merge a `main`). Archivos clave: `.github/workflows/ci.yml` (CI), `.github/workflows/release-ghcr.yml` (publica imágenes en GHCR) y `render.yaml` (Blueprint Render).
+> El despliegue en Render usa la **Opción A ($0)**: frontend static site, 4 web free y una sola Postgres free con 3 bases lógicas. Guía: [`docs/deploy-render.md`](docs/deploy-render.md); evidencia y checklist de cierre: [`docs/render-evidence.md`](docs/render-evidence.md). Archivos clave: `.github/workflows/ci.yml`, `.github/workflows/release-ghcr.yml`, `render.yaml` y `scripts/`.
 
 **1) Ejecutar el proyecto completo (Linux/WSL, recomendado):**
 ```bash
-git checkout angel-base-datos
+git checkout main
 cp .env.example .env
 cd Backend && npm install && npm run jwt:keys && cd ..
 # pega JWT_PRIVATE_KEY en .env
@@ -378,9 +378,9 @@ cd ../microservices/security/security-service && pip install -e ".[dev]" && ruff
 
 **3) CI/CD (GitHub Actions):** al abrir PR a `main` corre `CI` (`ci.yml`). Al hacer merge/push a `main` corre `Release images to GHCR` (`release-ghcr.yml`) y publica: `ghcr.io/agudeloalexander623/perfumes-{gateway,catalog,orders,security,frontend}`. Requiere en GitHub: permiso Actions `packages: write` y variable `VITE_API_URL` con la URL pública del gateway.
 
-**Evidencia (GHCR, 2026-04-15):** [Release images to GHCR #3 (run 49627372039)](https://github.com/AgudeloAlexander623/PerfumeriaGOLD/actions/runs/49627372039) ? `Success` (commit `fe6f98b`, 5/5 jobs): `perfumes-gateway`, `perfumes-catalog`, `perfumes-orders`, `perfumes-security`, `perfumes-frontend`.
+**Evidencia (CI/GHCR, 2026-12-16):** [`CI` run 49954947745](https://github.com/AgudeloAlexander623/PerfumeriaGOLD/actions/runs/49954947745) y [`Release images to GHCR` run 49954947809](https://github.com/AgudeloAlexander623/PerfumeriaGOLD/actions/runs/49954947809) → `Success` (commit `ce453ac`, 5/5 jobs): `perfumes-gateway`, `perfumes-catalog`, `perfumes-orders`, `perfumes-security`, `perfumes-frontend`.
 
-**4) Despliegue en Render:** aplicar `render.yaml` como Blueprint, configurar secretos (`JWT_PRIVATE_KEY`, `JWT_KEY_ID`, `INTERNAL_SERVICE_TOKEN`, `CORS_ORIGINS`, URLs/JWKS/DB) y desplegar en orden security → catalog/orders → gateway → frontend. Ejecutar `alembic upgrade head` para security. Guía: [`docs/deploy-render.md`](docs/deploy-render.md).
+**4) Despliegue en Render (Opción A):** aplicar `render.yaml` como Blueprint, inicializar la base (`scripts/init_render_db.py`), generar/cargar secretos (`scripts/generate_render_secrets.py`), y desplegar en orden security → catalog/orders → gateway → frontend. Antes: `python3 scripts/check_render_readiness.py`; después: `scripts/verify_render_deploy.py`. Guía: [`docs/deploy-render.md`](docs/deploy-render.md); evidencia: [`docs/render-evidence.md`](docs/render-evidence.md).
 
 ### 8.1 Entorno completo con Docker Compose (recomendado, Linux/WSL)
 
@@ -757,7 +757,7 @@ Documentos de entrada rápida:
 
 ### Criterios para considerar la beta lista
 
-El detalle verificable, la evidencia y el guion de demo se llevarán a `docs/beta-criteria.md` (pendiente). Aquí queda el resumen.
+El detalle verificable, la evidencia y el guion de demo están en [`docs/beta-criteria.md`](docs/beta-criteria.md); el cierre del despliegue Render (requisito 8 / I-01) se registra en [`docs/render-evidence.md`](docs/render-evidence.md). Aquí queda el resumen.
 
 - [ ] Desplegada en una URL pública con HTTPS.
 - [ ] Catálogo con datos simulados, búsqueda y filtros.
@@ -836,4 +836,4 @@ Si eres una IA que colabora en este repositorio:
 
 ---
 
-**Última actualización:** 2026-12-11 · **Versión del documento:** 0.7 — documentación global integrada; automatización base documentada (workflows A-01..A-05 en plantillas, pendientes de validación/E2E)
+**Última actualización:** 2026-12-16 · **Versión del documento:** 0.8 — Render Opción A, scripts de despliegue/verificación y evidencia del requisito 8

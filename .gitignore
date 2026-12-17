@@ -17,6 +17,8 @@ playwright-report/
 !.env.e2e.example
 # URL externa de la base de Render para la Fase 1 (no versionar)
 .render-db-url
+# Secretos y .env generados para Render (Fase 3, no versionar)
+.render-secrets/
 
 # Prisma
 **/generated/prisma/
