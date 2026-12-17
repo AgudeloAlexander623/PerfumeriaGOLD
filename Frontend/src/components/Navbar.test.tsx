@@ -6,6 +6,7 @@ import { Navbar } from './Navbar'
 vi.mock('../store', () => ({
   useAuth: () => ({ user: null, status: 'anonymous', logout: vi.fn() }),
   useCart: () => ({ itemCount: 0 }),
+  useFavorites: () => ({ isFavorite: () => false, toggleFavorite: vi.fn(), count: 0 }),
 }))
 
 function renderNavbar(onSearch = vi.fn()) {

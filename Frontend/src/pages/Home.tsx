@@ -28,7 +28,7 @@ export const Home = () => {
   }
 
   const updateFilters = (updates: Partial<CatalogFilters>) => {
-    setFilters((current) => ({ ...current, ...updates, page: 1 }))
+    setFilters((current) => ({ ...current, ...updates }))
   }
 
   return (

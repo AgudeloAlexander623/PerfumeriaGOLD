@@ -62,7 +62,7 @@ SELECT * FROM (VALUES
 -- =====================================================
 -- Productos
 -- =====================================================
-INSERT INTO productos (marca_id, familia_olfativa_id, nombre, slug, descripcion, genero)
+INSERT INTO productos (marca_id, familia_olfativa_id, nombre, slug, descripcion, genero, url_imagen)
 SELECT m.id, f.id, c.nombre, c.slug,
        CASE c.familia
            WHEN 'Citrica'   THEN 'Fragancia citrica, fresca y luminosa para el dia.'
@@ -72,7 +72,8 @@ SELECT m.id, f.id, c.nombre, c.slug,
            WHEN 'Acuatica'  THEN 'Fragancia acuatica, limpia y refrescante.'
            WHEN 'Aromatica' THEN 'Fragancia aromatica con notas de hierbas.'
        END,
-       c.genero
+       c.genero,
+       '/images/' || c.marca_slug || '/' || c.slug || '.jpeg'
 FROM tmp_catalogo c
 JOIN marcas m             ON m.slug = c.marca_slug
 JOIN familias_olfativas f ON f.nombre = c.familia

@@ -23,6 +23,7 @@ vi.mock('../features/catalog/catalogApi', () => ({
 
 vi.mock('../store', () => ({
   useCart: () => ({ addItem: vi.fn() }),
+  useFavorites: () => ({ isFavorite: () => false, toggleFavorite: vi.fn() }),
 }))
 
 const product: ProductSummary = {

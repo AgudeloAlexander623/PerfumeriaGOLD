@@ -3,7 +3,7 @@ import { fetchProduct } from '../../features/catalog/catalogApi'
 import { formatPriceCop } from '../../features/catalog/formatPrice'
 import { getHttpErrorMessage } from '../../services/http'
 import type { ProductDetail } from '../../types/catalog'
-import { useCart } from '../../store'
+import { useCart, useFavorites } from '../../store'
 
 type Props = {
   productId: string
@@ -19,6 +19,7 @@ type ProductRequestState = {
 /** Muestra detalle y permite agregar presentaciones disponibles al carrito actual. */
 export const ProductDetailDialog = ({ productId, onClose }: Props) => {
   const { addItem } = useCart()
+  const { isFavorite, toggleFavorite } = useFavorites()
   const [retryIndex, setRetryIndex] = useState(0)
   const [selectedPresentationId, setSelectedPresentationId] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
@@ -129,9 +130,11 @@ export const ProductDetailDialog = ({ productId, onClose }: Props) => {
         ) : product ? (
           <div className="grid gap-5 sm:grid-cols-2">
             {product.imageUrl ? (
-              <img src={product.imageUrl} alt={product.name} className="aspect-square w-full rounded object-cover" />
+              <div className="mx-auto flex w-full max-w-[200px] items-center justify-center overflow-hidden rounded-md border border-outline-variant bg-surface-container-high p-2 sm:sticky sm:top-4 sm:self-start">
+                <img src={product.imageUrl} alt={product.name} className="max-h-64 w-full rounded object-contain" />
+              </div>
             ) : (
-              <div className="flex aspect-square items-center justify-center rounded bg-surface-container-high">
+              <div className="mx-auto flex aspect-[3/4] w-full max-w-[200px] items-center justify-center rounded-md border border-outline-variant bg-surface-container-high">
                 <span className="material-symbols-outlined text-5xl text-on-surface-variant" aria-hidden="true">
                   spa
                 </span>
@@ -144,6 +147,30 @@ export const ProductDetailDialog = ({ productId, onClose }: Props) => {
               <p className="text-sm text-on-surface-variant">
                 {genderLabel(product.gender)} · {product.category.name}
               </p>
+              <button
+                type="button"
+                onClick={() => toggleFavorite(product.id)}
+                aria-pressed={isFavorite(product.id)}
+                aria-label={
+                  isFavorite(product.id)
+                    ? `Quitar ${product.name} de favoritos`
+                    : `Agregar ${product.name} a favoritos`
+                }
+                className={`inline-flex w-fit items-center gap-2 rounded border bg-surface-container px-3 py-2 text-sm transition-colors duration-150 ease-out ${
+                  isFavorite(product.id)
+                    ? 'border-primary text-primary'
+                    : 'border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary'
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-base"
+                  style={isFavorite(product.id) ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                  aria-hidden="true"
+                >
+                  favorite
+                </span>
+                {isFavorite(product.id) ? 'En favoritos' : 'Agregar a favoritos'}
+              </button>
 
               {presentations.length > 0 ? (
                 <>
