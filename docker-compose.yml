@@ -1,0 +1,267 @@
+name: perfumesgold
+
+# -----------------------------------------------------------------------------
+# COMPOSE FULL STACK CANÓNICO (local/dev)
+# Levanta: db + security + catalog + orders + gateway + frontend
+# Contrato de env: .env.example (raíz). NO mezclar con Backend/docker-compose.yml.
+#
+# Consumo: los servicios usan pocos recursos en reposo (~10-35 MiB cada uno).
+# Los límites de abajo son holgados y evitan que un proceso descontrolado consuma
+# toda la máquina. Los logs rotan a 30 MiB por servicio.
+# -----------------------------------------------------------------------------
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend-service: &backend-service
+  restart: unless-stopped
+  init: true
+  networks:
+    - app
+  logging: *default-logging
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 192m
+  cpus: 0.50
+  pids_limit: 128
+  environment: &backend-env
+    NODE_ENV: production
+    HOST: 0.0.0.0
+    LOG_LEVEL: info
+    JWT_ISSUER: ${JWT_ISSUER:-perfumesgold-security}
+    JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
+    JWT_JWKS_URL: ${JWT_JWKS_URL:-http://security:8000/.well-known/jwks.json}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks:
+      - app
+    logging: *default-logging
+    shm_size: 128mb
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-perfumesgold}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-perfumesgold_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Inicializa security_db, catalog_db y orders_db (solo la primera vez que se crea el volumen)
+      - ./infra/docker/initdb/00-init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro
+      - ./Databases/init:/opt/db/init:ro
+      - ./Databases/migrations:/opt/db/migrations:ro
+      - ./Databases/seeds:/opt/db/seeds:ro
+    # Exponer al host solo si necesitas inspeccionar la DB (opcional):
+    # ports:
+    #   - "${DB_PORT:-5432}:5432"
+    # Verifica columnas de catálogo y pedidos antes de iniciar los servicios que dependen de PostgreSQL.
+    # Se ejecuta cada 30 s (antes 10 s) para no encender psql/consultas constantemente.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -U ${POSTGRES_USER:-perfumesgold} -d postgres &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d catalog_db -Atqc
+          "SELECT (SELECT count(*) FROM productos) > 0
+          AND (SELECT count(*) FROM presentaciones) >= 90
+          AND EXISTS (SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'presentaciones' AND column_name = 'stock')"
+          | grep -qx t &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d catalog_db -Atqc
+          "SELECT EXISTS (SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'familias_olfativas' AND column_name = 'slug')
+          AND EXISTS (SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'familias_olfativas' AND column_name = 'activa')"
+          | grep -qx t &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d orders_db -Atqc
+          "SELECT to_regclass('public.idempotency_keys') IS NOT NULL
+          AND to_regclass('public.order_status_history') IS NOT NULL"
+          | grep -qx t &&
+          psql -U ${POSTGRES_USER:-perfumesgold} -d security_db -Atqc
+          'SELECT 1' | grep -qx 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  security:
+    build:
+      context: ./microservices/security/security-service
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    environment:
+      ENVIRONMENT: ${SECURITY_ENVIRONMENT:-development}
+      HOST: 0.0.0.0
+      PORT: "8000"
+      DATABASE_URL: ${SECURITY_DATABASE_URL:-postgresql+asyncpg://perfumesgold:perfumesgold_dev@db:5432/security_db}
+      JWT_ISSUER: ${JWT_ISSUER:-perfumesgold-security}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Define JWT_PRIVATE_KEY en .env (ver .env.example)}
+      JWT_KEY_OVERLAP_SECONDS: ${JWT_KEY_OVERLAP_SECONDS:-86400}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      REFRESH_TTL_DAYS: "7"
+      SESSION_ABSOLUTE_TTL_DAYS: "30"
+      LOGIN_MAX_FAILED_ATTEMPTS: "5"
+      LOGIN_LOCKOUT_MINUTES: "15"
+      # Cuenta administradora inicial opcional (se crea/actualiza al arrancar si hay credenciales).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+    # Ejecuta migraciones de security_db, crea admin opcional y luego inicia el servicio
+    command: >
+      sh -c "alembic upgrade head &&
+             if [ -n \"$${ADMIN_EMAIL}\" ] && [ -n \"$${ADMIN_PASSWORD}\" ]; then
+               python scripts/create_admin.py;
+             fi &&
+             uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+    ports:
+      - "${SECURITY_PORT:-8000}:8000"
+    # Socket local en vez de importar urllib (arranque más liviano) cada 30 s.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import socket;
+          socket.create_connection(('127.0.0.1', 8000), 3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  catalog:
+    <<: *backend-service
+    build:
+      context: ./Backend
+      args:
+        SERVICE: catalog
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      PORT: "3001"
+      DATABASE_URL: ${CATALOG_DATABASE_URL:-postgresql://perfumesgold:perfumesgold_dev@db:5432/catalog_db}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-me}
+    expose:
+      - "3001"
+    # wget (busybox) en vez de `node -e`: no arranca un proceso Node cada 10 s.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:3001/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  orders:
+    <<: *backend-service
+    build:
+      context: ./Backend
+      args:
+        SERVICE: orders
+    depends_on:
+      db:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      PORT: "3002"
+      DATABASE_URL: ${ORDERS_DATABASE_URL:-postgresql://perfumesgold:perfumesgold_dev@db:5432/orders_db}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-token-change-me}
+      CATALOG_SERVICE_URL: http://catalog:3001
+      CATALOG_TIMEOUT_MS: "3000"
+    expose:
+      - "3002"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:3002/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  gateway:
+    <<: *backend-service
+    mem_limit: 256m
+    build:
+      context: ./Backend
+      args:
+        SERVICE: gateway
+    depends_on:
+      security:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      PORT: "3000"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      SECURITY_SERVICE_URL: http://security:8000
+      CATALOG_SERVICE_URL: http://catalog:3001
+      ORDERS_SERVICE_URL: http://orders:3002
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:3000/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./Frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - app
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  app:
+    driver: bridge
+
+volumes:
+  postgres_data:
