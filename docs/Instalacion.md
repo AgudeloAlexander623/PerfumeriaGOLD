@@ -1,144 +1,35 @@
-Guía de Instalación y Pruebas — Perfumeria GOLD
+# Guía de Instalación y Despliegue — Perfumes GOLD
 
-Esta guía está pensada para facilitar la prueba e instalación del proyecto en cualquier máquina, ya sea accediendo a la versión desplegada en la web, levantando los contenedores de Docker o instalando las dependencias por separado.
+Esta guía está pensada para facilitar el acceso, la ejecución y las pruebas del proyecto en cualquier máquina (Linux, WSL2 o entornos compatibles). Está dividida en tres partes: acceso en producción, levantamiento rápido con Docker y ejecución manual por módulos.
 
-Parte 1: URL de la Página en Producción (Beta)
+---
 
-Cuando la aplicación sea lanzada y esté en funcionamiento, reemplaza los campos entre corchetes con los enlaces finales (por ejemplo, de Render):
+## 1. Aplicación en Producción (URLs públicas)
 
-Aplicación Web (Frontend): [URL_AQUI — ej: https://perfumes-frontend.onrender.com]
+Cuando el despliegue en la nube esté activo en Render, reemplaza los marcadores de posición por las URLs definitivas con HTTPS:
 
-API Gateway (Backend): [URL_AQUI — ej: https://perfumes-gateway.onrender.com]
+| Servicio | URL en Producción | Estado / Notas |
+|---|---|---|
+| **Frontend (Web)** | `https://<tu-frontend>.onrender.com` | Interfaz principal de la tienda |
+| **API Gateway** | `https://<tu-gateway>.onrender.com` | Punto de entrada a la API |
+| **Healthcheck Gateway** | `https://<tu-gateway>.onrender.com/health` | Verificación de estado del gateway |
+| **Servicio de Seguridad** | `https://<tu-security>.onrender.com/health` | Verificación de estado y JWKS (`/.well-known/jwks.json`) |
 
-Health Check del Gateway: [URL_AQUI/health]
+> **Nota:** En el plan gratuito de Render los servicios pueden tardar unos segundos en despertar tras un periodo de inactividad.
 
-Health Check de Seguridad: [URL_AQUI_SECURITY/health]
+---
 
-Parte 2: Instalación en Local con Docker y Docker Compose (Recomendado)
+## 2. Instalación Local con Docker y Docker Compose (Recomendado)
 
-Esta opción levanta todo el sistema (PostgreSQL, security, catalog, orders, gateway y frontend) sin necesidad de instalar cada lenguaje por separado en tu computadora.
+Esta opción levanta el entorno completo (`db` PostgreSQL con las bases `security_db`, `catalog_db` y `orders_db`, `security`, `catalog`, `orders`, `gateway` y `frontend`) sin instalar dependencias de Node, Python o PostgreSQL directamente en el sistema.
 
-Requisitos previos
+### Requisitos previos
+- **Docker Engine** y **Docker Compose v2** (`docker compose version`).
+- **Node.js ≥ 22** (solo necesario para generar las llaves JWT de desarrollo).
+- Puertos libres en el host: `5173` (frontend), `3000` (gateway) y `8000` (security).
 
-Git
-
-Docker Engine y Docker Compose v2 (en Linux o WSL2 si usas Windows)
-
-Pasos
-
-Clona el repositorio y entra a la carpeta:
-
-git clone https://github.com/AgudeloAlexander623/PerfumeriaGOLD.git
-cd PerfumeriaGOLD
-
-
-Configura las variables de entorno:
-
-cp .env.example .env
-
-
-(Edita .env con las llaves JWT de desarrollo o credenciales locales si es necesario).
-
-Construye y levanta los contenedores:
-
-docker compose up --build
-
-
-Para ejecutarlos en segundo plano, agrega -d:
-
-docker compose up --build -d
-
-
-Verifica que los servicios estén activos:
-
-Frontend: http://localhost:5173
-
-Gateway (/health): http://localhost:3000/health
-
-Security (/health): http://localhost:8000/health
-
-Detener los contenedores (cuando termines de probar):
-
-docker compose down
-
-
-Parte 3: Instalación Manual de Dependencias por Partes (Pruebas Específicas)
-
-Si deseas modificar, depurar o ejecutar pruebas puntuales en un solo módulo sin usar Docker, instala las dependencias según el componente que necesites.
-
-Requisitos previos
-
-Node.js ≥ 22 y npm ≥ 10
-
-Python ≥ 3.12 (con pip y venv)
-
-PostgreSQL 16 (ejecutándose localmente si vas a probar integración con base de datos)
-
-A) Backend (gateway, catalog, orders y paquetes compartidos)
-
-Entra a la carpeta e instala las dependencias:
-
-cd Backend
-npm install
-
-
-Copia el archivo de entorno y genera las llaves JWT de desarrollo:
-
-cp .env.example .env
-npm run jwt:keys
-
-
-Comandos para probar o ejecutar por separado:
-
-npm run dev:gateway   # API Gateway
-npm run dev:catalog   # Servicio de catálogo
-npm run dev:orders    # Servicio de pedidos
-npm test              # Pruebas automáticas (Vitest)
-
-
-B) Frontend (React + Vite)
-
-Entra a la carpeta e instala las dependencias:
-
-cd Frontend
-npm install
-
-
-(Opcional) Si vas a ejecutar pruebas End-to-End (E2E) con Playwright:
-
-npx playwright install
-
-
-Comandos para probar o ejecutar:
-
-npm run dev           # Servidor de desarrollo
-npm run lint          # Validación con ESLint
-npm test              # Pruebas unitarias (Vitest)
-
-
-C) Microservicio de Seguridad (security-service en Python / FastAPI)
-
-Entra a la carpeta, crea y activa el entorno virtual:
-
-cd microservices/security/security-service
-python3 -m venv .venv
-source .venv/bin/activate
-
-
-(En Windows PowerShell usa: .venv\Scripts\Activate.ps1)
-
-Instala las dependencias (incluidas las de desarrollo y pruebas):
-
-pip install -e ".[dev]"
-
-
-Configura el entorno y ejecuta las pruebas:
-
-cp .env.example .env
-pytest                # Pruebas automáticas
-
-
-Para levantar el servicio (con la base de datos lista y migraciones aplicadas):
-
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+### Pasos
+1. **Clonar el repositorio:**
+   ```bash
+   git clone [https://github.com/AgudeloAlexander623/PerfumeriaGOLD.git](https://github.com/AgudeloAlexander623/PerfumeriaGOLD.git)
+   cd PerfumeriaGOLD
