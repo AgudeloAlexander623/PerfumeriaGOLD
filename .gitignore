@@ -1,0 +1,41 @@
+#Se añade este Ignore para evitar que se añada 
+postgres_local.session.sql
+
+# Dependencias
+node_modules/
+
+# Compilación y cobertura
+dist/
+coverage/
+test-results/
+playwright-report/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+!.env.e2e.example
+# URL externa de la base de Render para la Fase 1 (no versionar)
+.render-db-url
+# Secretos y .env generados para Render (Fase 3, no versionar)
+.render-secrets/
+
+# Prisma
+**/generated/prisma/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Registros y temporales
+*.log
+.DS_Store
+Thumbs.db
+
+#Basura
+.gitkeep

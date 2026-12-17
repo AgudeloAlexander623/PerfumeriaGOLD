@@ -1,0 +1,294 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Guard: corre siempre para no bloquear PRs ni workflow_dispatch, pero solo
+  # valida envios directos a main de usuarios no admins
+  # (AgudeloAlexander623 / Artemis203).
+  guard:
+    name: Guard direct push to main
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Verify push is authorized
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "Guard omitido: no es push directo a main."
+            exit 0
+          fi
+          actor="${{ github.actor }}"
+          sha="${{ github.sha }}"
+
+          # 1) Admins autorizados a push directo a main (sin PR)
+          for admin in AgudeloAlexander623 Artemis203; do
+            if [ "$actor" = "$admin" ]; then
+              echo "Push directo a main autorizado (admin): $actor"
+              exit 0
+            fi
+          done
+
+          # 2) Si no es admin, verificar que el commit venga de un PR mergeado
+          merged_pr="$(gh api \
+            "repos/${{ github.repository }}/commits/$sha/pulls" \
+            --jq '.[] | select(.merged_at != null) | .number' 2>/dev/null || true)"
+          if [ -n "$merged_pr" ]; then
+            echo "Commit $sha proviene de PR mergeado #$merged_pr"
+            exit 0
+          fi
+
+          # 3) Fallback: merge commit clasico de GitHub
+          if git log -1 --pretty=%B | grep -qE '^Merge pull request #[0-9]+'; then
+            echo "Commit es merge commit de PR"
+            exit 0
+          fi
+
+          echo "::error::Push directo a main sin PR por usuario no autorizado: $actor (commit $sha)"
+          echo "::error::Si eres admin, pide que te agreguen a la lista de guard."
+          exit 1
+
+  backend:
+    name: Backend (lint + typecheck + build + tests)
+    needs: guard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests
+        run: npm run test
+
+  openapi:
+    name: OpenAPI contracts
+    needs: guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate OpenAPI
+        run: >-
+          npx --yes @redocly/cli@2.91.0 lint
+          docs/api/gateway.openapi.yaml
+          docs/api/security.openapi.yaml
+          docs/api/catalog.openapi.yaml
+          docs/api/orders.openapi.yaml
+
+  frontend:
+    name: Frontend (lint + tests)
+    needs: guard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+  security:
+    name: Security (ruff + pytest)
+    needs: guard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: microservices/security/security-service
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: microservices/security/security-service/pyproject.toml
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+
+      - name: Lint (ruff)
+        run: ruff check app tests
+
+      - name: Tests
+        run: pytest -q
+
+  compose-smoke:
+    name: Compose, PostgreSQL integration, and browser E2E
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      COMPOSE_PROJECT_NAME: perfumesgold-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      POSTGRES_USER: perfumesgold
+      POSTGRES_PASSWORD: ci-ephemeral-password
+      POSTGRES_DB: postgres
+      SECURITY_ENVIRONMENT: development
+      DB_PORT: 55432
+      E2E_RATE_LIMIT_MAX: 1000
+      E2E_AUTH_RATE_LIMIT_MAX: 50
+      SECURITY_PORT: 8100
+      GATEWAY_PORT: 3100
+      FRONTEND_PORT: 5178
+      SECURITY_DATABASE_URL: postgresql+asyncpg://perfumesgold:ci-ephemeral-password@db:5432/security_db
+      CATALOG_DATABASE_URL: postgresql://perfumesgold:ci-ephemeral-password@db:5432/catalog_db
+      ORDERS_DATABASE_URL: postgresql://perfumesgold:ci-ephemeral-password@db:5432/orders_db
+      JWT_ISSUER: perfumesgold-security
+      JWT_AUDIENCE: perfumesgold-api
+      CORS_ORIGINS: http://localhost:5178
+      INTERNAL_SERVICE_TOKEN: ci-ephemeral-internal-token
+      VITE_API_URL: http://localhost:3100
+      TEST_POSTGRES_URL: postgresql://perfumesgold:ci-ephemeral-password@127.0.0.1:55432/postgres
+      PLAYWRIGHT_BASE_URL: http://localhost:5178
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Instala ambos proyectos Node para ejecutar pruebas reales desde el host de CI.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            Backend/package-lock.json
+            Frontend/package-lock.json
+
+      - name: Install Node dependencies
+        run: |
+          npm ci --prefix Backend
+          npm ci --prefix Frontend
+
+      # El navegador requerido por Playwright se instala una vez antes de las pruebas E2E.
+      - name: Install Playwright browser
+        working-directory: Frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate ephemeral JWT key
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/jwt-private.pem 2>/dev/null
+          private_key="$(base64 -w 0 /tmp/jwt-private.pem)"
+          echo "::add-mask::$private_key"
+          printf 'JWT_PRIVATE_KEY=%s\n' "$private_key" >> "$GITHUB_ENV"
+          rm /tmp/jwt-private.pem
+
+      # Combina el Compose canónico con el puerto PostgreSQL aislado de pruebas.
+      - name: Build and start full test stack
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.test.yml up --build --detach --wait --wait-timeout 600 || {
+            docker compose -f docker-compose.yml -f docker-compose.test.yml ps -a || true
+            docker compose -f docker-compose.yml -f docker-compose.test.yml logs --no-color --tail=300 db security catalog orders gateway frontend || true
+            exit 1
+          }
+
+      - name: Verify health, catalog seed, and seed repeatability
+        run: |
+          set -eu
+          curl --fail --silent --show-error http://localhost:3100/health
+          curl --fail --silent --show-error http://localhost:5178/ >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/api/v1/products >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/api/v1/brands >/dev/null
+          curl --fail --silent --show-error http://localhost:3100/api/v1/categories >/dev/null
+
+          docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/006_orders_codigo_schema.sql >/dev/null
+          docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/migrations/007_catalogo_backend.sql >/dev/null
+
+          seed_count="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT count(*) FROM productos')"
+          test "$seed_count" -eq 30
+          stock_total="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT sum(stock) FROM presentaciones')"
+          test "$stock_total" -eq 900
+
+          docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -f /opt/db/seeds/002_catalogo.sql >/dev/null
+          repeated_seed_count="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT count(*) FROM productos')"
+          test "$repeated_seed_count" -eq "$seed_count"
+          repeated_stock_total="$(docker compose -f docker-compose.yml -f docker-compose.test.yml exec -T db psql -U "$POSTGRES_USER" -d catalog_db -Atqc 'SELECT sum(stock) FROM presentaciones')"
+          test "$repeated_stock_total" -eq "$stock_total"
+
+      # Prueba repositorios de pedidos/catálogo contra PostgreSQL y flujos desde Chromium.
+      - name: PostgreSQL integration tests
+        working-directory: Backend
+        run: npm run test:integration
+
+      - name: Browser E2E tests
+        working-directory: Frontend
+        run: npm run test:e2e
+
+      # Solo elimina el proyecto  identificado por esta ejecución de GitHub Actions.
+      - name: Dump service logs on failure
+        if: failure()
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.test.yml ps -a || true
+          docker compose -f docker-compose.yml -f docker-compose.test.yml logs --no-color --tail=300 db security catalog orders gateway frontend || true
+
+      - name: Stop and remove test stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml down --volumes --remove-orphans

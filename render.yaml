@@ -1,0 +1,225 @@
+# Render Blueprint - PerfumesGOLD
+# Evidencia de despliegue (req. 8). Define servicios, DBs y variables.
+#
+# ESTRATEGIA: Opción A (costo $0) para demo académica.
+# - Frontend: static site (no consume horas de instancia ni se apaga por inactividad).
+# - Gateway y security: web free.
+# - Catalog y orders: web free protegidos con x-internal-token (quedan públicos;
+#   los servicios privados de Render NO tienen plan free).
+# - Una sola Postgres free con tres bases lógicas (security_db, catalog_db, orders_db).
+#   Render solo permite una base free activa por workspace y expira a los 30 días.
+# - Imágenes: ghcr.io/agudeloalexander623/perfumes-<servicio>:sha-<commit> (tag
+#   inmutable publicado por release-ghcr.yml; frontend es static site y no usa imagen).
+#   Tras cada push a main, ejecutar scripts/pin_ghcr_tags.py para actualizar el tag.
+#   Si el paquete GHCR es privado, crear una credencial de registry en Render y
+#   descomentar "creds"; si es público, Render hace pull sin credenciales.
+#
+# LÍMITES DEL PLAN FREE (leer antes de desplegar):
+# - 750 horas de instancia al mes por workspace; los web free se apagan a los 15 min
+#   sin tráfico y tardan ~1 min en despertar.
+# - La base free expira a los 30 días (se puede actualizar a pago sin perder datos).
+# - Los web free no pueden recibir tráfico por red privada: por eso catalog/orders
+#   se consumen por URL pública con token interno.
+#
+# PASOS MANUALES QUE NO HACE EL BLUEPRINT: ver docs/deploy-render.md
+# (crear las 3 bases lógicas, aplicar esquemas/seeds y migraciones de security).
+
+databases:
+  # Instancia única. Las tres bases lógicas se crean a mano (ver docs/deploy-render.md).
+  - name: perfumes-db
+    plan: free
+
+services:
+  # --- Security (public web, emite JWT/JWKS) ---
+  - type: web
+    name: perfumes-security
+    runtime: image
+    image:
+      url: ghcr.io/agudeloalexander623/perfumes-security:sha-ce453ac
+      # Si el paquete GHCR es privado, crear la credencial en Render y descomentar:
+      # creds:
+      #   fromRegistryCreds:
+      #     name: ghcr-perfumes
+    # Alternativa build desde repo:
+    # runtime: docker
+    # dockerfilePath: ./microservices/security/security-service/Dockerfile
+    # dockerContext: ./microservices/security/security-service
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8000"
+      # Render entrega postgresql://, pero security usa create_async_engine + asyncpg.
+      # Cargar manualmente: postgresql+asyncpg://USUARIO:PASSWORD@HOST:5432/security_db?ssl=require
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_PRIVATE_KEY
+        sync: false
+      - key: JWT_PUBLIC_KEY
+        sync: false
+      - key: JWT_KEY_ID
+        sync: false
+      - key: JWT_ISSUER
+        value: perfumesgold-security
+      - key: JWT_AUDIENCE
+        value: perfumesgold-api
+      - key: CORS_ORIGINS
+        sync: false # ej: https://perfumes-frontend.onrender.com
+      - key: SMTP_HOST
+        sync: false # obligatorio en producción (validator de recovery)
+      - key: SMTP_FROM_EMAIL
+        sync: false # obligatorio en producción; email válido
+      - key: SMTP_USERNAME
+        sync: false # opcional, debe ir junto a SMTP_PASSWORD
+      - key: SMTP_PASSWORD
+        sync: false # opcional, debe ir junto a SMTP_USERNAME
+      # El plan free bloquea salida en 25/465/587; usar un SMTP en 2525 si aplica.
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_SECURITY
+        value: starttls
+
+  # --- Catalog (web free; requiere x-internal-token) ---
+  - type: web
+    name: perfumes-catalog
+    runtime: image
+    image:
+      url: ghcr.io/agudeloalexander623/perfumes-catalog:sha-ce453ac
+      # creds:
+      #   fromRegistryCreds:
+      #     name: ghcr-perfumes
+    # Alternativa build desde repo:
+    # runtime: docker
+    # dockerfilePath: ./Backend/Dockerfile
+    # dockerContext: ./Backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SERVICE
+        value: catalog
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "3001"
+      - key: LOG_LEVEL
+        value: info
+      # Cargar manualmente: postgresql://USUARIO:PASSWORD@HOST:5432/catalog_db?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: JWT_JWKS_URL
+        sync: false # ej: https://perfumes-security.onrender.com/.well-known/jwks.json
+      - key: JWT_ISSUER
+        value: perfumesgold-security
+      - key: JWT_AUDIENCE
+        value: perfumesgold-api
+
+  # --- Orders (web free; requiere x-internal-token) ---
+  - type: web
+    name: perfumes-orders
+    runtime: image
+    image:
+      url: ghcr.io/agudeloalexander623/perfumes-orders:sha-ce453ac
+      # creds:
+      #   fromRegistryCreds:
+      #     name: ghcr-perfumes
+    # Alternativa build desde repo:
+    # runtime: docker
+    # dockerfilePath: ./Backend/Dockerfile
+    # dockerContext: ./Backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SERVICE
+        value: orders
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "3002"
+      - key: LOG_LEVEL
+        value: info
+      # Cargar manualmente: postgresql://USUARIO:PASSWORD@HOST:5432/orders_db?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: CATALOG_SERVICE_URL
+        sync: false # ej: https://perfumes-catalog.onrender.com
+      - key: JWT_JWKS_URL
+        sync: false # ej: https://perfumes-security.onrender.com/.well-known/jwks.json
+      - key: JWT_ISSUER
+        value: perfumesgold-security
+      - key: JWT_AUDIENCE
+        value: perfumesgold-api
+
+  # --- Gateway (public web, entrypoint API) ---
+  - type: web
+    name: perfumes-gateway
+    runtime: image
+    image:
+      url: ghcr.io/agudeloalexander623/perfumes-gateway:sha-ce453ac
+      # creds:
+      #   fromRegistryCreds:
+      #     name: ghcr-perfumes
+    # Alternativa build desde repo:
+    # runtime: docker
+    # dockerfilePath: ./Backend/Dockerfile
+    # dockerContext: ./Backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SERVICE
+        value: gateway
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "3000"
+      - key: LOG_LEVEL
+        value: info
+      # Catalog/orders son web free: se consumen por URL pública con token interno.
+      - key: CATALOG_SERVICE_URL
+        sync: false # ej: https://perfumes-catalog.onrender.com
+      - key: ORDERS_SERVICE_URL
+        sync: false # ej: https://perfumes-orders.onrender.com
+      - key: SECURITY_SERVICE_URL
+        sync: false # ej: https://perfumes-security.onrender.com
+      - key: CORS_ORIGINS
+        sync: false # OBLIGATORIO: https://perfumes-frontend.onrender.com (sin barra final)
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: JWT_JWKS_URL
+        sync: false # ej: https://perfumes-security.onrender.com/.well-known/jwks.json
+      - key: JWT_ISSUER
+        value: perfumesgold-security
+      - key: JWT_AUDIENCE
+        value: perfumesgold-api
+
+  # --- Frontend (static site: sin Nginx, sin horas de instancia) ---
+  - type: web
+    name: perfumes-frontend
+    runtime: static
+    rootDir: Frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      # Vite la hornea en BUILD; debe apuntar a la URL pública del gateway.
+      - key: VITE_API_URL
+        sync: false # ej: https://perfumes-gateway.onrender.com
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      # Fallback SPA para BrowserRouter (equivalente al try_files de Nginx).
+      - type: rewrite
+        source: /*
+        destination: /index.html

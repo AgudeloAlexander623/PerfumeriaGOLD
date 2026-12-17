@@ -1,0 +1,184 @@
+name: perfumesgold-backend
+
+# -----------------------------------------------------------------------------
+# COMPOSE BACKEND-ONLY (aislado / parcial)
+# - Levanta: security-db + security + gateway + catalog + orders (SIN frontend).
+# - NO provisiona DBs para catalog/orders: CATALOG_DATABASE_URL y ORDERS_DATABASE_URL
+#   deben apuntar a bases existentes.
+# - Para probar TODO el proyecto en local usa el compose canónico de la raíz:
+#     ../docker-compose.yml  +  ../.env.example
+# - NO mezclar con el .env de la raíz. Usa SIEMPRE Backend/.env:
+#     docker compose -f Backend/docker-compose.yml --env-file Backend/.env up --build
+# -----------------------------------------------------------------------------
+
+x-environment: &environment
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  LOG_LEVEL: info
+  JWT_ISSUER: ${JWT_ISSUER:-perfumesgold-security}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
+  JWT_JWKS_URL: ${JWT_JWKS_URL:-http://security:8000/.well-known/jwks.json}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+  networks:
+    - backend
+  logging: *default-logging
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 192m
+  cpus: 0.50
+  pids_limit: 128
+  environment:
+    <<: *environment
+  # wget (busybox) en vez de `node -e`: no arranca un proceso Node cada 10 s.
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - wget -qO- "http://127.0.0.1:$${PORT}/health"
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 15s
+
+services:
+  security-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks:
+      - backend
+    logging: *default-logging
+    shm_size: 128mb
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    environment:
+      POSTGRES_DB: security_db
+      POSTGRES_USER: security
+      POSTGRES_PASSWORD: ${SECURITY_DB_PASSWORD:?define_SECURITY_DB_PASSWORD}
+    volumes:
+      - security-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U security -d security_db"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  security:
+    build:
+      context: ../microservices/security/security-service
+    restart: unless-stopped
+    init: true
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    depends_on:
+      security-db:
+        condition: service_healthy
+    networks:
+      - backend
+    environment:
+      ENVIRONMENT: production
+      HOST: 0.0.0.0
+      PORT: "8000"
+      JWT_ISSUER: ${JWT_ISSUER:-perfumesgold-security}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-perfumesgold-api}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?define_JWT_PRIVATE_KEY_con_scripts_generate_jwt_keys}
+      # Rotación (ADR-0003): descomenta el bloque completo al cambiar de clave.
+      # Las variables se leen de tu .env; consulta security/.env.example.
+      # JWT_PREVIOUS_PRIVATE_KEY: ${JWT_PREVIOUS_PRIVATE_KEY}
+      # JWT_PREVIOUS_PUBLIC_KEY: ${JWT_PREVIOUS_PUBLIC_KEY}
+      # JWT_PREVIOUS_KEY_ID: ${JWT_PREVIOUS_KEY_ID}
+      # JWT_PREVIOUS_KEY_ROTATED_AT: ${JWT_PREVIOUS_KEY_ROTATED_AT}
+      JWT_KEY_OVERLAP_SECONDS: ${JWT_KEY_OVERLAP_SECONDS:-86400}
+      # Orígenes permitidos para validación CSRF (Origin/Referer) en refresh/logout.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      DATABASE_URL: postgresql+asyncpg://security:${SECURITY_DB_PASSWORD}@security-db:5432/security_db
+      REFRESH_TTL_DAYS: "7"
+      SESSION_ABSOLUTE_TTL_DAYS: "30"
+      LOGIN_MAX_FAILED_ATTEMPTS: "5"
+      LOGIN_LOCKOUT_MINUTES: "15"
+    # Aplica migraciones Alembic de security_db antes de iniciar el servicio.
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import socket;
+          socket.create_connection(('127.0.0.1', 8000), 3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  gateway:
+    <<: *service
+    depends_on:
+      security:
+        condition: service_healthy
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    environment:
+      <<: *environment
+      PORT: "3000"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      SECURITY_SERVICE_URL: http://security:8000
+      CATALOG_SERVICE_URL: http://catalog:3001
+      ORDERS_SERVICE_URL: http://orders:3002
+    ports:
+      - "3000:3000"
+
+  catalog:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: catalog
+    environment:
+      <<: *environment
+      PORT: "3001"
+      # La base y su esquema son propiedad del equipo de datos.
+      DATABASE_URL: ${CATALOG_DATABASE_URL:?define_CATALOG_DATABASE_URL}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?define_INTERNAL_SERVICE_TOKEN}
+    expose:
+      - "3001"
+
+  orders:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: orders
+    environment:
+      <<: *environment
+      PORT: "3002"
+      DATABASE_URL: ${ORDERS_DATABASE_URL:?define_ORDERS_DATABASE_URL}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?define_INTERNAL_SERVICE_TOKEN}
+      CATALOG_SERVICE_URL: http://catalog:3001
+      CATALOG_TIMEOUT_MS: "3000"
+    expose:
+      - "3002"
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  security-db-data:

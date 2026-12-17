@@ -1,0 +1,41 @@
+{
+  "name": "perfumesgold-backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend de Perfumes GOLD: gateway, catalog y orders.",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/gateway",
+    "services/catalog",
+    "services/orders"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b && npm run typecheck:contracts",
+    "typecheck:contracts": "tsc -p tests/contract/tsconfig.json --noEmit",
+    "clean": "tsc -b --clean",
+    "dev:gateway": "npm run dev -w @perfumesgold/gateway",
+    "dev:catalog": "npm run dev -w @perfumesgold/catalog",
+    "dev:orders": "npm run dev -w @perfumesgold/orders",
+    "jwt:keys": "node scripts/generate-jwt-keys.mjs",
+    "test": "vitest run --passWithNoTests",
+    "test:integration": "tsc --noEmit -p tests/integration/tsconfig.json && vitest run --config vitest.integration.config.ts",
+    "test:watch": "vitest",
+    "lint": "npx -y @biomejs/biome@1.9.4 lint --config-path=biome.json packages/shared/src packages/shared/tests services/gateway/src services/gateway/tests services/catalog/src services/catalog/tests services/orders/src services/orders/tests"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "@vitest/coverage-v8": "5.1.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
