@@ -27,7 +27,7 @@ Tienda online de perfumes creada como proyecto académico. La experiencia está 
 15. [Glosario para principiantes](#15-glosario-para-principiantes)
 16. [Instrucciones para asistentes de IA](#16-instrucciones-para-asistentes-de-ia)
 17. [Enlaces de referencia](#17-enlaces-de-referencia)
-18. [Instalacion](#18-Instalacion)
+18. [Instalacion](docs/instalacion.md)
 
 ---
 
