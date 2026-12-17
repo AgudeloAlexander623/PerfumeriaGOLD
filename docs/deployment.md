@@ -1,7 +1,7 @@
 # Despliegue — Perfumes GOLD
 
-> **Estado:** actualizado (2026-12-13). Describe el Compose local canónico, las verificaciones de CI y los requisitos aún pendientes para la demo pública.
-> **Alcance:** Docker Compose local, variables, secretos, bases de datos y checklist previo a la demo.
+> **Estado:** actualizado (2026-12-16). Describe el Compose local canónico, CI/CD, el Blueprint de Render (Opción A) y el checklist previo a la demo.
+> **Alcance:** Docker Compose local, variables, secretos, bases de datos y despliegue en Render.
 > **Relacionados:** [`getting-started.md`](getting-started.md), [`architecture.md`](architecture.md), [`security.md`](security.md), [`automation.md`](automation.md).
 
 ---
@@ -12,9 +12,9 @@
 |---|---|---|
 | Local sin Docker | Desarrollo diario con Node, Python y PostgreSQL local. | Disponible |
 | Docker Compose | Levantar frontend, gateway, servicios y las tres bases. | Disponible para desarrollo local |
-| Demo / producción | URL pública HTTPS, proveedor y dominio por definir. | Requerido para cumplir I-01; pendiente |
+| Demo / producción | Render con el Blueprint [`render.yaml`](../render.yaml) (Opción A: frontend estático, servicios web free y una base free). | Configurado; pendiente de aplicar y verificar la URL pública |
 
-El stack puede verificarse localmente; la beta no cumple el criterio I-01 hasta que exista una URL pública HTTPS.
+El stack puede verificarse localmente; la beta no cumple el criterio I-01 hasta que exista una URL pública HTTPS. La guía paso a paso está en [`deploy-render.md`](deploy-render.md).
 
 ---
 
@@ -50,7 +50,7 @@ Los servicios comparten la red privada `app`. `orders` llama a `catalog` directa
 2. **Volúmenes existentes:** los scripts de inicialización de PostgreSQL solo corren al crear un volumen nuevo. Aplica explícitamente los deltas de [`data-contracts.md`](data-contracts.md) en bases ya existentes.
 3. **Demo pública:** proveedor, dominio, HTTPS y publicación segura de servicios aún deben configurarse. El Compose raíz es para desarrollo/CI, no debe publicarse directamente.
 4. **n8n:** no forma parte del despliegue. Su diseño está en [`automation.md`](automation.md) y su instalación local en `infra/n8n/`; no se publica.
-5. **CI/CD:** [`ci.yml`](../.github/workflows/ci.yml) valida código, OpenAPI y arranque del Compose; no hay workflow de despliegue continuo.
+5. **CI/CD:** [`ci.yml`](../.github/workflows/ci.yml) valida código, OpenAPI, Compose y E2E; [`release-ghcr.yml`](../.github/workflows/release-ghcr.yml) publica las cinco imágenes en GHCR. El despliegue a Render se hace aplicando [`render.yaml`](../render.yaml) y los pasos manuales de [`deploy-render.md`](deploy-render.md); no hay deploy automático a Render.
 
 > Estas limitaciones son de infraestructura. Corregirlas requiere cambios de código o del compose, fuera del alcance de la documentación.
 
@@ -117,17 +117,29 @@ Los seeds están en [`Databases/seeds/`](../Databases/seeds/). El esquema y las 
 
 ---
 
-## 7. Demo o producción
+## 7. Demo o producción (Render, Opción A)
 
-Antes de publicar:
+El proveedor es Render, con el Blueprint [`render.yaml`](../render.yaml) y la guía
+completa en [`deploy-render.md`](deploy-render.md). Resumen:
 
-1. Elegir proveedor y dominio.
-2. Configurar HTTPS y un proxy inverso.
-3. Guardar secretos en el gestor del proveedor, no en el repositorio.
-4. Definir backups de las tres bases.
-5. Configurar logs y alertas.
-6. Revisar [`security.md`](security.md) y los controles de exposición.
-7. Documentar el procedimiento de rollback.
+1. Aplicar el Blueprint: frontend estático, gateway/security/catalog/orders web free
+   y una sola base `perfumes-db` free.
+2. Crear las tres bases lógicas (`security_db`, `catalog_db`, `orders_db`) y aplicar
+   esquemas, seeds y migraciones desde local contra la URL externa.
+3. Cargar secretos en Render (no en el repositorio): `JWT_PRIVATE_KEY`,
+   `INTERNAL_SERVICE_TOKEN`, `DATABASE_URL`, `CORS_ORIGINS` y `SMTP_*`.
+4. Publicar los paquetes GHCR como públicos o configurar la credencial de registry.
+5. Desplegar en orden: security → catalog/orders → gateway → frontend (con
+   `VITE_API_URL` de build apuntando al gateway).
+6. Configurar logs en Render y revisar [`security.md`](security.md).
+7. Documentar el rollback (redesplegar imágenes anteriores o restaurar la base).
+
+**Limitaciones del plan free que afectan la demo:** la base expira a los 30 días,
+los servicios web free se apagan a los 15 min sin tráfico (~1 min de arranque) y
+hay 750 horas de instancia al mes. `catalog` y `orders` quedan accesibles por URL
+pública y se protegen con `x-internal-token`; para privacidad real se requiere el
+plan pago descrito en [`deploy-render.md`](deploy-render.md#8-alternativa-de-pago).
+Los respaldos automáticos no existen en la base free.
 
 La automatización con n8n **no** se despliega en la beta. Si se autoriza después, debe quedar en red interna, con credenciales propias y rol de solo lectura.
 
@@ -159,4 +171,4 @@ El rollback de base de datos exige backup previo; no se improvisa sobre datos re
 
 ---
 
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-16

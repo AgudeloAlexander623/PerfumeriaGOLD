@@ -1,4 +1,4 @@
-﻿name: Release images to GHCR
+name: Release images to GHCR
 
 on:
   push:
